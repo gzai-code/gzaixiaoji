@@ -1968,7 +1968,18 @@ window.addEventListener('click',e=>{const card=e.target.closest('.home-ranking-p
     .discover-filter-options button.is-active { color:#e8f8ff; border-color:rgba(142,217,255,.25); background:rgba(57,174,232,.12); }
     .discover-empty { min-height:230px; display:grid; place-items:center; padding:0; }
   </style>
-<script id="chinese-game-saved-data-migration">(function(){const names={"Assassin's Creed Valhalla": "燕云十六声", "Assassin’s Creed Valhalla": "燕云十六声", "Kingdom Come: Deliverance II": "天命奇御二", "TEVI": "九日", "Sea of Remnants": "仙剑奇侠传七", "Need for Speed Heat": "中国式家长", "Eternal Strands": "古剑奇谭三", "Fantasy Vanguard": "黑神话：悟空", "PUBG: Battlegrounds": "永劫无间", "PUBG: BATTLEGROUNDS": "永劫无间", "Blind Fate: Edo no Yami": "盲目命运：江户之弥", "Left 4 Dead 2": "求生之路二", "7 Days to Die": "七日杀", "Apex Legends": "巅峰英雄", "ARK: Survival Evolved": "方舟：生存进化", "Black Myth: Wukong": "黑神话：悟空", "Stardew Valley": "星露谷物语", "ELDEN RING": "艾尔登法环", "Elden Ring": "艾尔登法环", "Cyberpunk 2077": "赛博朋克 2077", "Hades": "哈迪斯", "Dimraeth": "花影秘境", "Necesse": "灾厄逆刃：营地", "Assassin’s Creed Unity": "刺客信条：大革命", "Cities Skylines": "城市：天际线", "Civilization VI": "文明六", "DAVE THE DIVER": "潜水员戴夫", "Dave the Diver": "潜水员戴夫", "DRAGON QUEST III HD-2D Remake": "勇者斗恶龙三：重制版", "Divinity: Original Sin 2": "神界：原罪二", "Grand Theft Auto V": "侠盗猎车手五", "GTA 5": "侠盗猎车手五", "Graveyard Keeper 2": "守墓人二", "Hogwarts Legacy": "霍格沃茨之遗", "Horizon Zero Dawn": "地平线：零之曙光", "Lies of P": "匹诺曹的谎言", "Marvel’s Spider-Man Remastered": "漫威蜘蛛侠：重制版", "Monster Hunter World": "怪物猎人：世界", "My Time at Portia": "波西亚时光", "New World: Aeternum": "新世界：永恒", "No Man’s Sky": "无人深空", "Phantom Blade Zero": "影之刃零", "Red Dead Redemption 2": "荒野大镖客：救赎二", "Risk of Rain 2": "雨中冒险二", "SILENT HILL f": "寂静岭：迷雾", "Terraria": "泰拉瑞亚", "The Sims 4": "模拟人生四", "The Witcher 3: Wild Hunt": "巫师三：狂猎", "The Witcher 3 Wild Hunt": "巫师三：狂猎", "Total War Warhammer III": "全面战争：战锤三", "Umamusume: Pretty Derby": "赛马娘", "AION 2": "永恒之塔二", "新世界：Aeternum": "新世界：永恒", "HUNGER": "饥饿之地", "刺客信条：英灵殿": "燕云十六声", "天国：拯救二": "天命奇御二", "蒂薇": "九日", "遗落之海": "仙剑奇侠传七", "永恒之链": "古剑奇谭三", "幻想先锋": "黑神话：悟空", "极品飞车：热度": "中国式家长", "绝地求生": "永劫无间"};const keys=['gamehub-added-sidebar-games','gamehub-cdkey-orders-v1','gamehub-rental-extra-games-v1','gamehub-rental-orders-v1','gamehub-android-library-v1'];function convert(v){if(typeof v==='string'){for(const [old,name] of Object.entries(names))v=v.split(old).join(name);return v}if(Array.isArray(v))return v.map(convert);if(v&&typeof v==='object'){for(const key of Object.keys(v))v[key]=convert(v[key])}return v}for(const key of keys){try{const value=localStorage.getItem(key);if(value)localStorage.setItem(key,JSON.stringify(convert(JSON.parse(value))))}catch(e){}}})();</script></head>
+<script id="chinese-game-saved-data-migration">(function(){const names={"Assassin's Creed Valhalla": "燕云十六声", "Assassin’s Creed Valhalla": "燕云十六声", "Kingdom Come: Deliverance II": "天命奇御二", "TEVI": "九日", "Sea of Remnants": "仙剑奇侠传七", "Need for Speed Heat": "中国式家长", "Eternal Strands": "古剑奇谭三", "Fantasy Vanguard": "黑神话：悟空", "PUBG: Battlegrounds": "永劫无间", "PUBG: BATTLEGROUNDS": "永劫无间", "Blind Fate: Edo no Yami": "盲目命运：江户之弥", "Left 4 Dead 2": "求生之路二", "7 Days to Die": "七日杀", "Apex Legends": "巅峰英雄", "ARK: Survival Evolved": "方舟：生存进化", "Black Myth: Wukong": "黑神话：悟空", "Stardew Valley": "星露谷物语", "ELDEN RING": "艾尔登法环", "Elden Ring": "艾尔登法环", "Cyberpunk 2077": "赛博朋克 2077", "Hades": "哈迪斯", "Dimraeth": "花影秘境", "Necesse": "灾厄逆刃：营地", "Assassin’s Creed Unity": "刺客信条：大革命", "Cities Skylines": "城市：天际线", "Civilization VI": "文明六", "DAVE THE DIVER": "潜水员戴夫", "Dave the Diver": "潜水员戴夫", "DRAGON QUEST III HD-2D Remake": "勇者斗恶龙三：重制版", "Divinity: Original Sin 2": "神界：原罪二", "Grand Theft Auto V": "侠盗猎车手五", "GTA 5": "侠盗猎车手五", "Graveyard Keeper 2": "守墓人二", "Hogwarts Legacy": "霍格沃茨之遗", "Horizon Zero Dawn": "地平线：零之曙光", "Lies of P": "匹诺曹的谎言", "Marvel’s Spider-Man Remastered": "漫威蜘蛛侠：重制版", "Monster Hunter World": "怪物猎人：世界", "My Time at Portia": "波西亚时光", "New World: Aeternum": "新世界：永恒", "No Man’s Sky": "无人深空", "Phantom Blade Zero": "影之刃零", "Red Dead Redemption 2": "荒野大镖客：救赎二", "Risk of Rain 2": "雨中冒险二", "SILENT HILL f": "寂静岭：迷雾", "Terraria": "泰拉瑞亚", "The Sims 4": "模拟人生四", "The Witcher 3: Wild Hunt": "巫师三：狂猎", "The Witcher 3 Wild Hunt": "巫师三：狂猎", "Total War Warhammer III": "全面战争：战锤三", "Umamusume: Pretty Derby": "赛马娘", "AION 2": "永恒之塔二", "新世界：Aeternum": "新世界：永恒", "HUNGER": "饥饿之地", "刺客信条：英灵殿": "燕云十六声", "天国：拯救二": "天命奇御二", "蒂薇": "九日", "遗落之海": "仙剑奇侠传七", "永恒之链": "古剑奇谭三", "幻想先锋": "黑神话：悟空", "极品飞车：热度": "中国式家长", "绝地求生": "永劫无间"};const keys=['gamehub-added-sidebar-games','gamehub-cdkey-orders-v1','gamehub-rental-extra-games-v1','gamehub-rental-orders-v1','gamehub-android-library-v1'];function convert(v){if(typeof v==='string'){for(const [old,name] of Object.entries(names))v=v.split(old).join(name);return v}if(Array.isArray(v))return v.map(convert);if(v&&typeof v==='object'){for(const key of Object.keys(v))v[key]=convert(v[key])}return v}for(const key of keys){try{const value=localStorage.getItem(key);if(value)localStorage.setItem(key,JSON.stringify(convert(JSON.parse(value))))}catch(e){}}})();</script><style>#station-login{border:0;padding:0;margin:auto;max-height:96vh;max-width:96vw;background:transparent;border-radius:14px;box-shadow:0 24px 75px #0006}#station-login::backdrop{background:#121216a8;backdrop-filter:blur(25px)}</style><style>
+.gh-cloud-card h2{display:flex;align-items:center;justify-content:space-between}.gh-cloud-card h2 button{font:13px "Microsoft YaHei";background:transparent!important;color:#c9d7e9;border:0;cursor:pointer;padding:0}
+dialog.gh-stream{width:min(520px,90vw);max-height:88vh;overflow:auto;box-sizing:border-box;padding:22px 26px;background:#282b30;border:1px solid #ffffff20;border-radius:16px;margin:auto;color:white;font:14px/1.55 "Microsoft YaHei",sans-serif;box-shadow:0 18px 80px #0008}
+.gh-stream::backdrop{background:#090b10bb}.gh-stream header,.stream-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.gh-stream header{font-size:21px}.gh-stream button,.gh-stream input{padding:9px 14px;border-radius:8px;border:1px solid #ffffff18;background:#393e46;color:white;font:14px "Microsoft YaHei";cursor:pointer}
+.gh-stream button:hover,.gh-stream button[aria-pressed=true]{background:#414f62;border-color:#90bfff;color:#cfe5ff}.gh-stream button:disabled{opacity:.5}
+.gh-stream p{color:#adb6c2;font-size:13px}.gh-stream header button{font-size:22px;padding:1px 9px}.gh-stream .stream-go,.gh-stream .stream-link,.gh-stream input,.gh-stream progress{width:100%;box-sizing:border-box}
+.gh-stream .stream-go{background:white;color:#16191f;font-weight:bold;height:43px}.gh-stream .stream-link{margin-top:8px;background:none;border:none;color:#becde0}
+.stream-cover{height:164px;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(135deg,#234768,#192235);margin-bottom:16px}.stream-cover img{width:100%;height:100%;object-fit:cover}
+.stream-cover strong{position:absolute;inset:auto 0 0;padding:36px 16px 14px;background:linear-gradient(transparent,#000d);font-size:20px;text-align:left}
+.stream-line{margin-top:10px}.stream-line button[aria-pressed]{flex:1}.gh-stream progress{accent-color:#80bcff}.stream-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.stream-list button{padding:0;position:relative}.stream-list small{position:absolute;top:5px;right:6px;background:#182332ce;padding:3px 7px;border-radius:4px}.stream-list .stream-cover{height:106px;margin:0}.stream-list strong{font-size:14px;padding:24px 10px 10px}
+</style></head>
 <body>
   <!--
     产品画布：1280 × 760 px；交互注释：460 × 760 px；间距：16 px。
@@ -2587,7 +2598,67 @@ function _typeof(o){"@babel/helpers - typeof";return _typeof="function"==typeof 
       const form=overlay.querySelector('form');
       if(form){const input=form.querySelector('input');input.value=profileDisplayName;input.focus();form.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value){showToast('名称不能为空');return;}profileDisplayName=value;updateProfileSurfaces();closeProfileEditor();showToast('名称已更新');});}
     }
-    function toggleAccountPopover(anchor){
+    const stationAuth=(function station(){
+const codes=["1111111011101000010111101111001111111/1000001011100000110101100110101000001/1011101010110101100000110000001011101/1011101011010011111001010100101011101/1011101000000110101100000101001011101/1000001010011111001010011110001000001/1111111010101010101010101010101111111/0000000001001010011111001011100000000/1100111000010111101000010110000101111/1010000001101000010111101011010011010/1011101001011111001010011111010000100/1000000110110101100000110101110000110/0000001000001100000110101101111100100/0111100101100110101100000111110110001/0110111011100000110101100001110101000/1010010100001010011111001011011101100/1010011110010111101000010111011100111/1110010001101000010111101001100010000/1001001010011111001010011111100011100/0101000000010101100000110100000111100/0110111101001100000110101101011100110/1111100001000110101100000111110011100/0011111100100000110101100001000100000/0010100101101010011111001010011011100/0010011111110111101000010111011100101/1000010000101000010111101001100010000/0011111010111111001010011111111001100/0011100000110101100000110101100110101/1100101001001100000110101100111110011/0000000010000110101100000110100011101/1111111001100000110101100000101010000/1000001010101010011111001011100010111/1011101010110111101000010110111110101/1011101000101000010111101001111101000/1011101001011111001010011110111101010/1000001010110101100000110100000010110/1111111011001100000110101101011010111","1111111011101000010111101111001111111/1000001011100000110101100110101000001/1011101010110101100000110000001011101/1011101011010011111001010100101011101/1011101000000110101100000101001011101/1000001010011111001010011010001000001/1111111010101010101010101010101111111/0000000001001010011111001001100000000/1100111000010111101000010110000101111/0100100010101000010111101011010011010/0111011001111111001010011111010000100/1000000101010101100000110101110000110/1110111000101100000110101101111100100/1101010100000110101100000111110110001/1100001011000000110101100001110101000/0000110110101010011111001011011101100/1011111001010111101000010111011100111/1010010010101000010111101001100010000/1101001001111111001010011111100011100/1101010010010101100000110100000111100/0001011111101100000110101101011100110/0111010100100110101100000111110011100/1111001011000000110101100001000100000/1100110111001010011111001010011011100/0010111101010111101000010111011100101/1001100010001000010111101001100010000/0010011010111111001010011111111001100/0011000100110101100000110101100110101/1101011011001100000110101100111110011/0000000010100110101100000110100011101/1111111001000000110101100000101010000/1000001010001010011111001011100010111/1011101011110111101000010110111110101/1011101000101000010111101001111101000/1011101000111111001010011110111101010/1000001010010101100000110100000010110/1111111010101100000110101101011010111"]
+let signed=false
+function paint(){
+ document.querySelectorAll('[data-station]').forEach(b=>{b.title=signed?'个人页面':'登录';b.setAttribute('aria-label',b.title);b.innerHTML=signed?ICONS.user:'<span style="font-size:14px;color:#fff;white-space:nowrap">登录</span>'})
+}
+function signIn(){
+if(document.querySelector('#station-login'))return
+const modal=document.createElement('dialog');modal.id='station-login';document.body.append(modal)
+const box=modal.attachShadow?document.createElement('div'):null;modal.append(box);const root=box.attachShadow({mode:'open'})
+root.innerHTML=`<style>
+*{box-sizing:border-box}main{width:518px;max-width:96vw;position:relative;isolation:isolate;overflow:hidden;border-radius:10px;padding:32px 40px 40px;background:#222326;color:#f6f6f7;font:15px/1.5 "Microsoft YaHei",sans-serif}
+
+button,input{font:inherit;color:inherit;border:none;border-radius:8px}button{background:#ffffff12;cursor:pointer;font-weight:600}button:hover{filter:brightness(1.18);background-color:#ffffff24}button:disabled{opacity:.6;cursor:default}
+.close{position:absolute;right:24px;top:24px;width:36px;height:36px;font:22px Arial;background:#ffffff20}
+.brand{display:flex;align-items:center;height:39px;font:800 24px Arial,sans-serif;letter-spacing:-1px}
+h1{font-size:28px;line-height:40px;margin:16px 0 20px;letter-spacing:-.6px}
+.tel,.otp,.ways,.sep,label,.other{display:flex;align-items:center}
+.tel,input{background:#29292a;height:54px}.tel{border-radius:8px;border:1px solid #ffffff19}.tel span{padding:0 17px;color:#bebec4;border-right:1px solid #ffffff18;line-height:20px;font-weight:600}
+input{width:100%;min-width:0;padding:0 16px;outline:none;font-size:16px}.tel input{background:none;height:100%}.tel:focus-within,.otp input:focus{box-shadow:inset 0 0 0 1px #ffffff60}
+input::placeholder{color:#e4e4e8}.otp{gap:10px;margin:16px 0}.otp button{flex:none;width:128px;height:54px;background:#4b4b4d}
+.primary,.primary:hover{width:100%;height:54px;background:white;color:#18181a;font-size:18px;letter-spacing:4px}
+label{margin-top:16px;gap:4px;color:#bdbdc6;font-size:14px}label input{width:16px;height:16px;accent-color:#ff4034;margin:0 4px 0 0}a{color:#eeeef1;text-decoration:underline;cursor:pointer}
+.sep{gap:38px;margin:22px 0 18px;color:#a3a3ae;font-size:14px}.sep:before,.sep:after{content:'';height:1px;flex:1;background:#ffffff20}
+.ways{gap:12px}.other{min-width:0;padding:0 2px;justify-content:center;gap:6px;height:50px;flex:1;font-size:15px;white-space:nowrap}.other:last-child{font-size:14px}.other svg{width:23px;height:23px}
+.msg{color:#ffbc9c;font-size:13px;margin-top:10px}.msg:empty{display:none}
+.scan{width:380px;padding:26px 32px 32px;text-align:center;border-radius:17px}.scan h1{font-size:23px;text-align:left;margin:0 0 24px}.scan p{font-size:14px;color:#ccc;margin:16px 0}.scan canvas{display:block;background:white;border-radius:8px;margin:auto;width:176px;height:176px;image-rendering:pixelated}
+.retry,.back{width:100%;height:44px;font-size:14px}.retry{border:1px solid #ffffff29;margin:8px 0;background:#ffffff0c}.back{background:none;color:#bbb;font-weight:400}
+@media(max-width:500px){main{padding:28px 18px}.ways{gap:5px}.other{font-size:13px}.other svg{width:17px}label{font-size:12px}}
+</style><main></main>`
+const main=root.querySelector('main'),get=q=>root.querySelector(q)
+let phone='',pin='',agreed=true,expires=0,token='',timer,round=0
+const x='<button type="button" class="close" aria-label="关闭">×</button>'
+function page(html,small=false){clearInterval(timer);main.className=small?'scan':'';main.innerHTML=x+html;get('.close').onclick=()=>modal.close()}
+function finish(){signed=true;paint();modal.close();showToast('登录成功')}
+function scan(name){
+page('<h1>'+name+' 登录</h1><p>使用'+name+' 扫码登录</p><canvas width="222" height="222" aria-label="离线演示二维码"></canvas><p class="status"></p><button class="retry">重试</button><button class="back">返回其他登录方式</button>',true)
+function restart(){clearInterval(timer);let canvas=get('canvas'),c=canvas.getContext('2d');canvas.style.opacity=1;c.clearRect(0,0,222,222);codes[round++%codes.length].split('/').forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='1')c.fillRect(18+x*5,18+y*5,5,5)}));let end=Date.now()+120000;function tick(){let n=Math.ceil((end-Date.now())/1000);get('.status').textContent=n>0?'等待扫码 ('+n+'s)':'二维码已失效，请重试';if(n<=0){canvas.style.opacity=.2;clearInterval(timer)}}tick();timer=setInterval(tick,300)}
+get('.retry').onclick=restart;get('.back').onclick=form;restart()
+}
+function form(){
+page(`<div class="brand" aria-label="GameHub">GameHub</div><h1>登录 GameHub</h1>
+<form autocomplete="off"><div class="tel"><span>+86</span><input aria-label="手机号码" inputmode="numeric" maxlength="11" placeholder="输入手机号码"></div><div class="otp"><input aria-label="验证码" inputmode="numeric" maxlength="6" placeholder="输入 6 位验证码"><button type="button">获取验证码</button></div><button class="primary">登录</button><label><input type="checkbox">我已阅读并同意 <a href="#">用户协议</a> 和 <a href="#">隐私政策</a></label></form><div class="msg" role="status"></div>
+<div class="sep">其他登录方式</div><div class="ways"><button class="other"><svg viewBox="0 0 24 24" fill="#64db95"><ellipse cx="9" cy="9" rx="9" ry="7"/><path d="M3 13v5l5-4"/><ellipse cx="16" cy="15" rx="7.5" ry="6" stroke="#333"/><path d="M20 18l1 5-5-4"/><g fill="#242426"><circle cx="6" cy="8" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="14" cy="14" r=".9"/><circle cx="19" cy="14" r=".9"/></g></svg>微信</button><button class="other"><svg viewBox="0 0 24 24" fill="white"><path d="M5 11C5-2 19-2 19 11c5 8 2 10 0 7l-2 2c6 3-3 3-5 2-2 1-11 1-5-2l-2-2c-2 3-5 1 0-7"/></svg>QQ</button><button class="other"><svg viewBox="0 0 26 22" stroke="white" fill="none" stroke-width="2.5"><path d="M15 4H7l-5 7 5 7h8M18 4l6 7-6 7M6 11h6m-3-3v6m6-3h3"/></svg>盖世APP</button></div>`)
+
+const tel=get('.tel input'),otp=get('.otp input'),send=get('.otp button'),check=get('label input'),msg=t=>get('.msg').textContent=t
+tel.value=phone;otp.value=pin;check.checked=agreed
+tel.oninput=()=>{phone=tel.value=tel.value.replace(/\D/g,'');token='';expires=0;msg('');tick()};otp.oninput=()=>pin=otp.value=otp.value.replace(/\D/g,'');check.onchange=()=>agreed=check.checked
+function tick(){const n=Math.ceil((expires-Date.now())/1000);send.disabled=n>0;send.textContent=n>0?n+'s 后重发':'获取验证码'}
+function valid(){if(!/^1[3-9]\d{9}$/.test(phone)){msg('请输入正确的 11 位手机号码');return false}return true}
+send.onclick=()=>{if(!valid())return;token=String(100000+Math.floor(Math.random()*900000));expires=Date.now()+60000;tick();msg('测试验证码：'+token+'（不发送短信）');otp.focus()}
+get('form').onsubmit=e=>{e.preventDefault();if(!valid())return;if(!token||pin!==token)return msg('请获取并输入正确的验证码');if(!agreed)return msg('请先阅读并同意用户协议和隐私政策');finish()}
+root.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();page('<h1>'+a.textContent+'</h1><p>此版本仅用于体验登录流程。请输入测试号码，手机号与验证码不会上传或保存。正式协议暂未接入。</p><button class="back">返回登录</button>',true);get('.back').onclick=form})
+root.querySelectorAll('.other').forEach((b,i)=>b.onclick=()=>agreed?scan(['微信','QQ','盖世APP'][i]):msg('请先阅读并同意用户协议和隐私政策'))
+tick();timer=setInterval(tick,500);if(token)msg('测试验证码：'+token+'（不发送短信）')
+}
+modal.onclose=()=>{clearInterval(timer);modal.remove()};modal.addEventListener('keydown',e=>e.stopPropagation());form();modal.showModal()
+}
+return {mount(b){b.dataset.station='1';paint();b.title=signed?'个人页面':'登录';b.setAttribute('aria-label',b.title);if(!signed)b.innerHTML='<span style="font-size:14px;color:white;white-space:nowrap">登录</span>'},open(b){signed?toggleAccountPopover(b):signIn()},logout(){signed=false;paint();signIn()}}
+})();
+function toggleAccountPopover(anchor){
       const existing=document.querySelector('.wg-account-popover');
       if(existing){existing.remove();return;}
       closeSearchOverlay();
@@ -2614,7 +2685,7 @@ function _typeof(o){"@babel/helpers - typeof";return _typeof="function"==typeof 
       popover.querySelector('[data-menu-action="help-feedback"]').addEventListener('click',()=>{closeAccountPopover();openFeedbackDialog();});
       popover.querySelector('[data-menu-action="settings"]').addEventListener('click',()=>{closeAccountPopover();document.querySelector('.app-window .profile-center-page')?.remove();document.querySelector('.app-window .personal-mod-manager')?.remove();document.querySelector('.app-window .creator-center')?.remove();showCustomView('settings');});
       popover.querySelector('[data-menu-action="my-orders"]')?.addEventListener('click',()=>{closeAccountPopover();const app=popover.closest('.app-window')||document.querySelector('.app-window');document.dispatchEvent(new CustomEvent('gamehub:profile-center',{detail:{app:app}}));});
-      popover.querySelector('[data-menu-action="logout"]').addEventListener('click',()=>{closeAccountPopover();showToast('已退出登录');openFallbackBindingDialog('steam');});
+      popover.querySelector('[data-menu-action="logout"]').addEventListener('click',()=>{closeAccountPopover();stationAuth.logout();});
     }
     function buttonMarkup(className,label,content,view){
       const button=document.createElement('button');
@@ -2735,7 +2806,7 @@ function _typeof(o){"@babel/helpers - typeof";return _typeof="function"==typeof 
       download.addEventListener('click',()=>showCustomView('downloads'));
       community.addEventListener('click',openCommunityDialog);
       feedback.addEventListener('click',openFeedbackDialog);
-      profile.addEventListener('click',event=>{event.stopPropagation();toggleAccountPopover(profile);});
+      stationAuth.mount(profile);profile.addEventListener('click',event=>{event.stopPropagation();stationAuth.open(profile);});
 
 const messages=buttonMarkup('wg-top-action wg-messages-button','消息','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>');
       messages.addEventListener('click',openFeedbackDialog);
@@ -3950,7 +4021,72 @@ const messages=buttonMarkup('wg-top-action wg-messages-button','消息','<svg vi
   }
  }
  const observer=new MutationObserver(()=>requestAnimationFrame(enhance));observer.observe(document.getElementById('root'),{childList:true,subtree:true});requestAnimationFrame(enhance);
-})();
+;(function cloudTools(){
+const games={'古剑奇谭三':994280,'黑神话：悟空':2358720,'永劫无间':1203220,'双人成行':1426210,'艾尔登法环':1245620,'赛博朋克 2077':1091500,'戴森球计划':1366540,'鬼谷八荒':1468810}
+const make=(tag,text,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n}
+function button(text,fn,cls){const n=make('button',text,cls);n.onclick=fn;return n}
+function update(){document.querySelectorAll('.gh-stream-time').forEach(n=>{const t='剩余 '+checkin.minutes+' 分钟';if(n.textContent!==t)n.textContent=t})}
+function launch(title,library=false){
+ if(document.querySelector('.gh-stream'))return
+ const modal=make('dialog',null,'gh-stream');document.body.append(modal)
+ let timer,quality=localStorage.getItem('gh-vision')||'高清 1080P',last=localStorage.getItem('gh-last-cloud')
+ const close=()=>modal.close()
+ function page(label){
+ clearInterval(timer);modal.replaceChildren()
+ const top=make('header');const x=button('×',close);x.setAttribute('aria-label','关闭');top.append(make('b',label),x);modal.append(top)
+ }
+ function hero(name){
+ const n=make('div',null,'stream-cover'),id=games[name]||window.storeCoverIds?.[name],pic=make('img')
+ pic.alt='';pic.onerror=()=>pic.remove();if(id){pic.src='https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+id+'/header.jpg';n.append(pic)}
+ n.append(make('strong',name));return n
+ }
+ function hall(){
+ page('秒玩 · 云游戏库')
+ const input=make('input'),list=make('div',null,'stream-list');input.placeholder='搜索游戏名称';input.type='search'
+ function draw(){list.replaceChildren();for(const name of [...new Set([last,title,...Object.keys(games)])].filter(Boolean)){
+ if(!name.includes(input.value.trim()))continue
+ const b=button('',()=>{title=name;prepare()});b.append(hero(name));if(last===name)b.append(make('small','最近玩过'));list.append(b)
+ }if(!list.children.length)list.append(make('p','没有找到匹配的游戏'))}
+ input.oninput=draw;modal.append(input,list);draw()
+ }
+ function prepare(){
+ page('秒玩');modal.append(hero(title))
+ const wallet=make('div',null,'stream-line'),done=checkin.date===today()
+ const sign=button(done?'今日已领取':'签到 +30 分钟',()=>{if(checkin.date!==today()){checkin={date:today(),minutes:checkin.minutes+30,days:checkin.days+1};persist();prepare()}})
+ sign.disabled=done;wallet.append(make('b','','gh-stream-time'),sign);modal.append(wallet,make('b','画质设置'))
+ const choices=make('div',null,'stream-line')
+ for(const label of ['流畅 720P','高清 1080P','超清 2K']){const b=button(label,()=>{quality=label;localStorage.setItem('gh-vision',label);prepare()});b.setAttribute('aria-pressed',String(quality===label));choices.append(b)}
+ const go=button((checkin.minutes||checkin.seconds)?'开始秒玩':'时长不足',queue,'stream-go');go.disabled=!(checkin.minutes||checkin.seconds)
+ modal.append(choices,make('p','无需下载安装 · 支持键鼠和手柄。当前为云游交互预览，不连接真实游戏服务器。'),go,button('浏览云游戏库',hall,'stream-link'));update()
+ }
+ function persist(){localStorage.setItem(checkinKey,JSON.stringify(checkin));update()}
+ function queue(){
+ page('连接云端');let n=3;const msg=make('h3','正在检测网络…'),bar=make('progress');bar.max=4;bar.value=0
+ modal.append(hero(title),msg,bar,make('p',quality+' · 自动选择线路'),button('取消排队',prepare,'stream-link'))
+ timer=setInterval(()=>{bar.value++;if(n===0)return session();msg.textContent=n===1?'正在准备云端环境…':'排队中，前方还有 '+(n-1)+' 人';n--},850)
+ }
+ function session(){
+ page('云端会话预览');localStorage.setItem('gh-last-cloud',title);last=title
+ const clock=make('h3'),start=Date.now(),total=checkin.minutes*60+(checkin.seconds||0)
+ function tick(){const elapsed=Math.floor((Date.now()-start)/1000),left=Math.max(0,total-elapsed)
+ clock.textContent='剩余时长　'+Math.floor(left/60)+' 分 '+String(left%60).padStart(2,'0')+' 秒'
+ checkin.minutes=Math.floor(left/60);checkin.seconds=left%60;persist()
+ if(!left){page('本次秒玩已结束');modal.append(button('返回',prepare,'stream-go'))}}
+ modal.append(hero(title),clock,make('p',quality+' · 键鼠 / 手柄　｜　当前仅展示会话状态，消耗本地体验时长。'),button('退出秒玩',prepare,'stream-go'))
+ timer=setInterval(tick,1000);tick()
+ }
+ modal.onclose=()=>{clearInterval(timer);modal.remove()};modal.onkeydown=e=>e.stopPropagation();library?hall():prepare();modal.showModal()
+}
+window.mountStream=function(view){
+const grid=view.querySelector('.game-dashboard');if(!grid?.dataset.sevenTools||grid.querySelector('.gh-cloud-card'))return
+const card=make('section',null,'gd-panel svc-card gh-cloud-card'),name=()=>view.dataset.detailTitle||'当前游戏'
+card.style.setProperty('order','4','important')
+const h=make('h2','秒玩');h.append(button('云游戏库 ›',()=>launch(name(),true)))
+const icon=make('div',null,'svc-icon');icon.innerHTML='<svg width="28" height="28" viewBox="0 0 28 28" stroke="#9bcaff" stroke-width="1.8" fill="none"><path d="M8 22a6 6 0 0 1-1-12 8 8 0 0 1 15 1 5.6 5.6 0 0 1-1 11Z"/><path d="m12 11 6 4-6 4z" fill="#9bcaff"/></svg>'
+const info=make('div','免安装云游 · ','svc-description');info.append(make('span','','gh-stream-time'))
+card.append(h,icon,info,button('立即秒玩',()=>launch(name()),'svc-action gd-full gd-white-main'));grid.append(card);update()
+}
+})();})();
 </script>
 <style>
   .home-subnav { border:0; box-shadow:none; background:#12171c; }
@@ -10395,7 +10531,7 @@ window.mountServices=function(view){
  cards[i]=el('div',null,'svc-description');card.append(el('h2',name),icon,cards[i],btn(actions[i],()=>open(i),'svc-action gd-full gd-white-main'));grid.append(card)
  });refresh()
 }
-})();(function(){let queued=false;function sync(){document.querySelectorAll('.library-detail-workbench').forEach(view=>{const app=view.closest('.app-window'),side=app.querySelector('.game-information-sidebar'),source=view.querySelector('[data-launch]'),button=side?.querySelector('.game-information-actions>button:first-of-type');if(button&&source){const state=source.dataset.gameState||'unowned',label=source.disabled?source.textContent.trim():state==='installed'?'启动游戏':state==='owned'?'安装游戏':'购买游戏';if(button.textContent!==label)button.textContent=label;if(button.disabled!==source.disabled)button.disabled=source.disabled;button.onclick=()=>source.click()}window.mountServices(view)})}new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;sync()})}).observe(document.body,{childList:true,subtree:true});sync()})();</script><style>
+})();(function(){let queued=false;function sync(){document.querySelectorAll('.library-detail-workbench').forEach(view=>{const app=view.closest('.app-window'),side=app.querySelector('.game-information-sidebar'),source=view.querySelector('[data-launch]'),button=side?.querySelector('.game-information-actions>button:first-of-type');if(button&&source){const state=source.dataset.gameState||'unowned',label=source.disabled?source.textContent.trim():state==='installed'?'启动游戏':state==='owned'?'安装游戏':'购买游戏';if(button.textContent!==label)button.textContent=label;if(button.disabled!==source.disabled)button.disabled=source.disabled;button.onclick=()=>source.click()}window.mountServices(view);window.mountStream(view)})}new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;sync()})}).observe(document.body,{childList:true,subtree:true});sync()})();</script><style>
 html body .game-information-sidebar .sidebar-progress-reference>button{display:none!important}
 html body .game-information-sidebar>.game-sidebar-installed-stats{margin:10px 0 24px!important;padding-top:22px;border-top:1px solid #ffffff12}
 html body .game-information-sidebar .game-sidebar-installed-stats .sidebar-play-summary{margin:0 0 22px!important;padding:0 0 22px!important;border-bottom:1px solid #ffffff12;display:block!important}
