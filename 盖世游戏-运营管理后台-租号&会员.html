@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盖世游戏·运营管理后台</title>
+<style>
+:root{
+  --primary:#4f46e5; --primary-hover:#4338ca; --primary-light:#eef2ff;
+  --success:#16a34a; --success-bg:#dcfce7; --warning:#d97706; --warning-bg:#fef3c7;
+  --danger:#dc2626; --danger-bg:#fee2e2; --info:#0284c7; --info-bg:#e0f2fe;
+  --ink:#111827; --ink-2:#374151; --ink-3:#6b7280; --ink-4:#9ca3af;
+  --line:#e5e7eb; --line-2:#f3f4f6; --bg:#f5f6fa; --card:#fff;
+  --sidebar:#111827; --sidebar-2:#1f2937; --radius:12px; --radius-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ Layout ============ */
+.app{display:flex;min-height:100vh}
+.sidebar{width:236px;flex-shrink:0;background:var(--sidebar);color:#cbd5e1;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;z-index:40;transition:transform .25s}
+.brand{height:64px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.brand .logo svg{width:19px;height:19px}
+.brand h1{font-size:14px;color:#fff;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.brand h1 span{color:#818cf8}
+.nav{padding:14px 12px;overflow-y:auto;flex:1}
+.nav-label{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;padding:12px 10px 8px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;cursor:pointer;
+  color:#cbd5e1;font-weight:500;margin-bottom:3px;transition:.15s;position:relative}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+.nav-item.active svg{opacity:1}
+.nav-item .badge{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600}
+.sidebar-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#64748b}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:14px;padding:0 26px;position:sticky;top:0;z-index:30}
+.menu-toggle{display:none;background:none;border:0;cursor:pointer;color:var(--ink-2);padding:6px}
+.menu-toggle svg{width:22px;height:22px}
+.crumb{font-size:13px;color:var(--ink-3)}
+.crumb b{color:var(--ink);font-weight:600}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-3);position:relative;transition:.15s}
+.icon-btn:hover{background:var(--line-2);color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid #fff}
+.user{display:flex;align-items:center;gap:9px;cursor:pointer}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.user-info{line-height:1.25}
+.user-info b{font-size:13px;display:block}
+.user-info small{font-size:11px;color:var(--ink-3)}
+
+.content{padding:26px;flex:1}
+.page{display:none;animation:fade .3s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h2{font-size:21px;font-weight:700;letter-spacing:-.3px}
+.page-head p{color:var(--ink-3);font-size:13px;margin-top:4px}
+
+/* ============ Stats ============ */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat-label{font-size:12px;color:var(--ink-3);font-weight:500}
+.stat-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.stat-ico svg{width:19px;height:19px}
+.stat-val{font-size:26px;font-weight:750;letter-spacing:-.5px}
+.stat-foot{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.stat-foot .up{color:var(--success);font-weight:600}
+.ic-indigo{background:var(--primary-light);color:var(--primary)}
+.ic-green{background:var(--success-bg);color:var(--success)}
+.ic-amber{background:var(--warning-bg);color:var(--warning)}
+.ic-blue{background:var(--info-bg);color:var(--info)}
+.ic-red{background:var(--danger-bg);color:var(--danger)}
+
+/* ============ Card / Table ============ */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.card-head h3{font-size:15px;font-weight:650}
+.card-head .sub{font-size:12px;color:var(--ink-3)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.search{position:relative}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-4)}
+.search input{height:36px;padding:0 12px 0 33px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  width:210px;outline:none;background:#fff;transition:.15s}
+.search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+select.filter,input.filter{height:36px;padding:0 30px 0 11px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:#fff;outline:none;cursor:pointer;color:var(--ink-2)}
+select.filter:focus{border-color:var(--primary)}
+/* dashboard time range + groups */
+.seg{display:inline-flex;background:var(--line-2);border-radius:9px;padding:3px;gap:2px}
+.seg-btn{height:30px;padding:0 13px;border:0;background:transparent;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-3);transition:.15s}
+.seg-btn:hover{color:var(--ink)}
+.seg-btn.selected{background:#fff;color:var(--primary);box-shadow:var(--shadow)}
+.group-label{font-size:13px;font-weight:700;color:var(--ink-2);margin:4px 0 12px;padding-left:10px;border-left:3px solid var(--primary)}
+.dash-custom{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:13px;color:var(--ink-3)}
+.dash-custom input[type=date]{padding:0 10px;height:36px}
+
+.btn{height:36px;padding:0 15px;border-radius:var(--radius-sm);border:1px solid var(--line);background:#fff;
+  color:var(--ink-2);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--line-2)}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn-danger{color:var(--danger);border-color:#fecaca;background:#fff}
+.btn-danger:hover{background:var(--danger-bg)}
+.btn-sm{height:30px;padding:0 10px;font-size:12.5px;border-radius:7px}
+.btn-sm svg{width:14px;height:14px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{text-align:left;font-size:12px;color:var(--ink-3);font-weight:600;padding:12px 18px;background:var(--line-2);
+  white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:13px 18px;border-bottom:1px solid var(--line-2);vertical-align:middle;font-size:13.5px}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#fafbff}
+tbody tr:last-child td{border-bottom:0}
+.cell-main{font-weight:600;color:var(--ink)}
+.cell-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.date{color:var(--ink-3);font-size:12.5px;white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink-2)}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.icon-act{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-3);transition:.15s}
+.icon-act:hover{background:var(--primary-light);color:var(--primary);border-color:#c7d2fe}
+.icon-act.del:hover{background:var(--danger-bg);color:var(--danger);border-color:#fecaca}
+.icon-act svg{width:15px;height:15px}
+
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.tag .tdot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-green{background:var(--success-bg);color:#15803d}
+.t-red{background:var(--danger-bg);color:#b91c1c}
+.t-amber{background:var(--warning-bg);color:#b45309}
+.t-blue{background:var(--info-bg);color:#0369a1}
+.t-gray{background:#f1f5f9;color:#64748b}
+.t-purple{background:#f3e8ff;color:#7e22ce}
+
+.game-thumb{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0}
+.game-cell{display:flex;align-items:center;gap:11px}
+.game-cell b{display:block;font-size:13.5px}
+.game-cell small{color:var(--ink-3);font-size:11.5px}
+
+.empty{padding:60px 20px;text-align:center;color:var(--ink-3)}
+.empty svg{width:46px;height:46px;color:var(--ink-4);margin-bottom:12px}
+.empty p{font-size:13.5px}
+
+.table-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap;gap:10px}
+.pager{display:flex;gap:5px}
+.pager button{height:30px;min-width:30px;padding:0 8px;border:1px solid var(--line);background:#fff;border-radius:7px;
+  cursor:pointer;color:var(--ink-2);font-size:12.5px}
+.pager button:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.pager button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+
+/* ============ Modal ============ */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(2px);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex;animation:fade .2s}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.modal.wide{max-width:680px}
+/* drawer */
+.overlay.drawer{justify-content:flex-end;align-items:stretch;padding:0}
+.modal.drawer{max-width:700px;width:100%;max-height:100vh;height:100vh;border-radius:16px 0 0 16px;animation:slideIn .28s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+.modal.drawer .modal-body{flex:1;overflow-y:auto}
+@media(max-width:600px){.modal.drawer{max-width:100%}}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:17px;font-weight:700}
+.modal-head .x{width:32px;height:32px;border-radius:8px;border:0;background:var(--line-2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.modal-head .x:hover{background:var(--line)}
+.modal-head .x svg{width:18px;height:18px}
+.modal-body{padding:22px 24px;overflow-y:auto}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.field label .req{color:var(--danger)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 11px;outline:none;
+  background:#fff;transition:.15s;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.field input:disabled{background:var(--line-2);color:var(--ink-4);cursor:not-allowed}
+.check-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);cursor:pointer;font-weight:400}
+.check-line input{width:auto;margin:0}
+.plat-checks{display:flex;gap:16px;flex-wrap:wrap;padding:8px 0}
+.field textarea{resize:vertical;min-height:72px;line-height:1.6}
+.field .hint{font-size:11px;color:var(--ink-4)}
+.field-error{color:var(--danger);font-size:11px;display:none}
+.field.invalid input,.field.invalid select{border-color:var(--danger)}
+.field.invalid .field-error{display:block}
+
+/* refund audit */
+.audit-tip{font-size:12.5px;color:var(--ink-3);background:var(--line-2);border-radius:8px;padding:10px 12px;margin-bottom:16px}
+.audit-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.audit-item{padding:12px 14px;border-bottom:1px solid var(--line)}
+.audit-item:nth-child(odd){border-right:1px solid var(--line)}
+.audit-k{font-size:11.5px;color:var(--ink-4);margin-bottom:5px}
+.audit-v{font-size:13px;color:var(--ink);font-weight:600;line-height:1.6}
+.audit-reason{margin-top:14px;border:1px solid var(--line);border-left:3px solid var(--warning);border-radius:8px;padding:12px 14px;background:var(--card)}
+.audit-review{margin-top:12px;font-size:12px;color:var(--ink-4)}
+@media(max-width:600px){.audit-grid{grid-template-columns:1fr}.audit-item:nth-child(odd){border-right:0}}
+
+/* price matrix */
+.pv-block{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px;background:var(--line-2)}
+.pv-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.pv-name{flex:1;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;outline:none;background:#fff}
+.pv-name:focus{border-color:var(--primary)}
+.pv-sub{font-size:11px;color:var(--ink-3);margin-bottom:6px;font-weight:600}
+.pv-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pv-cell{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 5px}
+.pv-cell.perm{background:#fffbeb;border-color:#fde68a}
+.pv-cell label{display:block;font-size:10.5px;color:var(--ink-3);text-align:center;margin-bottom:4px;white-space:nowrap}
+.pv-cell.perm label{color:var(--warning);font-weight:700}
+.pv-cell input{width:100%;height:30px;border:1px solid var(--line);border-radius:5px;text-align:center;padding:0 2px;outline:none}
+.pv-cell input:focus{border-color:var(--primary)}
+@media(max-width:768px){.pv-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* benefits editor */
+.benefits{display:flex;flex-direction:column;gap:8px}
+.benefit-row{display:flex;gap:8px;align-items:center}
+.benefit-row input{flex:1}
+.benefit-row .rm{width:32px;height:32px;flex-shrink:0;border:1px solid var(--line);background:#fff;border-radius:7px;
+  cursor:pointer;color:var(--ink-3);display:flex;align-items:center;justify-content:center}
+.benefit-row .rm:hover{background:var(--danger-bg);color:var(--danger);border-color:#fecaca}
+.benefit-row .rm svg{width:15px;height:15px}
+.link-add{color:var(--primary);font-size:12.5px;font-weight:600;cursor:pointer;background:none;border:0;
+  display:inline-flex;align-items:center;gap:5px;padding:4px 0}
+.link-add svg{width:14px;height:14px}
+
+/* method chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 13px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12.5px;
+  font-weight:600;color:var(--ink-2);transition:.15s;background:#fff}
+.chip:hover{border-color:#c7d2fe}
+.chip.selected{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
+
+/* ============ Toast ============ */
+.toasts{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{background:#fff;border-radius:10px;box-shadow:var(--shadow-lg);padding:13px 16px;display:flex;align-items:center;gap:10px;
+  font-size:13px;min-width:240px;border:1px solid var(--line);animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.toast svg{width:19px;height:19px;flex-shrink:0}
+.toast.ok svg{color:var(--success)}
+.toast.err svg{color:var(--danger)}
+.toast.info svg{color:var(--info)}
+.toast.out{animation:slideOut .25s ease forwards}
+@keyframes slideOut{to{opacity:0;transform:translateX(30px)}}
+
+/* confirm */
+.confirm-box{text-align:center;padding:8px 4px 4px}
+.confirm-box .cico{width:52px;height:52px;border-radius:50%;background:var(--danger-bg);color:var(--danger);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.confirm-box .cico svg{width:26px;height:26px}
+.confirm-box h4{font-size:16px;margin-bottom:8px}
+.confirm-box p{color:var(--ink-3);font-size:13px;line-height:1.6}
+
+/* responsive */
+.overlay-black{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+@media(max-width:960px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);position:fixed}
+  .sidebar.open{transform:none}
+  .overlay-black.show{display:block}
+  .menu-toggle{display:flex}
+  .content{padding:16px}
+  .topbar{padding:0 16px}
+  .form-grid{grid-template-columns:1fr}
+  .search input{width:100%}
+  .toolbar{width:100%;margin-left:0}
+  .search{flex:1}
+  .stat-val{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
+      <h1>盖世游戏<span>·运营管理后台</span></h1>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">工作台</div>
+      <div class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        数据概览
+      </div>
+      <div class="nav-label">业务管理</div>
+      <div class="nav-item" data-page="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16.5 9.4-1-1.7"/><path d="m21.6 11.6-1.7-1"/><path d="m13.4 6-1-1.7"/><circle cx="12" cy="12" r="3"/><path d="M20.5 15.5 19 14.6"/><path d="m15.5 20.5-.9-1.7"/><path d="m8.5 18-1 1.7"/><path d="M4.4 12.4 2.7 13"/><path d="m9.5 4.5.9-1.7"/><circle cx="12" cy="12" r="8"/></svg>
+        租号商品管理
+      </div>
+      <div class="nav-item" data-page="games">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4m-2-2v4"/><path d="M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 6v3a2 2 0 0 1-4 0"/></svg>
+        会员游戏库
+      </div>
+      <div class="nav-item" data-page="packages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+        会员套餐管理
+      </div>
+      <div class="nav-label">交易管理</div>
+      <div class="nav-item" data-page="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        订单与退款
+        <span class="badge" id="navOrderBadge">0</span>
+      </div>
+    </nav>
+    <div class="sidebar-foot">© 2026 盖世游戏 · v1.0.0</div>
+  </aside>
+  <div class="overlay-black" id="overlayBlack"></div>
+
+  <!-- ============ Main ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+      <div class="crumb">后台管理 / <b id="crumbCurrent">数据概览</b></div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></button>
+        <div class="user">
+          <div class="avatar">管</div>
+          <div class="user-info"><b>管理员</b><small>超级管理员</small></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ============ Dashboard ============ -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div><h2>数据概览</h2><p>平台运营核心数据一览</p></div>
+          <div class="toolbar">
+            <div class="seg" id="dashRange">
+              <button class="seg-btn" data-r="today" onclick="setDashRange('today')">今日</button>
+              <button class="seg-btn selected" data-r="7d" onclick="setDashRange('7d')">近7天</button>
+              <button class="seg-btn" data-r="30d" onclick="setDashRange('30d')">近30天</button>
+              <button class="seg-btn" data-r="custom" onclick="setDashRange('custom')">自定义</button>
+            </div>
+          </div>
+        </div>
+        <div class="dash-custom" id="dashCustom" style="display:none">
+          <span>从</span><input type="date" id="dashFrom" class="filter"><span>至</span><input type="date" id="dashTo" class="filter">
+          <button class="btn btn-sm btn-primary" onclick="applyDashCustom()">应用</button>
+        </div>
+        <div class="group-label">租号业务</div>
+        <div class="stats" id="dashStats"></div>
+        <div class="group-label">会员业务</div>
+        <div class="stats" id="dashMemberStats"></div>
+        <div class="card">
+          <div class="card-head"><h3>各游戏租号订单统计</h3><span class="sub">按游戏汇总租号订单数据</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>订单数</th><th>总金额</th><th>退款订单</th><th>退款率</th></tr></thead>
+            <tbody id="dashGameBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ============ Products ============ -->
+      <section class="page" id="page-products">
+        <div class="page-head">
+          <div><h2>租号商品管理</h2><p>配置游戏租号方式与价格，管理上架商品</p></div>
+          <button class="btn btn-primary" onclick="openProductModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增商品</button>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>商品列表</h3><span class="sub" id="productCount"></span>
+            <div class="toolbar">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+                <input id="productSearch" placeholder="搜索游戏 / 账号" oninput="renderProducts()"></div>
+              <select class="filter" id="productStatusFilter" onchange="renderProducts()">
+                <option value="">全部状态</option><option value="on">上架中</option><option value="off">已下架</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>支持平台</th><th>版本</th><th>租号方式</th><th>价格配置</th><th>单游戏提示语</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="productBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="productFoot"></span><div class="pager" id="productPager"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ Games ============ -->
+      <section class="page" id="page-games">
+        <div class="page-head">
+          <div><h2>会员游戏库</h2><p>管理已加入会员游戏库的游戏</p></div>
+          <button class="btn btn-primary" onclick="openAddGamesModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加游戏</button>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(3,1fr)" id="gameStats"></div>
+        <div class="card">
+          <div class="card-head">
+            <h3>会员游戏</h3>
+            <div class="toolbar">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+                <input id="gameSearch" placeholder="搜索游戏名称" oninput="renderGames()"></div>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>分类</th><th>支持平台</th><th>操作人</th><th>操作时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="gameBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="gameFoot"></span><div class="pager" id="gamePager"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ Packages ============ -->
+      <section class="page" id="page-packages">
+        <div class="page-head">
+          <div><h2>会员套餐管理</h2><p>配置平台会员套餐信息与价格</p></div>
+          <button class="btn btn-primary" onclick="openPackageModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增套餐</button>
+        </div>
+        <div class="card" style="padding:20px">
+          <div class="pkg-grid" id="packageGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============ Orders ============ -->
+      <section class="page" id="page-orders">
+        <div class="page-head">
+          <div><h2>订单与退款</h2><p>查看平台所有租号订单，处理退款申请</p></div>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(4,1fr)" id="orderStats"></div>
+        <div class="card">
+          <div class="card-head">
+            <h3>订单列表</h3><span class="sub" id="orderCount"></span>
+            <div class="toolbar">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+                <input id="orderSearch" placeholder="订单号 / 登录账号 / 游戏 / 套餐" oninput="renderOrders()"></div>
+              <select class="filter" id="orderTypeFilter" onchange="renderOrders()">
+                <option value="">全部类型</option>
+                <option value="rent">租号</option>
+                <option value="member">会员套餐</option>
+              </select>
+              <select class="filter" id="orderStatusFilter" onchange="renderOrders()">
+                <option value="">全部状态</option>
+                <option value="pending">待支付</option>
+                <option value="done">已完成</option><option value="refunding">退款中</option>
+                <option value="refunded">已退款</option><option value="cancelled">已取消</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>订单号</th><th>商品类型</th><th>游戏</th><th>用户</th><th>商品</th><th>金额</th><th>下单时间</th><th>订单状态</th><th>支付时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="orderBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="orderFoot"></span><div class="pager" id="orderPager"></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal ============ -->
+<div class="overlay" id="overlay"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   数据层 - localStorage 持久化
+   ============================================================ */
+const KEY = 'zuhao_admin_db_v15';
+const uid = () => Math.random().toString(36).slice(2,9).toUpperCase();
+const nowStr = () => {const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
+const fmtDate = (d) => d ? d.replace('T',' ').slice(0,16) : '-';
+// 相对当前日期生成时间字符串，用于示例数据（daysAgo=0 为今天）
+const relTime = (daysAgo,hhmm) => {const d=new Date();d.setDate(d.getDate()-daysAgo);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${hhmm}`;};
+const dateOnly = (s) => s ? s.slice(0,10) : '';
+
+// 租号方式：两种类型，共 7 个档位
+const VERSIONS = ['标准版','豪华版'];
+const RENT_TIERS = ['4小时','8小时','1天','7天','15天','30天','永久有效'];
+// 价格矩阵：永久版 = 游戏原价×40%，其余档位以「1天」为基准等比缩放
+// 原比例：4小时0.3 / 8小时0.5 / 1天1 / 7天3.5 / 15天7 / 30天13 / 永久30 → 1天=永久/30
+const mkPrices = (gamePrice,factor=1)=>{
+  const forever=Math.round(gamePrice*0.4*factor);
+  if(forever<=0)return {'4小时':0,'8小时':0,'1天':0,'7天':0,'15天':0,'30天':0,'永久有效':0};
+  const day=forever/30,at=r=>Math.max(1,Math.round(day*r));
+  return {'4小时':at(0.3),'8小时':at(0.5),'1天':at(1),
+    '7天':at(3.5),'15天':at(7),'30天':at(13),'永久有效':forever};
+};
+
+const SEED = {
+  games: [
+    {id:'G001',name:'反恐精英2',category:'射击',icon:'🔫',color:'#fef3c7',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G002',name:'绝地求生',category:'射击',icon:'🎯',color:'#dcfce7',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G003',name:'DOTA2',category:'MOBA',icon:'⚔️',color:'#e0f2fe',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G004',name:'艾尔登法环',category:'角色扮演',icon:'🗡️',color:'#f3e8ff',member:false},
+    {id:'G005',name:'赛博朋克2077',category:'角色扮演',icon:'🌆',color:'#fee2e2',member:false},
+    {id:'G006',name:'Apex英雄',category:'射击',icon:'🎯',color:'#fef3c7',member:false},
+    {id:'G007',name:'永劫无间',category:'动作竞技',icon:'🌀',color:'#e0e7ff',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G008',name:'荒野大镖客2',category:'角色扮演',icon:'🤠',color:'#f1f5f9',member:false},
+    {id:'G009',name:'彩虹六号：围攻',category:'射击',icon:'💣',color:'#e0e7ff',member:false},
+    {id:'G010',name:'GTA5',category:'动作冒险',icon:'🚗',color:'#fef3c7',member:false},
+  ],
+  products: [
+    {id:'P001',game:'荒野大镖客2',platform:'Steam',gamePrice:128,platforms:['Windows','App'],tip:'高荣誉存档，含全部武器与马匹',versions:[
+      {name:'标准版',prices:mkPrices(128)},{name:'豪华版',prices:mkPrices(128,1.6)}],sales:342,status:'on',icon:'🤠',color:'#f1f5f9'},
+    {id:'P002',game:'绝地求生',platform:'Steam',gamePrice:98,platforms:['Windows'],tip:'',versions:[
+      {name:'标准版',prices:mkPrices(98)},{name:'豪华版',prices:mkPrices(98,1.6)}],sales:891,status:'on',icon:'🎯',color:'#dcfce7'},
+    {id:'P003',game:'GTA5',platform:'Steam',gamePrice:148,platforms:['Windows','Mac','App'],tip:'在线模式全资产，支持剧情模式',versions:[
+      {name:'标准版',prices:{...mkPrices(148),'永久有效':0}},{name:'豪华版',prices:{...mkPrices(148,1.6),'永久有效':0}}],sales:210,status:'on',icon:'🚗',color:'#fef3c7'},
+    {id:'P004',game:'艾尔登法环',platform:'Steam',gamePrice:298,platforms:['Windows'],tip:'满级账号，全DLC已解锁',versions:[
+      {name:'标准版',prices:mkPrices(298)},{name:'豪华版',prices:mkPrices(298,1.6)}],sales:76,status:'on',icon:'🗡️',color:'#f3e8ff'},
+    {id:'P005',game:'赛博朋克2077',platform:'Steam',gamePrice:298,platforms:['Windows'],tip:'',versions:[
+      {name:'标准版',prices:mkPrices(298)},{name:'豪华版',prices:mkPrices(298,1.6)}],sales:520,status:'off',icon:'🌆',color:'#fee2e2'},
+    {id:'P006',game:'彩虹六号：围攻',platform:'Steam',gamePrice:168,platforms:['Windows','App'],tip:'钻石段位，全干员已解锁',versions:[
+      {name:'标准版',prices:mkPrices(168)},{name:'豪华版',prices:mkPrices(168,1.6)}],sales:158,status:'on',icon:'💣',color:'#e0e7ff'},
+  ],
+  packages: [
+    {id:'M001',name:'月度会员',price:30,validity:30,desc:'适合短期体验的玩家',benefits:['会员游戏库免费畅玩','专属折扣 9 折','每日 rent 优惠券'],status:'on',tag:'尝鲜'},
+    {id:'M002',name:'季度会员',price:78,validity:90,desc:'超值季卡，省 12 元',benefits:['会员游戏库免费畅玩','专属折扣 8.5 折','优先客服通道','每月 3 张优惠券'],status:'on',tag:'热门推荐'},
+    {id:'M003',name:'年度会员',price:268,validity:365,desc:'全年畅玩，省 92 元',benefits:['会员游戏库免费畅玩','专属折扣 8 折','专属客服 1v1','新游戏抢先体验','每月 5 张优惠券'],status:'on',tag:'超值推荐'},
+  ],
+  orders: [
+    {id:'O001',no:'RH20261220001',user:'张*明',login:'zhangming01',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'1天',amount:28,status:'done',refund:'none',time:relTime(0,'14:32'),payTime:relTime(0,'14:33')},
+    {id:'O002',no:'RH20261220002',user:'李*华',login:'lihua2026',game:'绝地求生',account:'无敌战神',version:'豪华版',method:'8小时',amount:8,status:'done',refund:'none',time:relTime(0,'15:10'),payTime:relTime(0,'15:11')},
+    {id:'O003',no:'RH20261220003',user:'王*杰',login:'wangjie_88',game:'艾尔登法环',account:'满级号·全DLC',version:'豪华版',method:'7天',amount:98,status:'refunding',refund:'pending',reason:'账号与描述不符',time:relTime(0,'16:45'),payTime:relTime(0,'16:46'),refundApplyTime:relTime(0,'16:50')},
+    {id:'O004',no:'RH20261219001',user:'赵*强',login:'zhaoqiang7',game:'GTA5',account:'在线模式·全资产',version:'标准版',method:'1天',amount:15,status:'done',refund:'none',time:relTime(2,'09:22'),payTime:relTime(2,'09:23')},
+    {id:'O005',no:'RH20261219002',user:'陈*宇',login:'chenyu0512',game:'赛博朋克2077',account:'满级·全任务',version:'标准版',method:'4小时',amount:6,status:'refunded',refund:'approved',reason:'不想租了',time:relTime(4,'11:03'),payTime:relTime(4,'11:04'),refundApplyTime:relTime(4,'11:08'),reviewTime:relTime(4,'11:30')},
+    {id:'O006',no:'RH20261218001',user:'刘*磊',login:'liulei_9',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'标准版',method:'1天',amount:22,status:'pending',refund:'none',time:relTime(9,'20:17'),payTime:''},
+    {id:'O007',no:'RH20261218002',user:'周*婷',login:'zhouting66',game:'荒野大镖客2',account:'高荣誉·全武器',version:'豪华版',method:'永久有效',amount:35,status:'refunding',refund:'pending',reason:'账号被封无法登录',time:relTime(15,'21:40'),payTime:relTime(15,'21:41'),refundApplyTime:relTime(15,'21:45')},
+    {id:'O008',no:'RH20261217001',user:'吴*锋',login:'wufeng2020',game:'绝地求生',account:'无敌战神',version:'标准版',method:'8小时',amount:8,status:'cancelled',refund:'none',time:relTime(33,'13:55'),payTime:''},
+    {id:'O009',no:'RH20261221001',user:'孙*浩',login:'sunhao_03',game:'GTA5',account:'在线模式·全资产',version:'豪华版',method:'30天',amount:88,status:'done',refund:'none',time:relTime(1,'10:15'),payTime:relTime(1,'10:16')},
+    {id:'O010',no:'RH20261221002',user:'马*丽',login:'mali_77',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'豪华版',method:'7天',amount:58,status:'done',refund:'none',time:relTime(3,'18:42'),payTime:relTime(3,'18:43')},
+    {id:'O011',no:'RH20261221003',user:'朱*军',login:'zhujun_5',game:'绝地求生',account:'无敌战神',version:'标准版',method:'1天',amount:12,status:'refunded',refund:'approved',reason:'账号无法登录',time:relTime(5,'20:05'),payTime:relTime(5,'20:06'),refundApplyTime:relTime(5,'20:20'),reviewTime:relTime(5,'21:00')},
+    {id:'O012',no:'RH20261221004',user:'胡*敏',login:'humin_12',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'8小时',amount:12,status:'done',refund:'none',time:relTime(20,'12:30'),payTime:relTime(20,'12:31')},
+  ],
+  memberOrders: [
+    {id:'MO01',no:'HY20261221001',user:'张*明',login:'zhangming01',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(0,'09:12'),payTime:relTime(0,'09:13')},
+    {id:'MO02',no:'HY20261220002',user:'林*欣',login:'linxin_22',pkg:'周卡会员',amount:9.9,status:'done',refund:'none',time:relTime(1,'11:40'),payTime:relTime(1,'11:41')},
+    {id:'MO03',no:'HY20261220003',user:'何*平',login:'heping_8',pkg:'月卡会员',amount:30,status:'refunding',refund:'pending',reason:'重复购买',time:relTime(2,'14:22'),payTime:relTime(2,'14:23'),refundApplyTime:relTime(2,'15:00')},
+    {id:'MO04',no:'HY20261219004',user:'高*峰',login:'gaofeng_16',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(4,'10:05'),payTime:relTime(4,'10:06')},
+    {id:'MO05',no:'HY20261218005',user:'罗*静',login:'luojing_31',pkg:'周卡会员',amount:9.9,status:'refunded',refund:'approved',reason:'不需要了',time:relTime(8,'16:33'),payTime:relTime(8,'16:34'),refundApplyTime:relTime(8,'17:00'),reviewTime:relTime(8,'17:20')},
+    {id:'MO06',no:'HY20261217006',user:'谢*斌',login:'xiebin_09',pkg:'月卡会员',amount:30,status:'done',refund:'none',time:relTime(12,'20:18'),payTime:relTime(12,'20:19')},
+    {id:'MO07',no:'HY20261212007',user:'唐*雪',login:'tangxue_2',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(18,'09:50'),payTime:relTime(18,'09:51')},
+    {id:'MO08',no:'HY20261128008',user:'冯*刚',login:'fenggang_6',pkg:'月卡会员',amount:30,status:'done',refund:'none',time:relTime(36,'13:07'),payTime:relTime(36,'13:08')},
+  ]
+};
+
+function loadDB(){
+  try{const raw=localStorage.getItem(KEY);if(raw){
+    const db=JSON.parse(raw);
+    for(const o of db.memberOrders||[]){
+      if(o.pkg==='月度会员')o.pkg='月卡会员';
+      if(o.pkg==='季度会员')o.pkg='季卡会员';
+    }
+    for(const p of db.packages||[]){
+      if(p.hot&&!p.tag)p.tag='热门推荐';
+      delete p.hot;
+    }
+    return db;
+  }}catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+let DB = loadDB();
+function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+
+/* ============================================================
+   通用工具
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '¥'+Number(n).toLocaleString('zh-CN');
+
+function toast(msg,type='ok'){
+  const icon = type==='ok'?'<path d="M20 6 9 17l-5-5"/>':type==='err'?'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
+  const el=document.createElement('div');el.className='toast '+type;
+  el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),250)},2600);
+}
+
+let _modalOnConfirm=null;
+function openModal(title,bodyHTML,footHTML,wide=false,drawer=false){
+  const ov=$('#overlay');
+  ov.innerHTML=`<div class="modal ${wide?'wide':''} ${drawer?'drawer':''}">
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="x" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="modal-body">${bodyHTML}</div>
+    <div class="modal-foot">${footHTML}</div></div>`;
+  ov.classList.toggle('drawer',drawer);
+  ov.classList.add('show');
+}
+function closeModal(){$('#overlay').classList.remove('show','drawer');$('#overlay').innerHTML='';_modalOnConfirm=null;}
+$('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function confirmBox(title,msg,onConfirm){
+  const body=`<div class="confirm-box"><div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><h4>${esc(title)}</h4><p>${esc(msg)}</p></div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-danger" id="confirmYes">确认</button>`;
+  openModal('',body,foot);
+  // hide empty title head
+  $('#overlay .modal-head h3').style.display='none';
+  _modalOnConfirm=onConfirm;
+  $('#confirmYes').onclick=()=>{const fn=_modalOnConfirm;closeModal();if(fn)fn();};
+}
+
+/* pagination helper */
+function paginate(arr,page,size){
+  const total=Math.max(1,Math.ceil(arr.length/size));page=Math.min(page,total);
+  return {rows:arr.slice((page-1)*size,page*size),page,total};
+}
+function renderPager(elId,state,renderFn){
+  const el=$(elId);if(!el)return;
+  if(state.total<=1){el.innerHTML='';return;}
+  let h=`<button ${state.page===1?'disabled':''} onclick="${renderFn}(${state.page-1})">‹</button>`;
+  for(let i=1;i<=state.total;i++)h+=`<button class="${i===state.page?'active':''}" onclick="${renderFn}(${i})">${i}</button>`;
+  h+=`<button ${state.page===state.total?'disabled':''} onclick="${renderFn}(${state.page+1})">›</button>`;
+  el.innerHTML=h;
+}
+const emptyRow=(cols,msg='暂无数据')=>`<tr><td colspan="${cols}"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg><p>${esc(msg)}</p></div></td></tr>`;
+
+/* ============================================================
+   导航
+   ============================================================ */
+const pageTitles={dashboard:'数据概览',products:'租号商品管理',games:'会员游戏库',packages:'会员套餐管理',orders:'订单与退款'};
+function goPage(name){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  $('#crumbCurrent').textContent=pageTitles[name]||'';
+  $('#sidebar').classList.remove('open');$('#overlayBlack').classList.remove('show');
+  if(name==='dashboard')renderDashboard();
+  if(name==='products')renderProducts();
+  if(name==='games')renderGames();
+  if(name==='packages')renderPackages();
+  if(name==='orders')renderOrders();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>goPage(n.dataset.page)));
+$('#menuToggle').onclick=()=>{$('#sidebar').classList.add('open');$('#overlayBlack').classList.add('show');};
+$('#overlayBlack').onclick=()=>{$('#sidebar').classList.remove('open');$('#overlayBlack').classList.remove('show');};
+
+/* ============================================================
+   数据概览
+   ============================================================ */
+const dashState={range:'7d',from:'',to:''};
+function setDashRange(r){
+  dashState.range=r;
+  document.querySelectorAll('#dashRange .seg-btn').forEach(b=>b.classList.toggle('selected',b.dataset.r===r));
+  $('#dashCustom').style.display=r==='custom'?'flex':'none';
+  if(r==='custom'){
+    const t=new Date(),p=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+    const end=new Date(t),start=new Date(t);start.setDate(start.getDate()-6);
+    $('#dashFrom').value=dashState.from||iso(start);
+    $('#dashTo').value=dashState.to||iso(end);
+  }
+  renderDashboard();
+}
+function applyDashCustom(){
+  dashState.from=$('#dashFrom').value;dashState.to=$('#dashTo').value;
+  renderDashboard();toast('已应用自定义时间范围');
+}
+// 判断订单日期是否落在当前筛选范围内
+function inDashRange(o){
+  const d=dateOnly(o.time);if(!d)return false;
+  if(dashState.range==='today')return d===dateOnly(nowStr());
+  if(dashState.range==='custom')return (!dashState.from||d>=dashState.from)&&(!dashState.to||d<=dashState.to);
+  const days=dashState.range==='7d'?7:30;
+  const t=new Date();t.setHours(0,0,0,0);
+  const s=new Date(t);s.setDate(s.getDate()-(days-1));
+  const sp=n=>String(n).padStart(2,'0'),iso=x=>`${x.getFullYear()}-${sp(x.getMonth()+1)}-${sp(x.getDate())}`;
+  return d>=iso(s)&&d<=iso(t);
+}
+// 计算一组订单的核心指标
+function calcStats(list){
+  const total=list.length;
+  const paid=list.filter(o=>o.status!=='cancelled'&&o.status!=='pending'&&o.status!=='refunded');
+  const income=paid.reduce((s,o)=>s+o.amount,0);
+  const users=new Set(paid.map(o=>o.login||o.user)).size;
+  const refundOrders=list.filter(o=>o.refund==='approved'||o.refund==='pending').length;
+  const rate=total?Math.round(refundOrders/total*1000)/10:0;
+  return {total,income,users,refundOrders,rate};
+}
+const statIcons={
+  income:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  orders:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  refund:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  rate:'<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M21 3v6h-6"/>'
+};
+function statCards(m){
+  return [
+    {label:'总收入',val:money(m.income),foot:'不含退款 / 取消 / 待支付',ico:statIcons.income,c:'ic-green'},
+    {label:'总订单数',val:m.total,foot:'当前时间范围内订单',ico:statIcons.orders,c:'ic-blue'},
+    {label:'付费用户数',val:m.users,foot:'去重后的付费账号',ico:statIcons.users,c:'ic-indigo'},
+    {label:'退款订单',val:m.refundOrders,foot:'已退款订单',ico:statIcons.refund,c:'ic-red'},
+    {label:'退款率',val:m.rate+'%',foot:'退款订单 / 总订单数',ico:statIcons.rate,c:'ic-amber'},
+  ].map(s=>`<div class="stat"><div class="stat-top"><span class="stat-label">${s.label}</span><div class="stat-ico ${s.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg></div></div><div class="stat-val">${s.val}</div><div class="stat-foot">${s.foot}</div></div>`).join('');
+}
+function renderDashboard(){
+  const rentList=(DB.orders||[]).filter(inDashRange);
+  const memberList=(DB.memberOrders||[]).filter(inDashRange);
+  $('#dashStats').innerHTML=statCards(calcStats(rentList));
+  $('#dashMemberStats').innerHTML=statCards(calcStats(memberList));
+
+  // 按游戏汇总租号订单
+  const byGame={};
+  rentList.forEach(o=>{
+    const g=o.game||'未知游戏';
+    if(!byGame[g])byGame[g]={name:g,count:0,amount:0,refund:0};
+    const b=byGame[g];b.count++;
+    if(o.status!=='cancelled'&&o.status!=='pending'&&o.status!=='refunded')b.amount+=o.amount;
+    if(o.refund==='approved'||o.refund==='pending')b.refund++;
+  });
+  const gameRows=Object.values(byGame).sort((a,b)=>b.amount-a.amount);
+  $('#dashGameBody').innerHTML=gameRows.length?gameRows.map(g=>{
+    const rate=g.count?Math.round(g.refund/g.count*1000)/10:0;
+    const gi=DB.games.find(x=>x.name===g.name)||{icon:'🎮',color:'#eef2ff'};
+    return `<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${gi.color}">${gi.icon}</div><div><b>${esc(g.name)}</b></div></div></td>
+      <td>${g.count}</td>
+      <td><b style="color:var(--primary)">${money(g.amount)}</b></td>
+      <td>${g.refund>0?`<span class="tag t-red">${g.refund}</span>`:0}</td>
+      <td>${rate>0?`<span style="color:var(--danger);font-weight:600">${rate}%</span>`:'0%'}</td>
+    </tr>`;
+  }).join(''):emptyRow(5,'当前时间范围内暂无租号订单');
+}
+
+/* ============================================================
+   租号商品管理
+   ============================================================ */
+const prodState={page:1,size:6};
+function renderProducts(p){
+  if(p)prodState.page=p;
+  const kw=$('#productSearch').value.trim().toLowerCase();
+  const st=$('#productStatusFilter').value;
+  let list=DB.products.filter(x=>(!st||x.status===st)&&(!kw||x.game.toLowerCase().includes(kw)));
+  const {rows,page,total}=paginate(list,prodState.page,prodState.size);prodState.page=page;
+  $('#productCount').textContent=`共 ${list.length} 件商品`;
+  $('#productBody').innerHTML=rows.length?rows.map(x=>{
+    const statusTag=x.status==='on'?'<span class="tag t-green"><span class="tdot"></span>上架中</span>':'<span class="tag t-gray"><span class="tdot"></span>已下架</span>';
+    const vers=x.versions||[];
+    const verTags=vers.map((v,i)=>`<span class="tag ${i===0?'t-blue':'t-gray'}" style="margin:1px 3px 1px 0">${esc(v.name)}</span>`).join('');
+    const prices=vers.flatMap(v=>RENT_TIERS.map(t=>Number((v.prices||{})[t]||0))).filter(n=>n>0);
+    const min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;
+    const priceTxt=min===max?money(min):`${money(min)} ~ ${money(max)}`;
+    const hasForever=vers.some(v=>Number((v.prices||{})['永久有效'])>0);
+    const activeTiers=RENT_TIERS.filter(t=>vers.some(v=>Number((v.prices||{})[t])>0));
+    const methodTags=`<span class="tag t-purple">按时长</span>${hasForever?'<span class="tag t-amber" style="margin-top:3px">永久版</span>':''}`;
+    const tipTxt=x.tip?esc(x.tip):'<span style="color:var(--ink-4)">-</span>';
+
+    return `<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${x.color}">${x.icon}</div><div><b>${esc(x.game)}</b></div></div></td>
+      <td style="white-space:nowrap">${platformTags(x.platforms)}</td>
+      <td><div style="max-width:160px">${verTags||'-'}</div></td>
+      <td>${methodTags}</td>
+      <td><b style="color:var(--primary)">${priceTxt}</b><div class="cell-sub">${activeTiers.length} 档 · 按版本定价</div></td>
+      <td><div style="max-width:200px;white-space:normal;line-height:1.5">${tipTxt}</div></td>
+      <td>${statusTag}</td>
+      <td><div class="row-actions">
+        <button class="icon-act" title="配置版本与价格" onclick="openProductModal('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="icon-act del" title="删除" onclick="delProduct('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+      </div></td></tr>`;
+  }).join(''):emptyRow(8,'没有匹配的商品');
+  $('#productFoot').textContent=`显示 ${list.length?(page-1)*prodState.size+1:0}-${Math.min(page*prodState.size,list.length)} 条，共 ${list.length} 条`;
+  renderPager('#productPager',{page,total},'renderProducts');
+}
+
+let _editVersions=[];
+function renderVersionBlocks(){
+  const wrap=$('#f_versions');if(!wrap)return;
+  wrap.innerHTML=_editVersions.map((v,i)=>`<div class="pv-block">
+    <div class="pv-head">
+      <span class="tag t-blue">版本 ${i+1}</span>
+      <select class="pv-name" data-vi="${i}">${VERSIONS.map(n=>`<option value="${n}" ${v.name===n?'selected':''}>${n}</option>`).join('')}</select>
+      <button class="btn btn-sm btn-danger" onclick="removeVersion(${i})">移除版本</button>
+    </div>
+    <div class="pv-sub">按时长</div>
+    <div class="pv-grid">${RENT_TIERS.slice(0,6).map(t=>`<div class="pv-cell"><label>${t}</label><input type="number" min="0" step="0.01" value="${v.prices[t]!==undefined?v.prices[t]:''}" data-vi="${i}" data-tier="${t}" placeholder="—"></div>`).join('')}</div>
+    <div class="pv-sub" style="margin-top:9px">永久版</div>
+    <div class="pv-grid">${RENT_TIERS.slice(6).map(t=>`<div class="pv-cell perm"><label>${t}</label><input type="number" min="0" step="0.01" value="${v.prices[t]!==undefined?v.prices[t]:''}" data-vi="${i}" data-tier="${t}" placeholder="—"></div>`).join('')}</div>
+  </div>`).join('');
+}
+function addVersion(){syncVersions();const used=_editVersions.map(v=>v.name);const name=VERSIONS.find(n=>!used.includes(n))||'标准版';_editVersions.push({name,prices:{}});renderVersionBlocks();}
+function removeVersion(i){syncVersions();_editVersions.splice(i,1);renderVersionBlocks();}
+function syncVersions(){
+  document.querySelectorAll('.pv-name[data-vi]').forEach(el=>{const i=+el.dataset.vi;if(_editVersions[i])_editVersions[i].name=el.value.trim();});
+  document.querySelectorAll('.pv-cell input[data-vi]').forEach(el=>{const i=+el.dataset.vi,t=el.dataset.tier;if(_editVersions[i])_editVersions[i].prices[t]=el.value===''?null:Number(el.value);});
+}
+function openProductModal(id){
+  const x=id?DB.products.find(p=>p.id===id):null;
+  _editVersions=x?JSON.parse(JSON.stringify(x.versions||[])):[{name:'标准版',prices:{}}];
+  const body=`<div class="form-grid">
+    <div class="field"><label>游戏名称 <span class="req">*</span></label><select id="f_game"><option value="">请选择游戏</option>${DB.games.map(g=>`<option value="${esc(g.name)}" ${x&&x.game===g.name?'selected':''}>${esc(g.name)}</option>`).join('')}</select><span class="field-error">请选择游戏</span></div>
+    <div class="field"><label>平台 <span class="req">*</span></label><select id="f_platform"><option value="Steam" selected>Steam</option></select></div>
+    <div class="field"><label>游戏价格（元）</label><input id="f_gamePrice" type="number" min="0" step="0.01" value="${x&&x.gamePrice!=null?x.gamePrice:''}" placeholder="如：298"><span class="hint">游戏本体售价，免费游戏填 0</span></div>
+    ${platformField(x?.platforms)}
+    <div class="field full"><label>单游戏提示语</label><textarea id="f_tip" rows="2" placeholder="输入该游戏的提示语">${x&&x.tip?esc(x.tip):''}</textarea><span class="hint">展示在 APP 订单列表与详情</span></div>
+    <div class="field"><label>状态</label><select id="f_status"><option value="on" ${!x||x.status==='on'?'selected':''}>上架中</option><option value="off" ${x&&x.status==='off'?'selected':''}>已下架</option></select></div>
+    <div class="field full"><label>版本与租号价格 <span class="req">*</span></label>
+      <div class="hint" style="margin-bottom:8px">按时长：4小时 / 8小时 / 1天 / 7天 / 15天 / 30天；永久版：永久有效。每个版本分别配置各档位价格，留空表示该档位不提供。</div>
+      <div id="f_versions"></div>
+      <button class="link-add" onclick="addVersion()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加版本</button>
+      <span class="field-error" id="verErr">请至少配置一个版本及其价格</span>
+    </div>
+  </div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveProduct('${id||''}')">保存</button>`;
+  openModal(x?'编辑商品':'新增商品',body,foot,false,true);
+  renderVersionBlocks();
+}
+function saveProduct(id){
+  syncVersions();
+  const game=$('#f_game').value.trim();
+  let ok=true;
+  if(!game){$('#f_game').parentElement.classList.add('invalid');ok=false;}
+  const versions=_editVersions.filter(v=>v.name).map(v=>({name:v.name,prices:{...v.prices}}));
+  const hasPrice=versions.some(v=>RENT_TIERS.some(t=>v.prices[t]>0));
+  if(!versions.length||!hasPrice){$('#verErr').style.display='block';ok=false;}
+  if(!ok)return;
+  const gi=DB.games.find(g=>g.name===game)||{icon:'🎮',color:'#eef2ff'};
+  const gpRaw=$('#f_gamePrice').value.trim();
+  const gamePrice=gpRaw===''?null:Math.max(0,parseFloat(gpRaw)||0);
+  const platforms=selectedPlatforms();
+  const tip=$('#f_tip').value.trim();
+  const data={game,platform:$('#f_platform').value,gamePrice,platforms,tip,versions,status:$('#f_status').value,icon:gi.icon,color:gi.color};
+  const x=id?DB.products.find(p=>p.id===id):null;
+  if(x){Object.assign(x,data);toast('商品已更新');}
+  else{DB.products.unshift({id:uid(),sales:0,...data});toast('商品已添加');}
+  saveDB();closeModal();renderProducts();renderDashboard();refreshBadges();
+}
+function delProduct(id){
+  const p=DB.products.find(x=>x.id===id);
+  confirmBox('删除商品',`确定删除「${p.game}」商品吗？此操作不可撤销。`,()=>{
+    DB.products=DB.products.filter(x=>x.id!==id);saveDB();renderProducts();refreshBadges();toast('商品已删除');
+  });
+}
+
+/* ============================================================
+   会员游戏库
+   ============================================================ */
+function platformField(values=[],hint="可多选"){
+  return `<div class="field"><label>支持平台</label><div class="plat-checks">${['Windows','Mac','App'].map(p=>`<label class="check-line"><input type="checkbox" class="f_supPlatform" value="${p}" ${values.includes(p)?'checked':''}> ${p}</label>`).join('')}</div><span class="hint">${hint}</span></div>`;
+}
+function platformTags(values=[]){return values.length?values.map(p=>`<span class="tag t-blue" style="margin:1px 3px 1px 0">${esc(p)}</span>`).join(''):'<span style="color:var(--ink-4)">-</span>';}
+function selectedPlatforms(){return [...document.querySelectorAll('.f_supPlatform:checked')].map(el=>el.value);}
+function editMemberGame(id){
+  const g=DB.games.find(x=>x.id===id);
+  openModal("编辑会员游戏",`<p style="margin:0 0 14px"><b>${esc(g.name)}</b></p>`+platformField(g.memberPlatforms),
+    `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveMemberGame('${id}')">保存</button>`);
+}
+function saveMemberGame(id){
+  const g=DB.games.find(x=>x.id===id);
+  g.memberPlatforms=selectedPlatforms();g.operator="管理员";g.opTime=nowStr();
+  saveDB();closeModal();renderGames();toast("支持平台已更新");
+}
+const gameState={page:1,size:6,sel:[]};
+function renderGames(p){
+  if(p)gameState.page=p;
+  const kw=$('#gameSearch').value.trim().toLowerCase();
+  let list=DB.games.filter(g=>g.member&&(!kw||g.name.toLowerCase().includes(kw)));
+  const {rows,page,total}=paginate(list,gameState.page,gameState.size);gameState.page=page;
+  const count=DB.games.filter(g=>g.member).length;
+  $('#gameStats').innerHTML=[
+    {label:'会员游戏',val:count,c:'ic-amber',ico:'<path d="m12 2 3 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.9 21l1.2-6.9-5-4.9 6.9-1z"/>'},
+    {label:'平台游戏总数',val:DB.games.length,c:'ic-indigo',ico:'<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 6v3a2 2 0 0 1-4 0"/>'},
+    {label:'可添加游戏',val:DB.games.length-count,c:'ic-blue',ico:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'},
+  ].map(s=>`<div class="stat"><div class="stat-top"><span class="stat-label">${s.label}</span><div class="stat-ico ${s.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg></div></div><div class="stat-val">${s.val}</div></div>`).join('');
+
+  $('#gameBody').innerHTML=rows.length?rows.map(g=>`<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${g.color}">${g.icon}</div><div><b>${esc(g.name)}</b></div></div></td>
+      <td><span class="tag t-blue">${esc(g.category)}</span></td>
+      <td style="white-space:nowrap">${platformTags(g.memberPlatforms)}</td>
+      <td>${esc(g.operator||'管理员')}</td>
+      <td><span class="date">${esc(g.opTime||'-')}</span></td>
+      <td><div class="row-actions"><button class="btn btn-sm" onclick="editMemberGame('${g.id}')">编辑</button><button class="btn btn-sm btn-danger" onclick="removeMemberGame('${g.id}')">移出会员库</button></div></td></tr>`).join(''):emptyRow(6,`暂无会员游戏，点击「添加游戏」加入`);
+  $('#gameFoot').textContent=`显示 ${list.length?(page-1)*gameState.size+1:0}-${Math.min(page*gameState.size,list.length)} 条，共 ${list.length} 条`;
+  renderPager('#gamePager',{page,total},'renderGames');
+}
+function removeMemberGame(id){
+  const g=DB.games.find(x=>x.id===id);
+  g.member=false;
+  saveDB();renderGames();renderDashboard();
+  toast(`「${g.name}」已移出会员库`);
+}
+function openAddGamesModal(){
+  gameState.sel=[];
+  const avail=DB.games.filter(g=>!g.member);
+  const body=avail.length?`${platformField([],"可多选，适用于本次添加的所有游戏")}<div class="field full">
+    <div class="hint" style="margin-bottom:10px">从平台游戏中选择要加入会员游戏库的游戏（可多选）</div>
+    <div class="search" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+      <input id="addGameSearch" placeholder="搜索游戏名称" style="width:100%" oninput="renderAddGameList()"></div>
+    <div id="addGameList" style="max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:9px"></div>
+    <span class="field-error" id="addGameErr">请至少选择一款游戏</span>
+  </div>`:`<div class="empty" style="padding:40px 0"><p>平台游戏已全部加入会员游戏库</p></div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button>${avail.length?`<button class="btn btn-primary" onclick="confirmAddGames()">加入会员库</button>`:''}`;
+  openModal('添加游戏',body,foot);
+  if(avail.length)renderAddGameList();
+}
+function renderAddGameList(){
+  const kw=($('#addGameSearch').value||'').trim().toLowerCase();
+  const avail=DB.games.filter(g=>!g.member&&(!kw||g.name.toLowerCase().includes(kw)));
+  const listEl=$('#addGameList');if(!listEl)return;
+  listEl.innerHTML=avail.length?avail.map(g=>`<label style="display:flex;align-items:center;gap:11px;padding:10px 13px;border-bottom:1px solid var(--line-2);cursor:pointer">
+      <input type="checkbox" value="${g.id}" ${gameState.sel.includes(g.id)?'checked':''} onchange="toggleAddSel('${g.id}',this.checked)" style="width:16px;height:16px;flex-shrink:0">
+      <span class="game-thumb" style="background:${g.color}">${g.icon}</span>
+      <span><b style="font-size:13px">${esc(g.name)}</b><span class="cell-sub" style="display:block">${esc(g.category)}</span></span>
+    </label>`).join(''):`<div class="empty" style="padding:30px 0"><p>没有匹配的游戏</p></div>`;
+}
+function toggleAddSel(id,checked){
+  if(checked){if(!gameState.sel.includes(id))gameState.sel.push(id);}
+  else{gameState.sel=gameState.sel.filter(x=>x!==id);}
+}
+function confirmAddGames(){
+  if(!gameState.sel.length){$('#addGameErr').style.display='block';return;}
+  const t=nowStr(),platforms=selectedPlatforms();let n=0;
+  gameState.sel.forEach(id=>{const g=DB.games.find(x=>x.id===id);if(g&&!g.member){g.memberPlatforms=platforms;g.member=true;g.operator='管理员';g.opTime=t;n++;}});
+  gameState.sel=[];saveDB();closeModal();renderGames();renderDashboard();toast(`已将 ${n} 款游戏加入会员游戏库`);
+}
+
+/* ============================================================
+   会员套餐管理
+   ============================================================ */
+function packageDays(v){
+  const m=String(v).trim().match(/^(\d+)\s*天?$/);
+  return m?Number(m[1]):null;
+}
+function renderPackages(){
+  $('#packageGrid').innerHTML=DB.packages.slice().sort((a,b)=>(a.sort??0)-(b.sort??0)).map((p,i)=>{
+    const colorList=['#6366f1','#8b5cf6','#0ea5e9','#10b981','#f59e0b'];
+    const c=colorList[i%colorList.length];
+    return `<div class="pkg-card" style="border:2px solid ${p.status==='on'?c:'#e5e7eb'};border-radius:14px;padding:20px;position:relative;background:${p.status==='on'?'#fff':'#fafafa'};${p.status==='off'?'opacity:.65':''}">
+      ${p.tag?`<span style="position:absolute;top:-1px;right:16px;background:${p.tag==='尝鲜'?'#10b981':p.tag==='超值推荐'?'#f59e0b':c};color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:0 0 8px 8px">${esc(p.tag)}</span>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div><h4 style="font-size:17px;font-weight:700">${esc(p.name)}</h4><span class="tag ${p.status==='on'?'t-green':'t-gray'}" style="margin-top:6px"><span class="tdot"></span>${p.status==='on'?'启用中':'已停用'}</span></div>
+        <div class="row-actions">
+          <button class="icon-act" title="编辑" onclick="openPackageModal('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+          <button class="icon-act del" title="删除" onclick="delPackage('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+        </div>
+      </div>
+      <div style="margin:16px 0"><span style="font-size:30px;font-weight:800;color:${c}">${money(p.price)}</span><span style="color:var(--ink-3);font-size:13px"> / ${packageDays(p.validity)!==null?packageDays(p.validity)+'天':esc(p.validity)}</span></div>
+      <p style="color:var(--ink-3);font-size:12.5px;min-height:19px">${esc(p.desc||'暂无简介')}</p>
+      <div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:14px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:9px">权益说明</div>
+        ${(p.benefits||[]).map(b=>`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:7px;color:var(--ink-2)"><svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" style="width:14px;height:14px;flex-shrink:0"><path d="M20 6 9 17l-5-5"/></svg>${esc(b)}</div>`).join('')||'<div style="font-size:12px;color:var(--ink-4)">暂无权益</div>'}
+      </div>
+    </div>`;
+  }).join('')||'<div class="empty" style="grid-column:1/-1"><p>暂无套餐，点击右上角新增</p></div>';
+}
+
+function openPackageModal(id){
+  const x=id?DB.packages.find(p=>p.id===id):null;
+  const benefits=x&&x.benefits.length?x.benefits:[''];
+  const body=`<div class="form-grid">
+    <div class="field"><label>套餐名称 <span class="req">*</span></label><input id="f_name" value="${x?esc(x.name):''}" placeholder="如：月度会员"><span class="field-error">请输入套餐名称</span></div>
+    <div class="field"><label for="f_validity">有效期（天）<span class="req">*</span></label><input id="f_validity" type="number" min="1" step="1" value="${packageDays(x?.validity)??''}" placeholder="如：30" ${x&&x.validity==='永久'?'disabled':''}><label class="check-line"><input type="checkbox" id="f_forever" ${x&&x.validity==='永久'?'checked':''} onchange="toggleForever()"> 永久有效</label><span class="field-error">请输入正整数天数或勾选永久有效</span></div>
+    <div class="field"><label>价格（元）<span class="req">*</span></label><input id="f_pprice" type="number" min="0" step="0.01" value="${x?x.price:''}" placeholder="0.00"><span class="field-error">请输入有效价格</span></div>
+    <div class="field"><label>套餐标签</label><select id="f_tag"><option value="">无标签</option>${['尝鲜','热门推荐','超值推荐'].map(t=>`<option value="${t}" ${x&&x.tag===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="field"><label for="f_sort">排序</label><input id="f_sort" type="number" step="1" value="${x?.sort??0}"><span class="hint">数值越小越靠前</span><span class="field-error">请输入整数</span></div>
+    <div class="field"><label>状态</label><select id="f_pstatus"><option value="on" ${x&&x.status==='on'?'selected':''}>启用中</option><option value="off" ${x&&x.status==='off'?'selected':''}>已停用</option></select></div>
+    <div class="field full"><label>简介</label><textarea id="f_desc" placeholder="套餐简短介绍">${x?esc(x.desc):''}</textarea></div>
+    <div class="field full"><label>权益说明</label><div class="benefits" id="f_benefits">${benefits.map((b,i)=>benefitRow(b,i)).join('')}</div>
+      <button class="link-add" onclick="addBenefit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加权益</button></div>
+  </div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" id="saveBtn">保存</button>`;
+  openModal(x?'编辑套餐':'新增套餐',body,foot);
+  $('#saveBtn').onclick=()=>{
+    const forever=$('#f_forever').checked;
+    const name=$('#f_name').value.trim(),validity=forever?'永久':$('#f_validity').valueAsNumber,price=parseFloat($('#f_pprice').value);
+    let ok=true;
+    if(!name){$('#f_name').parentElement.classList.add('invalid');ok=false;}
+    const badDays=!forever&&(!Number.isSafeInteger(validity)||validity<1);
+    $('#f_validity').parentElement.classList.toggle('invalid',badDays);
+    if(isNaN(price)||price<0){$('#f_pprice').parentElement.classList.add('invalid');ok=false;}
+    const field=$('#f_sort'),sort=Number(field.value),invalid=field.validity.badInput||!Number.isSafeInteger(sort);
+    field.parentElement.classList.toggle('invalid',invalid);
+    if(!ok||badDays||invalid)return;
+    const list=[...document.querySelectorAll('#f_benefits input')].map(i=>i.value.trim()).filter(Boolean);
+    const data={name,validity,price,sort,desc:$('#f_desc').value.trim(),benefits:list,status:$('#f_pstatus').value,tag:$('#f_tag').value};
+    if(x){Object.assign(x,data);toast('套餐已更新');}
+    else{DB.packages.push({id:uid(),...data});toast('套餐已添加');}
+    saveDB();closeModal();renderPackages();
+  };
+}
+function toggleForever(){
+  const chk=$('#f_forever').checked,inp=$('#f_validity');
+  inp.disabled=chk;
+  if(chk){inp.value='';inp.parentElement.classList.remove('invalid');}
+  else inp.focus();
+}
+function benefitRow(v,i){return `<div class="benefit-row"><input value="${esc(v)}" placeholder="输入权益内容"><button class="rm" onclick="this.parentElement.remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;}
+function addBenefit(){$('#f_benefits').insertAdjacentHTML('beforeend',benefitRow(''));}
+function delPackage(id){
+  const p=DB.packages.find(x=>x.id===id);
+  confirmBox('删除套餐',`确定删除「${p.name}」吗？此操作不可撤销。`,()=>{
+    DB.packages=DB.packages.filter(x=>x.id!==id);saveDB();renderPackages();toast('套餐已删除');
+  });
+}
+
+/* ============================================================
+   订单与退款
+   ============================================================ */
+const orderStatusMap={
+  pending:{text:'待支付',cls:'t-gray'},done:{text:'已完成',cls:'t-green'},
+  refunding:{text:'退款中',cls:'t-amber'},refunded:{text:'已退款',cls:'t-red'},cancelled:{text:'已取消',cls:'t-gray'}
+};
+const refundStatusMap={none:'',pending:'退款审核中',approved:'已同意退款',rejected:'已拒绝'};
+function orderStatus(o){return orderStatusMap[o.status]||{text:'未知',cls:'t-gray'};}
+
+function allOrders(){
+  return [
+    ...(DB.orders||[]).map(o=>({...o,_type:'rent'})),
+    ...(DB.memberOrders||[]).filter(o=>['周卡会员','月卡会员','季卡会员'].includes(o.pkg)).map(o=>({...o,_type:'member'}))];
+}
+function findOrder(id){
+  return (DB.orders||[]).find(x=>x.id===id)||(DB.memberOrders||[]).find(x=>x.id===id);
+}
+function renderOrders(p){
+  if(p)orderState.page=p;
+  const kw=$('#orderSearch').value.trim().toLowerCase();
+  const st=$('#orderStatusFilter').value;
+  const tp=$('#orderTypeFilter').value;
+  const all=allOrders();
+  let list=all.filter(o=>(!tp||o._type===tp)&&(!st||o.status===st)&&(!kw||o.no.toLowerCase().includes(kw)||(o.login||'').toLowerCase().includes(kw)||(o.user||'').includes(kw)||(o.game||o.pkg||'').toLowerCase().includes(kw)));
+  list=[...list].sort((a,b)=>b.time.localeCompare(a.time));
+  const {rows,page,total}=paginate(list,orderState.page,orderState.size);orderState.page=page;
+
+  const refunding=all.filter(o=>o.refund==='pending');
+  const refundAmt=refunding.reduce((s,o)=>s+o.amount,0);
+  $('#orderStats').innerHTML=[
+    {label:'全部订单',val:all.length,c:'ic-indigo',ico:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'},
+    {label:'已完成',val:all.filter(o=>o.status==='done').length,c:'ic-green',ico:'<path d="M20 6 9 17l-5-5"/>'},
+    {label:'待支付',val:all.filter(o=>o.status==='pending').length,c:'ic-blue',ico:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+    {label:'待处理退款',val:refunding.length,foot:money(refundAmt),c:'ic-red',ico:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'},
+  ].map(s=>`<div class="stat"><div class="stat-top"><span class="stat-label">${s.label}</span><div class="stat-ico ${s.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg></div></div><div class="stat-val">${s.val}</div>${s.foot?`<div class="stat-foot">涉及金额 <b style="color:var(--danger)">${s.foot}</b></div>`:''}</div>`).join('');
+
+  $('#orderBody').innerHTML=rows.length?rows.map(o=>{
+    const stt=orderStatus(o);
+    const isM=o._type==='member';
+    const gi=DB.games.find(g=>g.name===o.game)||{icon:'🎮',color:'#eef2ff'};
+    const typeTag=isM?'<span class="tag t-purple">会员套餐</span>':'<span class="tag t-blue">租号</span>';
+    const gameCell=isM?'<span style="color:var(--ink-4)">—</span>':`<div class="game-cell"><div class="game-thumb" style="background:${gi.color}">${gi.icon}</div><div><b>${esc(o.game)}</b></div></div>`;
+    const goods=isM?`<span>${esc(o.pkg||'会员套餐')}</span>`:`<span>${esc(o.version||'标准版')} · ${esc(o.method)}</span>`;
+    const action=o.refund==='none'
+      ? '<span style="color:var(--ink-4);font-size:12px">-</span>'
+      : `<button class="btn btn-sm ${o.refund==='pending'?'btn-primary':''}" onclick="openRefundAudit('${o.id}')">退款审核</button>`;
+    return `<tr>
+      <td><div class="cell-main mono">${esc(o.no)}</div></td>
+      <td>${typeTag}</td>
+      <td>${gameCell}</td>
+      <td><div class="cell-main mono">${esc(o.login||'-')}</div></td>
+      <td>${goods}</td>
+      <td><b style="color:var(--primary)">${money(o.amount)}</b></td>
+      <td><span class="date">${esc(fmtDate(o.time))}</span></td>
+      <td><span class="tag ${stt.cls}"><span class="tdot"></span>${stt.text}</span></td>
+      <td><span class="date">${o.payTime?esc(fmtDate(o.payTime)):'<span style="color:var(--ink-4)">未支付</span>'}</span></td>
+      <td><div class="row-actions">${action}</div></td></tr>`;
+  }).join(''):emptyRow(10,'没有匹配的订单');
+  $('#orderCount').textContent=`共 ${list.length} 条订单`;
+  $('#orderFoot').textContent=`显示 ${list.length?(page-1)*orderState.size+1:0}-${Math.min(page*orderState.size,list.length)} 条，共 ${list.length} 条`;
+  renderPager('#orderPager',{page,total},'renderOrders');
+  refreshBadges();
+}
+
+function openRefundAudit(id){
+  const o=findOrder(id);
+  if(!o||o.refund==='none'){toast('该订单暂无退款申请','info');return;}
+  const isM=!!o.pkg;
+  const gi=DB.games.find(g=>g.name===o.game)||{icon:'🎮',color:'#eef2ff'};
+  const item=(k,v)=>`<div class="audit-item"><div class="audit-k">${k}</div><div class="audit-v">${v}</div></div>`;
+  const body=`
+    <div class="audit-tip">以下为玩家提交的退款申请信息，请核实后处理</div>
+    <div class="audit-grid">
+      ${item('订单号',`<span class="mono">${esc(o.no)}</span>`)}
+      ${item('商品类型',isM?'<span class="tag t-purple">会员套餐</span>':'<span class="tag t-blue">租号</span>')}
+      ${item(isM?'套餐':'游戏',isM?`👑 ${esc(o.pkg)}`:`${gi.icon} ${esc(o.game)}`)}
+      ${item('用户（登录账号）',`<span class="mono">${esc(o.login||'-')}</span><div class="cell-sub">${esc(o.user)}</div>`)}
+      ${item('订单金额',`<b style="color:var(--primary)">${money(o.amount)}</b>`)}
+      ${item('下单时间',esc(fmtDate(o.time)))}
+      ${item('支付时间',o.payTime?esc(fmtDate(o.payTime)):'-')}
+      ${item('申请时间',o.refundApplyTime?esc(fmtDate(o.refundApplyTime)):'-')}
+      ${item('审核状态',esc(refundStatusMap[o.refund]||'-'))}
+    </div>
+    <div class="audit-reason"><div class="audit-k">退款原因</div><div class="audit-v">${esc(o.reason||'未填写')}</div></div>
+    ${o.reviewTime?`<div class="audit-review">审核时间：${esc(fmtDate(o.reviewTime))}</div>`:''}`;
+  const foot=o.refund==='pending'
+    ? `<button class="btn" onclick="closeModal()">关闭</button><button class="btn btn-danger" onclick="doRefundAudit('${o.id}',false)">拒绝退款</button><button class="btn btn-primary" onclick="doRefundAudit('${o.id}',true)">同意退款</button>`
+    : `<button class="btn" onclick="closeModal()">关闭</button>`;
+  openModal('退款审核',body,foot);
+}
+function doRefundAudit(id,approve){
+  const o=findOrder(id);
+  const apply=()=>{
+    o.refund=approve?'approved':'rejected';
+    o.status=approve?'refunded':'done';
+    o.reviewTime=nowStr();
+    saveDB();renderOrders();refreshBadges();
+    toast(approve?'已同意退款，款项将原路退回':'已拒绝退款申请',approve?'success':'info');
+  };
+  if(approve)confirmBox('同意退款',`确认为订单 ${o.no} 退款 ${money(o.amount)} 吗？`,apply);
+  else confirmBox('拒绝退款',`确定拒绝订单 ${o.no} 的退款申请吗？`,apply);
+}
+
+function refreshBadges(){
+  const pending=allOrders().filter(o=>o.refund==='pending').length;
+  $('#navOrderBadge').textContent=pending;
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+const orderState={page:1,size:6};
+// ensure package grid style
+const style=document.createElement('style');
+style.textContent=`.pkg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+@media(max-width:600px){.pkg-grid{grid-template-columns:1fr}}`;
+document.head.appendChild(style);
+
+renderDashboard();
+refreshBadges();
+</script>
+</body>
+</html>
