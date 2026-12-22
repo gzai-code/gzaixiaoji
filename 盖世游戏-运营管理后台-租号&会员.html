@@ -229,14 +229,14 @@ tbody tr:last-child td{border-bottom:0}
 .pv-name{flex:1;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;outline:none;background:#fff}
 .pv-name:focus{border-color:var(--primary)}
 .pv-sub{font-size:11px;color:var(--ink-3);margin-bottom:6px;font-weight:600}
-.pv-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
 .pv-cell{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 5px}
 .pv-cell.perm{background:#fffbeb;border-color:#fde68a}
 .pv-cell label{display:block;font-size:10.5px;color:var(--ink-3);text-align:center;margin-bottom:4px;white-space:nowrap}
 .pv-cell.perm label{color:var(--warning);font-weight:700}
-.pv-cell input{width:100%;height:30px;border:1px solid var(--line);border-radius:5px;text-align:center;padding:0 2px;outline:none}
+.pv-cell input{display:block;margin-top:4px;width:100%;height:30px;border:1px solid var(--line);border-radius:5px;text-align:center;padding:0 2px;outline:none}
 .pv-cell input:focus{border-color:var(--primary)}
-@media(max-width:768px){.pv-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:480px){.pv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* benefits editor */
 .benefits{display:flex;flex-direction:column;gap:8px}
@@ -384,7 +384,10 @@ tbody tr:last-child td{border-bottom:0}
       <section class="page" id="page-products">
         <div class="page-head">
           <div><h2>租号商品管理</h2><p>配置游戏租号方式与价格，管理上架商品</p></div>
-          <button class="btn btn-primary" onclick="openProductModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增商品</button>
+          <div class="row-actions">
+            <button class="btn" onclick="toast('暂未接入供应商目录','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6"/></svg>同步供应商目录</button>
+            <button class="btn btn-primary" onclick="openProductModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增商品</button>
+          </div>
         </div>
         <div class="card">
           <div class="card-head">
@@ -421,7 +424,7 @@ tbody tr:last-child td{border-bottom:0}
             </div>
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th>游戏</th><th>分类</th><th>支持平台</th><th>操作人</th><th>操作时间</th><th style="text-align:right">操作</th></tr></thead>
+            <thead><tr><th>游戏</th><th>分类</th><th>支持平台</th><th>版本</th><th>操作人</th><th>操作时间</th><th style="text-align:right">操作</th></tr></thead>
             <tbody id="gameBody"></tbody>
           </table></div>
           <div class="table-foot"><span id="gameFoot"></span><div class="pager" id="gamePager"></div></div>
@@ -451,6 +454,9 @@ tbody tr:last-child td{border-bottom:0}
             <div class="toolbar">
               <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
                 <input id="orderSearch" placeholder="订单号 / 登录账号 / 游戏 / 套餐" oninput="renderOrders()"></div>
+              <select class="filter" id="orderClientFilter" onchange="renderOrders(1)">
+                <option value="">全部客户端</option><option>Windows</option><option>Mac</option><option>App</option>
+              </select>
               <select class="filter" id="orderTypeFilter" onchange="renderOrders()">
                 <option value="">全部类型</option>
                 <option value="rent">租号</option>
@@ -465,7 +471,7 @@ tbody tr:last-child td{border-bottom:0}
             </div>
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th>订单号</th><th>商品类型</th><th>游戏</th><th>用户</th><th>商品</th><th>金额</th><th>下单时间</th><th>订单状态</th><th>支付时间</th><th style="text-align:right">操作</th></tr></thead>
+            <thead><tr><th>订单号</th><th>游戏</th><th>客户端</th><th>用户</th><th>商品类型</th><th>商品</th><th>金额</th><th>下单时间</th><th>订单状态</th><th>支付时间</th><th style="text-align:right">操作</th></tr></thead>
             <tbody id="orderBody"></tbody>
           </table></div>
           <div class="table-foot"><span id="orderFoot"></span><div class="pager" id="orderPager"></div></div>
@@ -491,17 +497,16 @@ const fmtDate = (d) => d ? d.replace('T',' ').slice(0,16) : '-';
 const relTime = (daysAgo,hhmm) => {const d=new Date();d.setDate(d.getDate()-daysAgo);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${hhmm}`;};
 const dateOnly = (s) => s ? s.slice(0,10) : '';
 
-// 租号方式：两种类型，共 7 个档位
 const VERSIONS = ['标准版','豪华版'];
-const RENT_TIERS = ['4小时','8小时','1天','7天','15天','30天','永久有效'];
-// 价格矩阵：永久版 = 游戏原价×40%，其余档位以「1天」为基准等比缩放
-// 原比例：4小时0.3 / 8小时0.5 / 1天1 / 7天3.5 / 15天7 / 30天13 / 永久30 → 1天=永久/30
-const mkPrices = (gamePrice,factor=1)=>{
-  const forever=Math.round(gamePrice*0.4*factor);
-  if(forever<=0)return {'4小时':0,'8小时':0,'1天':0,'7天':0,'15天':0,'30天':0,'永久有效':0};
-  const day=forever/30,at=r=>Math.max(1,Math.round(day*r));
-  return {'4小时':at(0.3),'8小时':at(0.5),'1天':at(1),
-    '7天':at(3.5),'15天':at(7),'30天':at(13),'永久有效':forever};
+const RENT_CARDS=[
+  {name:'体验卡',tiers:['2小时','4小时'],days:'trialDays',color:'purple'},
+  {name:'畅玩卡',tiers:['7天'],days:'playDays',color:'blue'},
+  {name:'永久版',tiers:['永久有效'],color:'amber'}
+];
+const RENT_TIERS=RENT_CARDS.flatMap(c=>c.tiers);
+const mkPrices=(gamePrice,factor=1)=>{
+  const forever=Math.round(gamePrice*0.4*factor),at=r=>Math.max(1,Math.round(forever*r/30));
+  return {'2小时':at(.15),'4小时':at(.3),'7天':at(3.5),'永久有效':forever};
 };
 
 const SEED = {
@@ -537,34 +542,37 @@ const SEED = {
     {id:'M003',name:'年度会员',price:268,validity:365,desc:'全年畅玩，省 92 元',benefits:['会员游戏库免费畅玩','专属折扣 8 折','专属客服 1v1','新游戏抢先体验','每月 5 张优惠券'],status:'on',tag:'超值推荐'},
   ],
   orders: [
-    {id:'O001',no:'RH20261220001',user:'张*明',login:'zhangming01',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'1天',amount:28,status:'done',refund:'none',time:relTime(0,'14:32'),payTime:relTime(0,'14:33')},
-    {id:'O002',no:'RH20261220002',user:'李*华',login:'lihua2026',game:'绝地求生',account:'无敌战神',version:'豪华版',method:'8小时',amount:8,status:'done',refund:'none',time:relTime(0,'15:10'),payTime:relTime(0,'15:11')},
-    {id:'O003',no:'RH20261220003',user:'王*杰',login:'wangjie_88',game:'艾尔登法环',account:'满级号·全DLC',version:'豪华版',method:'7天',amount:98,status:'refunding',refund:'pending',reason:'账号与描述不符',time:relTime(0,'16:45'),payTime:relTime(0,'16:46'),refundApplyTime:relTime(0,'16:50')},
-    {id:'O004',no:'RH20261219001',user:'赵*强',login:'zhaoqiang7',game:'GTA5',account:'在线模式·全资产',version:'标准版',method:'1天',amount:15,status:'done',refund:'none',time:relTime(2,'09:22'),payTime:relTime(2,'09:23')},
-    {id:'O005',no:'RH20261219002',user:'陈*宇',login:'chenyu0512',game:'赛博朋克2077',account:'满级·全任务',version:'标准版',method:'4小时',amount:6,status:'refunded',refund:'approved',reason:'不想租了',time:relTime(4,'11:03'),payTime:relTime(4,'11:04'),refundApplyTime:relTime(4,'11:08'),reviewTime:relTime(4,'11:30')},
-    {id:'O006',no:'RH20261218001',user:'刘*磊',login:'liulei_9',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'标准版',method:'1天',amount:22,status:'pending',refund:'none',time:relTime(9,'20:17'),payTime:''},
-    {id:'O007',no:'RH20261218002',user:'周*婷',login:'zhouting66',game:'荒野大镖客2',account:'高荣誉·全武器',version:'豪华版',method:'永久有效',amount:35,status:'refunding',refund:'pending',reason:'账号被封无法登录',time:relTime(15,'21:40'),payTime:relTime(15,'21:41'),refundApplyTime:relTime(15,'21:45')},
-    {id:'O008',no:'RH20261217001',user:'吴*锋',login:'wufeng2020',game:'绝地求生',account:'无敌战神',version:'标准版',method:'8小时',amount:8,status:'cancelled',refund:'none',time:relTime(33,'13:55'),payTime:''},
-    {id:'O009',no:'RH20261221001',user:'孙*浩',login:'sunhao_03',game:'GTA5',account:'在线模式·全资产',version:'豪华版',method:'30天',amount:88,status:'done',refund:'none',time:relTime(1,'10:15'),payTime:relTime(1,'10:16')},
-    {id:'O010',no:'RH20261221002',user:'马*丽',login:'mali_77',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'豪华版',method:'7天',amount:58,status:'done',refund:'none',time:relTime(3,'18:42'),payTime:relTime(3,'18:43')},
-    {id:'O011',no:'RH20261221003',user:'朱*军',login:'zhujun_5',game:'绝地求生',account:'无敌战神',version:'标准版',method:'1天',amount:12,status:'refunded',refund:'approved',reason:'账号无法登录',time:relTime(5,'20:05'),payTime:relTime(5,'20:06'),refundApplyTime:relTime(5,'20:20'),reviewTime:relTime(5,'21:00')},
-    {id:'O012',no:'RH20261221004',user:'胡*敏',login:'humin_12',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'8小时',amount:12,status:'done',refund:'none',time:relTime(20,'12:30'),payTime:relTime(20,'12:31')},
+    {id:'O001',no:'RH20261220001',client:'Windows',user:'张*明',login:'zhangming01',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'1天',amount:28,status:'done',refund:'none',time:relTime(0,'14:32'),payTime:relTime(0,'14:33')},
+    {id:'O002',no:'RH20261220002',client:'App',user:'李*华',login:'lihua2026',game:'绝地求生',account:'无敌战神',version:'豪华版',method:'8小时',amount:8,status:'done',refund:'none',time:relTime(0,'15:10'),payTime:relTime(0,'15:11')},
+    {id:'O003',no:'RH20261220003',client:'Mac',user:'王*杰',login:'wangjie_88',game:'艾尔登法环',account:'满级号·全DLC',version:'豪华版',method:'7天',amount:98,status:'refunding',refund:'pending',reason:'账号与描述不符',time:relTime(0,'16:45'),payTime:relTime(0,'16:46'),refundApplyTime:relTime(0,'16:50')},
+    {id:'O004',no:'RH20261219001',client:'Windows',user:'赵*强',login:'zhaoqiang7',game:'GTA5',account:'在线模式·全资产',version:'标准版',method:'1天',amount:15,status:'done',refund:'none',time:relTime(2,'09:22'),payTime:relTime(2,'09:23')},
+    {id:'O005',no:'RH20261219002',client:'App',user:'陈*宇',login:'chenyu0512',game:'赛博朋克2077',account:'满级·全任务',version:'标准版',method:'4小时',amount:6,status:'refunded',refund:'approved',reason:'不想租了',time:relTime(4,'11:03'),payTime:relTime(4,'11:04'),refundApplyTime:relTime(4,'11:08'),reviewTime:relTime(4,'11:30')},
+    {id:'O006',no:'RH20261218001',client:'Mac',user:'刘*磊',login:'liulei_9',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'标准版',method:'1天',amount:22,status:'pending',refund:'none',time:relTime(9,'20:17'),payTime:''},
+    {id:'O007',no:'RH20261218002',client:'Windows',user:'周*婷',login:'zhouting66',game:'荒野大镖客2',account:'高荣誉·全武器',version:'豪华版',method:'永久有效',amount:35,status:'refunding',refund:'pending',reason:'账号被封无法登录',time:relTime(15,'21:40'),payTime:relTime(15,'21:41'),refundApplyTime:relTime(15,'21:45')},
+    {id:'O008',no:'RH20261217001',client:'App',user:'吴*锋',login:'wufeng2020',game:'绝地求生',account:'无敌战神',version:'标准版',method:'8小时',amount:8,status:'cancelled',refund:'none',time:relTime(33,'13:55'),payTime:''},
+    {id:'O009',no:'RH20261221001',client:'Mac',user:'孙*浩',login:'sunhao_03',game:'GTA5',account:'在线模式·全资产',version:'豪华版',method:'30天',amount:88,status:'done',refund:'none',time:relTime(1,'10:15'),payTime:relTime(1,'10:16')},
+    {id:'O010',no:'RH20261221002',client:'Windows',user:'马*丽',login:'mali_77',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'豪华版',method:'7天',amount:58,status:'done',refund:'none',time:relTime(3,'18:42'),payTime:relTime(3,'18:43')},
+    {id:'O011',no:'RH20261221003',client:'App',user:'朱*军',login:'zhujun_5',game:'绝地求生',account:'无敌战神',version:'标准版',method:'1天',amount:12,status:'refunded',refund:'approved',reason:'账号无法登录',time:relTime(5,'20:05'),payTime:relTime(5,'20:06'),refundApplyTime:relTime(5,'20:20'),reviewTime:relTime(5,'21:00')},
+    {id:'O012',no:'RH20261221004',client:'Mac',user:'胡*敏',login:'humin_12',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'8小时',amount:12,status:'done',refund:'none',time:relTime(20,'12:30'),payTime:relTime(20,'12:31')},
   ],
   memberOrders: [
-    {id:'MO01',no:'HY20261221001',user:'张*明',login:'zhangming01',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(0,'09:12'),payTime:relTime(0,'09:13')},
-    {id:'MO02',no:'HY20261220002',user:'林*欣',login:'linxin_22',pkg:'周卡会员',amount:9.9,status:'done',refund:'none',time:relTime(1,'11:40'),payTime:relTime(1,'11:41')},
-    {id:'MO03',no:'HY20261220003',user:'何*平',login:'heping_8',pkg:'月卡会员',amount:30,status:'refunding',refund:'pending',reason:'重复购买',time:relTime(2,'14:22'),payTime:relTime(2,'14:23'),refundApplyTime:relTime(2,'15:00')},
-    {id:'MO04',no:'HY20261219004',user:'高*峰',login:'gaofeng_16',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(4,'10:05'),payTime:relTime(4,'10:06')},
-    {id:'MO05',no:'HY20261218005',user:'罗*静',login:'luojing_31',pkg:'周卡会员',amount:9.9,status:'refunded',refund:'approved',reason:'不需要了',time:relTime(8,'16:33'),payTime:relTime(8,'16:34'),refundApplyTime:relTime(8,'17:00'),reviewTime:relTime(8,'17:20')},
-    {id:'MO06',no:'HY20261217006',user:'谢*斌',login:'xiebin_09',pkg:'月卡会员',amount:30,status:'done',refund:'none',time:relTime(12,'20:18'),payTime:relTime(12,'20:19')},
-    {id:'MO07',no:'HY20261212007',user:'唐*雪',login:'tangxue_2',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(18,'09:50'),payTime:relTime(18,'09:51')},
-    {id:'MO08',no:'HY20261128008',user:'冯*刚',login:'fenggang_6',pkg:'月卡会员',amount:30,status:'done',refund:'none',time:relTime(36,'13:07'),payTime:relTime(36,'13:08')},
+    {id:'MO01',no:'HY20261221001',client:'Windows',user:'张*明',login:'zhangming01',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(0,'09:12'),payTime:relTime(0,'09:13')},
+    {id:'MO02',no:'HY20261220002',client:'App',user:'林*欣',login:'linxin_22',pkg:'周卡会员',amount:9.9,status:'done',refund:'none',time:relTime(1,'11:40'),payTime:relTime(1,'11:41')},
+    {id:'MO03',no:'HY20261220003',client:'Mac',user:'何*平',login:'heping_8',pkg:'月卡会员',amount:30,status:'refunding',refund:'pending',reason:'重复购买',time:relTime(2,'14:22'),payTime:relTime(2,'14:23'),refundApplyTime:relTime(2,'15:00')},
+    {id:'MO04',no:'HY20261219004',client:'Windows',user:'高*峰',login:'gaofeng_16',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(4,'10:05'),payTime:relTime(4,'10:06')},
+    {id:'MO05',no:'HY20261218005',client:'App',user:'罗*静',login:'luojing_31',pkg:'周卡会员',amount:9.9,status:'refunded',refund:'approved',reason:'不需要了',time:relTime(8,'16:33'),payTime:relTime(8,'16:34'),refundApplyTime:relTime(8,'17:00'),reviewTime:relTime(8,'17:20')},
+    {id:'MO06',no:'HY20261217006',client:'Mac',user:'谢*斌',login:'xiebin_09',pkg:'月卡会员',amount:30,status:'done',refund:'none',time:relTime(12,'20:18'),payTime:relTime(12,'20:19')},
+    {id:'MO07',no:'HY20261212007',client:'Windows',user:'唐*雪',login:'tangxue_2',pkg:'季卡会员',amount:78,status:'done',refund:'none',time:relTime(18,'09:50'),payTime:relTime(18,'09:51')},
+    {id:'MO08',no:'HY20261128008',client:'App',user:'冯*刚',login:'fenggang_6',pkg:'月卡会员',amount:30,status:'done',refund:'none',time:relTime(36,'13:07'),payTime:relTime(36,'13:08')},
   ]
 };
 
 function loadDB(){
   try{const raw=localStorage.getItem(KEY);if(raw){
     const db=JSON.parse(raw);
+    for(const key of ['orders','memberOrders']){
+      for(const o of db[key]||[])if(!o.client)o.client=SEED[key].find(x=>x.no===o.no&&x.id===o.id)?.client;
+    }
     for(const o of db.memberOrders||[]){
       if(o.pkg==='月度会员')o.pkg='月卡会员';
       if(o.pkg==='季度会员')o.pkg='季卡会员';
@@ -601,7 +609,7 @@ function openModal(title,bodyHTML,footHTML,wide=false,drawer=false){
   ov.innerHTML=`<div class="modal ${wide?'wide':''} ${drawer?'drawer':''}">
     <div class="modal-head"><h3>${esc(title)}</h3><button class="x" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="modal-body">${bodyHTML}</div>
-    <div class="modal-foot">${footHTML}</div></div>`;
+    ${footHTML?`<div class="modal-foot">${footHTML}</div>`:''}</div>`;
   ov.classList.toggle('drawer',drawer);
   ov.classList.add('show');
 }
@@ -758,9 +766,8 @@ function renderProducts(p){
     const prices=vers.flatMap(v=>RENT_TIERS.map(t=>Number((v.prices||{})[t]||0))).filter(n=>n>0);
     const min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;
     const priceTxt=min===max?money(min):`${money(min)} ~ ${money(max)}`;
-    const hasForever=vers.some(v=>Number((v.prices||{})['永久有效'])>0);
     const activeTiers=RENT_TIERS.filter(t=>vers.some(v=>Number((v.prices||{})[t])>0));
-    const methodTags=`<span class="tag t-purple">按时长</span>${hasForever?'<span class="tag t-amber" style="margin-top:3px">永久版</span>':''}`;
+    const methodTags=RENT_CARDS.filter(c=>c.tiers.some(t=>activeTiers.includes(t))).map(c=>`<span class="tag t-${c.color}">${c.name}</span>`).join(' ');
     const tipTxt=x.tip?esc(x.tip):'<span style="color:var(--ink-4)">-</span>';
 
     return `<tr>
@@ -789,17 +796,22 @@ function renderVersionBlocks(){
       <select class="pv-name" data-vi="${i}">${VERSIONS.map(n=>`<option value="${n}" ${v.name===n?'selected':''}>${n}</option>`).join('')}</select>
       <button class="btn btn-sm btn-danger" onclick="removeVersion(${i})">移除版本</button>
     </div>
-    <div class="pv-sub">按时长</div>
-    <div class="pv-grid">${RENT_TIERS.slice(0,6).map(t=>`<div class="pv-cell"><label>${t}</label><input type="number" min="0" step="0.01" value="${v.prices[t]!==undefined?v.prices[t]:''}" data-vi="${i}" data-tier="${t}" placeholder="—"></div>`).join('')}</div>
-    <div class="pv-sub" style="margin-top:9px">永久版</div>
-    <div class="pv-grid">${RENT_TIERS.slice(6).map(t=>`<div class="pv-cell perm"><label>${t}</label><input type="number" min="0" step="0.01" value="${v.prices[t]!==undefined?v.prices[t]:''}" data-vi="${i}" data-tier="${t}" placeholder="—"></div>`).join('')}</div>
+    ${RENT_CARDS.map(({name,tiers,days})=>`<div class="pv-sub">${name}</div>
+    <div class="pv-grid">
+      ${tiers.map(t=>`<div class="pv-cell${days?'':' perm'}"><label>${t}（元）<input type="number" min="0" step="0.01" value="${v.prices[t]??''}" data-vi="${i}" data-tier="${t}" placeholder="—"></label></div>`).join('')}
+      ${days?`<div class="pv-cell"><label>有效期（天）<input type="number" min="1" step="1" value="${v[days]??''}" data-vi="${i}" data-days="${days}" placeholder="正整数"></label></div>`:''}
+    </div>`).join('')}
   </div>`).join('');
 }
 function addVersion(){syncVersions();const used=_editVersions.map(v=>v.name);const name=VERSIONS.find(n=>!used.includes(n))||'标准版';_editVersions.push({name,prices:{}});renderVersionBlocks();}
 function removeVersion(i){syncVersions();_editVersions.splice(i,1);renderVersionBlocks();}
 function syncVersions(){
   document.querySelectorAll('.pv-name[data-vi]').forEach(el=>{const i=+el.dataset.vi;if(_editVersions[i])_editVersions[i].name=el.value.trim();});
-  document.querySelectorAll('.pv-cell input[data-vi]').forEach(el=>{const i=+el.dataset.vi,t=el.dataset.tier;if(_editVersions[i])_editVersions[i].prices[t]=el.value===''?null:Number(el.value);});
+  document.querySelectorAll('.pv-cell input[data-vi]').forEach(el=>{
+    const {vi,tier,days}=el.dataset,v=_editVersions[vi];
+    const target=days?v:v.prices,key=days||tier;
+    if(el.value==='')delete target[key];else target[key]=Number(el.value);
+  });
 }
 function openProductModal(id){
   const x=id?DB.products.find(p=>p.id===id):null;
@@ -812,7 +824,7 @@ function openProductModal(id){
     <div class="field full"><label>单游戏提示语</label><textarea id="f_tip" rows="2" placeholder="输入该游戏的提示语">${x&&x.tip?esc(x.tip):''}</textarea><span class="hint">展示在 APP 订单列表与详情</span></div>
     <div class="field"><label>状态</label><select id="f_status"><option value="on" ${!x||x.status==='on'?'selected':''}>上架中</option><option value="off" ${x&&x.status==='off'?'selected':''}>已下架</option></select></div>
     <div class="field full"><label>版本与租号价格 <span class="req">*</span></label>
-      <div class="hint" style="margin-bottom:8px">按时长：4小时 / 8小时 / 1天 / 7天 / 15天 / 30天；永久版：永久有效。每个版本分别配置各档位价格，留空表示该档位不提供。</div>
+      <div class="hint" style="margin-bottom:8px">价格留空表示不提供该档。体验卡的两个档位共用有效期，畅玩卡单独填写有效期。</div>
       <div id="f_versions"></div>
       <button class="link-add" onclick="addVersion()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加版本</button>
       <span class="field-error" id="verErr">请至少配置一个版本及其价格</span>
@@ -827,9 +839,24 @@ function saveProduct(id){
   const game=$('#f_game').value.trim();
   let ok=true;
   if(!game){$('#f_game').parentElement.classList.add('invalid');ok=false;}
-  const versions=_editVersions.filter(v=>v.name).map(v=>({name:v.name,prices:{...v.prices}}));
-  const hasPrice=versions.some(v=>RENT_TIERS.some(t=>v.prices[t]>0));
-  if(!versions.length||!hasPrice){$('#verErr').style.display='block';ok=false;}
+  const versions=_editVersions.filter(v=>v.name);
+  const err=$('#verErr');
+  err.style.display='none';
+  for(const el of document.querySelectorAll('.pv-cell input[data-vi]'))if(!el.reportValidity())return;
+  if(!versions.some(v=>RENT_TIERS.some(t=>v.prices[t]>0))){
+    err.textContent='请至少配置一个版本及其价格';err.style.display='block';ok=false;
+  }
+  for(const [i,v] of versions.entries()){
+    for(const {name,tiers,days} of RENT_CARDS){
+      if(!days)continue;
+      if(!tiers.some(t=>v.prices[t]>0)){delete v[days];continue;}
+      if(!Number.isSafeInteger(v[days])||v[days]<1){
+        err.textContent=`请填写${v.name}的${name}有效期（正整数天）`;
+        err.style.display='block';
+        $(`[data-vi="${i}"][data-days="${days}"]`).focus();return;
+      }
+    }
+  }
   if(!ok)return;
   const gi=DB.games.find(g=>g.name===game)||{icon:'🎮',color:'#eef2ff'};
   const gpRaw=$('#f_gamePrice').value.trim();
@@ -884,9 +911,10 @@ function renderGames(p){
       <td><div class="game-cell"><div class="game-thumb" style="background:${g.color}">${g.icon}</div><div><b>${esc(g.name)}</b></div></div></td>
       <td><span class="tag t-blue">${esc(g.category)}</span></td>
       <td style="white-space:nowrap">${platformTags(g.memberPlatforms)}</td>
+      <td>${esc(g.memberVersion||'标准版')}</td>
       <td>${esc(g.operator||'管理员')}</td>
       <td><span class="date">${esc(g.opTime||'-')}</span></td>
-      <td><div class="row-actions"><button class="btn btn-sm" onclick="editMemberGame('${g.id}')">编辑</button><button class="btn btn-sm btn-danger" onclick="removeMemberGame('${g.id}')">移出会员库</button></div></td></tr>`).join(''):emptyRow(6,`暂无会员游戏，点击「添加游戏」加入`);
+      <td><div class="row-actions"><button class="btn btn-sm" onclick="editMemberGame('${g.id}')">编辑</button><button class="btn btn-sm btn-danger" onclick="removeMemberGame('${g.id}')">移出会员库</button></div></td></tr>`).join(''):emptyRow(7,`暂无会员游戏，点击「添加游戏」加入`);
   $('#gameFoot').textContent=`显示 ${list.length?(page-1)*gameState.size+1:0}-${Math.min(page*gameState.size,list.length)} 条，共 ${list.length} 条`;
   renderPager('#gamePager',{page,total},'renderGames');
 }
@@ -927,7 +955,7 @@ function toggleAddSel(id,checked){
 function confirmAddGames(){
   if(!gameState.sel.length){$('#addGameErr').style.display='block';return;}
   const t=nowStr(),platforms=selectedPlatforms();let n=0;
-  gameState.sel.forEach(id=>{const g=DB.games.find(x=>x.id===id);if(g&&!g.member){g.memberPlatforms=platforms;g.member=true;g.operator='管理员';g.opTime=t;n++;}});
+  gameState.sel.forEach(id=>{const g=DB.games.find(x=>x.id===id);if(g&&!g.member){g.memberPlatforms=platforms;g.memberVersion='标准版';g.member=true;g.operator='管理员';g.opTime=t;n++;}});
   gameState.sel=[];saveDB();closeModal();renderGames();renderDashboard();toast(`已将 ${n} 款游戏加入会员游戏库`);
 }
 
@@ -1032,9 +1060,9 @@ function renderOrders(p){
   if(p)orderState.page=p;
   const kw=$('#orderSearch').value.trim().toLowerCase();
   const st=$('#orderStatusFilter').value;
-  const tp=$('#orderTypeFilter').value;
+  const tp=$('#orderTypeFilter').value,client=$('#orderClientFilter').value;
   const all=allOrders();
-  let list=all.filter(o=>(!tp||o._type===tp)&&(!st||o.status===st)&&(!kw||o.no.toLowerCase().includes(kw)||(o.login||'').toLowerCase().includes(kw)||(o.user||'').includes(kw)||(o.game||o.pkg||'').toLowerCase().includes(kw)));
+  let list=all.filter(o=>(!client||o.client===client)&&(!tp||o._type===tp)&&(!st||o.status===st)&&(!kw||o.no.toLowerCase().includes(kw)||(o.login||'').toLowerCase().includes(kw)||(o.user||'').includes(kw)||(o.game||o.pkg||'').toLowerCase().includes(kw)));
   list=[...list].sort((a,b)=>b.time.localeCompare(a.time));
   const {rows,page,total}=paginate(list,orderState.page,orderState.size);orderState.page=page;
 
@@ -1059,16 +1087,17 @@ function renderOrders(p){
       : `<button class="btn btn-sm ${o.refund==='pending'?'btn-primary':''}" onclick="openRefundAudit('${o.id}')">退款审核</button>`;
     return `<tr>
       <td><div class="cell-main mono">${esc(o.no)}</div></td>
-      <td>${typeTag}</td>
       <td>${gameCell}</td>
+      <td>${esc(o.client||'—')}</td>
       <td><div class="cell-main mono">${esc(o.login||'-')}</div></td>
+      <td>${typeTag}</td>
       <td>${goods}</td>
       <td><b style="color:var(--primary)">${money(o.amount)}</b></td>
       <td><span class="date">${esc(fmtDate(o.time))}</span></td>
       <td><span class="tag ${stt.cls}"><span class="tdot"></span>${stt.text}</span></td>
       <td><span class="date">${o.payTime?esc(fmtDate(o.payTime)):'<span style="color:var(--ink-4)">未支付</span>'}</span></td>
       <td><div class="row-actions">${action}</div></td></tr>`;
-  }).join(''):emptyRow(10,'没有匹配的订单');
+  }).join(''):emptyRow(11,'没有匹配的订单');
   $('#orderCount').textContent=`共 ${list.length} 条订单`;
   $('#orderFoot').textContent=`显示 ${list.length?(page-1)*orderState.size+1:0}-${Math.min(page*orderState.size,list.length)} 条，共 ${list.length} 条`;
   renderPager('#orderPager',{page,total},'renderOrders');
@@ -1095,14 +1124,16 @@ function openRefundAudit(id){
       ${item('审核状态',esc(refundStatusMap[o.refund]||'-'))}
     </div>
     <div class="audit-reason"><div class="audit-k">退款原因</div><div class="audit-v">${esc(o.reason||'未填写')}</div></div>
+    ${o.rejectReason?`<div class="audit-reason"><div class="audit-k">拒绝原因</div><div class="audit-v" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(o.rejectReason)}</div></div>`:''}
     ${o.reviewTime?`<div class="audit-review">审核时间：${esc(fmtDate(o.reviewTime))}</div>`:''}`;
   const foot=o.refund==='pending'
-    ? `<button class="btn" onclick="closeModal()">关闭</button><button class="btn btn-danger" onclick="doRefundAudit('${o.id}',false)">拒绝退款</button><button class="btn btn-primary" onclick="doRefundAudit('${o.id}',true)">同意退款</button>`
-    : `<button class="btn" onclick="closeModal()">关闭</button>`;
+    ? `<button class="btn btn-danger" onclick="doRefundAudit('${o.id}',false)">拒绝退款</button><button class="btn btn-primary" onclick="doRefundAudit('${o.id}',true)">同意退款</button>`
+    : '';
   openModal('退款审核',body,foot);
 }
 function doRefundAudit(id,approve){
   const o=findOrder(id);
+  if(o?.refund!=='pending')return;
   const apply=()=>{
     o.refund=approve?'approved':'rejected';
     o.status=approve?'refunded':'done';
@@ -1111,7 +1142,20 @@ function doRefundAudit(id,approve){
     toast(approve?'已同意退款，款项将原路退回':'已拒绝退款申请',approve?'success':'info');
   };
   if(approve)confirmBox('同意退款',`确认为订单 ${o.no} 退款 ${money(o.amount)} 吗？`,apply);
-  else confirmBox('拒绝退款',`确定拒绝订单 ${o.no} 的退款申请吗？`,apply);
+  else{
+    openModal('拒绝退款',`<p>订单号 ${esc(o.no)}</p>
+      <div class="field"><label for="rejectReason">拒绝原因 <span class="req">*</span></label>
+      <textarea id="rejectReason" rows="4" placeholder="请输入拒绝退款的原因" required></textarea></div>`,
+      `<button class="btn" onclick="openRefundAudit('${o.id}')">取消</button><button class="btn btn-danger" id="rejectSubmit">确认拒绝</button>`);
+    const input=$('#rejectReason');
+    input.focus();
+    $('#rejectSubmit').onclick=()=>{
+      const reason=input.value.trim();
+      if(!reason){input.value='';input.reportValidity();return;}
+      o.rejectReason=reason;
+      closeModal();apply();
+    };
+  }
 }
 
 function refreshBadges(){
