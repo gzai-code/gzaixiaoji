@@ -320,6 +320,10 @@ tbody tr:last-child td{border-bottom:0}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4m-2-2v4"/><path d="M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 6v3a2 2 0 0 1-4 0"/></svg>
         会员游戏库
       </div>
+      <div class="nav-item" data-page="freegames">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 6-3 12 8c6-11 10 0 0 0"/></svg>
+        免费游戏库
+      </div>
       <div class="nav-item" data-page="packages">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
         会员套餐管理
@@ -329,6 +333,14 @@ tbody tr:last-child td{border-bottom:0}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
         订单与退款
         <span class="badge" id="navOrderBadge">0</span>
+      </div>
+      <div class="nav-item" data-page="reviews">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z"/></svg>
+        租号评价
+      </div>
+      <div class="nav-item" data-page="feedback">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 14a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM8 8h8M8 12h5"/></svg>
+        玩家反馈
       </div>
     </nav>
     <div class="sidebar-foot">© 2026 盖世游戏 · v1.0.0</div>
@@ -411,13 +423,13 @@ tbody tr:last-child td{border-bottom:0}
       <!-- ============ Games ============ -->
       <section class="page" id="page-games">
         <div class="page-head">
-          <div><h2>会员游戏库</h2><p>管理已加入会员游戏库的游戏</p></div>
+          <div><h2></h2><p></p></div>
           <button class="btn btn-primary" onclick="openAddGamesModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加游戏</button>
         </div>
         <div class="stats" style="grid-template-columns:repeat(3,1fr)" id="gameStats"></div>
         <div class="card">
           <div class="card-head">
-            <h3>会员游戏</h3>
+            <h3></h3>
             <div class="toolbar">
               <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
                 <input id="gameSearch" placeholder="搜索游戏名称" oninput="renderGames()"></div>
@@ -477,6 +489,25 @@ tbody tr:last-child td{border-bottom:0}
           <div class="table-foot"><span id="orderFoot"></span><div class="pager" id="orderPager"></div></div>
         </div>
       </section>
+      <section class="page" id="page-reviews">
+        <div class="page-head"><div><h2>租号评价</h2><p>查看玩家游玩后的体验评价与差评原因</p></div></div>
+        <div class="card">
+          <div class="card-head"><h3>评价列表</h3><span class="sub" id="reviewCount"></span>
+            <div class="toolbar">
+              <input class="filter" id="reviewSearch" type="search" placeholder="游戏 / 玩家账号 / 租用账号" oninput="renderReviews(1)">
+              <select class="filter" id="reviewRating" aria-label="评价类型" onchange="renderReviews(1)"><option value="">全部评价</option><option>好评</option><option>差评</option></select>
+              <select class="filter" id="reviewReason" aria-label="差评描述" onchange="renderReviews(1)"><option value="">全部差评原因</option></select>
+              <button class="btn btn-primary" id="reviewExport" title="导出筛选结果的全部页面" onclick="exportReviews()">导出评价</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>玩家账号</th><th>租用账号</th><th>游戏时长</th><th>好评/差评</th><th>差评描述</th><th>评价时间</th></tr></thead>
+            <tbody id="reviewBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="reviewFoot"></span><div class="pager" id="reviewPager"></div></div>
+        </div>
+      </section>
+      <section class="page" id="page-feedback"><template><style>*{box-sizing:border-box}:host{font:14px/1.6 "Microsoft YaHei",sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}h1{font-size:21px;margin:0}header p{margin:5px 0;color:#89919f}button{border:1px solid #dce0e7;background:white;color:#354052;border-radius:6px;padding:8px 14px}button:hover{background:#f1f3f7}.primary{background:var(--primary);color:white;border-color:var(--primary)}.primary:hover{background:#4338ca}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}.stat{background:white;border:1px solid #e7eaf0;border-radius:9px;padding:20px 24px}.stat strong{display:block;font-size:30px;margin-top:8px}.stat span{color:#7a8494}.panel{background:white;border:1px solid #e4e8ef;border-radius:10px;overflow:hidden}.filters{display:flex;gap:12px;padding:20px;border-bottom:1px solid #e9ecf1;flex-wrap:wrap}input,select,textarea{border:1px solid #dce1e9;border-radius:6px;padding:9px 12px;background:white;color:#273345}input[type=search]{width:330px;max-width:100%}.scroll{overflow-x:auto}table{min-width:820px;width:100%;border-collapse:collapse}th{text-align:left;background:#fafbfc;color:#8490a1;font-size:12px;font-weight:500}td,th{padding:17px 20px;border-bottom:1px solid #eef0f4}tbody tr{cursor:pointer}tbody tr:hover{background:#fafbff}.subject{max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{font-size:12px;color:#9099a8}.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:5px;background:#fff2d7;color:#aa7623}.badge[data-s=已回复]{background:#e6f2ff;color:#3673b4}.badge[data-s=已解决]{background:#e3f5eb;color:#348465}.badge[data-s=已关闭]{background:#edf0f4;color:#85909e}.table-footer{padding:14px 20px;color:#8a94a3;display:flex;justify-content:space-between;align-items:center}.overlay{position:fixed;inset:0;background:#11182770;z-index:500;display:flex;justify-content:flex-end}.drawer{width:780px;max-width:96vw;background:#f8f9fb;height:100%;overflow:auto;display:flex;flex-direction:column}.drawer-head{background:white;border-bottom:1px solid #e3e7ee;padding:22px 28px;display:flex;justify-content:space-between;align-items:center}.drawer-head h2{margin:0;font-size:20px}.detail{padding:24px 28px;flex:1;overflow:auto}.msg{padding:18px 20px;background:white;border:1px solid #e2e7ef;border-radius:8px;margin:14px 0}.msg.support{border-color:#c8dcf8;background:#eef5ff}.msg header{margin:0;color:#768499;font-size:12px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.files{display:block;color:#7d8ba1;font-size:12px;margin-top:12px}.reply{padding:20px 28px;background:white;border-top:1px solid #e1e6ee}.reply textarea{width:100%;min-height:110px;resize:vertical}.reply footer{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#243347;color:white;border-radius:7px;padding:12px 24px;z-index:600}.empty{text-align:center;padding:60px;color:#8d97a5}.actions{display:flex;align-items:center;gap:10px}button:focus-visible,a:focus-visible{outline:2px solid #8ca9d4;outline-offset:2px}@media(max-width:1000px){.stats{gap:10px;grid-template-columns:repeat(2,1fr)}.stat{padding:15px}td,th{padding:12px}} </style><header><div><h1>玩家反馈</h1><p>集中处理玩家问题，跟进每一次反馈</p></div></header><div class="stats" id="stats"></div><section class="panel"><div class="filters"><input id="search" type="search" placeholder="搜索工单号、玩家、问题描述"><select id="status" aria-label="工单状态"><option value="">全部状态</option><option>处理中</option><option>已回复</option><option>已解决</option><option>已关闭</option></select><select id="category" aria-label="问题分类"><option value="">全部分类</option><option>BUG反馈</option><option>功能建议</option><option>其他问题</option></select><button class="primary" id="export" style="margin-left:auto">导出数据</button></div><div class="scroll"><table><thead><tr><th>工单 / 问题描述</th><th>玩家</th><th>分类</th><th>状态</th><th>提交时间</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty" id="empty" hidden>没有符合条件的反馈</div><div class="table-footer"><span id="count"></span><div class="actions"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></div></section></template></section>
     </div>
   </div>
 </div>
@@ -645,17 +676,100 @@ const emptyRow=(cols,msg='暂无数据')=>`<tr><td colspan="${cols}"><div class=
 /* ============================================================
    导航
    ============================================================ */
-const pageTitles={dashboard:'数据概览',products:'租号商品管理',games:'会员游戏库',packages:'会员套餐管理',orders:'订单与退款'};
+const pageTitles={dashboard:'数据概览',products:'租号商品管理',games:'会员游戏库',freegames:'免费游戏库',packages:'会员套餐管理',orders:'订单与退款',reviews:'租号评价',feedback:'玩家反馈'};
+const reviewKey='gamesir.rental-reviews.v1';
+const reviewReasons=['登录失败','中途掉线','版本不符','存档异常','运行卡顿'];
+for(const reason of reviewReasons)$('#reviewReason').add(new Option(reason));
+function demoReviews(){
+  return [[1,'gs_pubg02',[],96],[0,'gs_rdr21',[1,4],25],[2,'gs_ring03',[2,3],12],[3,'gs_gta04',[],138],[10,'gs_pubg07',[0],0],[11,'gs_rdr12',[],75]].map(([i,account,tags,playMinutes])=>{
+    const {game,login,payTime}=SEED.orders[i];
+    return {game,login,account,playMinutes,rating:tags.length?'差评':'好评',reasons:tags.map(n=>reviewReasons[n]),time:fmtDate(new Date(Date.parse(payTime.replace(' ','T'))+(playMinutes+2)*60000).toLocaleString('sv-SE'))};
+  });
+}
+function reviewDuration(m){
+  if(!Number.isSafeInteger(m)||m<0)return '—';
+  return (m>=60?Math.floor(m/60)+'小时':'')+(m%60||!m?m%60+'分钟':'');
+}
+function reviewTags(r){
+  return r.rating==='差评'&&Array.isArray(r.reasons)?reviewReasons.filter(t=>r.reasons.includes(t)):[];
+}
+function exportReviews(){
+  const {list,demo}=filteredReviews();
+  if(!list.length)return toast('暂无可导出的评价','info');
+  const headers=Array.from(document.querySelectorAll('#page-reviews th'),el=>el.textContent);
+  const quote=v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"';
+  const rows=list.map(r=>[r.game,r.login,r.account,reviewDuration(r.playMinutes),r.rating,reviewTags(r).join('、'),fmtDate(String(r.time||''))]);
+  const csv=[headers,...rows].map(row=>row.map(v=>quote(v||'')).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  a.download='租号评价-'+(demo?'示例-':'')+nowStr().slice(0,10)+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function filteredReviews(){
+  const q=$('#reviewSearch').value.trim().toLowerCase(),rating=$('#reviewRating').value,reason=$('#reviewReason').value;
+  let records,demo=false;
+  try{
+    const raw=localStorage.getItem(reviewKey);
+    demo=raw===null;
+    records=demo?demoReviews():JSON.parse(raw);
+    if(!Array.isArray(records))throw Error();
+  }catch{records=[];toast('无法读取租号评价','error')}
+  const list=records.filter(r=>r&&['好评','差评'].includes(r.rating)&&(!rating||rating===r.rating)
+    &&(!reason||r.rating==='差评'&&Array.isArray(r.reasons)&&r.reasons.includes(reason))
+    &&(!q||[r.game,r.login,r.account].some(v=>String(v).toLowerCase().includes(q))))
+    .sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+  return {list,demo};
+}
+function renderReviews(p=1){
+  const {list,demo}=filteredReviews();
+  $('#reviewExport').disabled=!list.length;
+  const {rows,page,total}=paginate(list,p,8);
+  $('#reviewCount').textContent=(demo?'示例数据 · ':'')+'共 '+list.length+' 条';
+  $('#reviewBody').innerHTML=rows.map(r=>{
+    const bad=r.rating==='差评',g=DB.games.find(x=>x.name===r.game);
+    const tags=reviewTags(r);
+    return `<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${g?.color||'#eef2ff'}">${g?.icon||'🎮'}</div><b>${esc(r.game||'—')}</b></div></td>
+      <td class="mono">${esc(r.login||'—')}</td><td class="mono">${esc(r.account||'—')}</td>
+      <td class="date">${reviewDuration(r.playMinutes)}</td>
+      <td><span class="tag ${bad?'t-red':'t-green'}">${r.rating}</span></td>
+      <td><div style="display:flex;flex-wrap:wrap;gap:5px;min-width:145px">${tags.map(t=>`<span class="tag t-gray">${t}</span>`).join('')||'—'}</div></td>
+      <td><span class="date">${esc(fmtDate(String(r.time||'—')))}</span></td></tr>`;
+  }).join('')||emptyRow(7,'暂无符合条件的评价');
+  $('#reviewFoot').textContent='第 '+page+' / '+total+' 页';
+  renderPager('#reviewPager',{page,total},'renderReviews');
+}
+window.addEventListener('storage',e=>{
+  if(e.key===reviewKey&&$('#page-reviews').classList.contains('active'))renderReviews();
+});
+function showFeedback(){
+  const host=document.getElementById('page-feedback');
+  if(host.shadowRoot)return;
+  const root=host.attachShadow({mode:'open'});
+  root.append(host.querySelector('template').content);
+  const seed=[{"type": "游戏启动", "message": "点击开始游戏后出现黑屏，稍等后返回桌面。已尝试重新启动应用，希望协助排查。", "status": "已回复", "reply": "请先验证游戏文件完整性，并暂时停用模组后重试。若仍然黑屏，请补充系统版本和启动日志，方便进一步定位。", "attachment": "黑屏截图.png", "date": "2026-11-23 14:20", "number": "GS-FB-5"}, {"type": "账号与平台", "message": "Epic 账号绑定成功后，部分已领取游戏没有出现在游戏库中，手动同步仍未恢复。", "status": "已回复", "reply": "请确认当前授权的是领取游戏时使用的 Epic 账号，然后退出授权并重新绑定。若仍有缺失，请提供缺失游戏名称和同步时间。", "attachment": "游戏库截图.png", "date": "2026-11-23 11:05", "number": "GS-FB-6"}, {"type": "游戏启动", "message": "游戏启动后停留在加载界面。已尝试重新启动应用，仍未进入主菜单。", "status": "处理中", "reply": "", "attachment": "启动异常截图.png", "date": "2026-11-22 15:30", "number": "GS-FB-1"}, {"type": "下载与存储", "message": "希望切换默认下载目录，原磁盘空间不足。已收到路径设置的操作说明。", "status": "已回复", "reply": "", "attachment": "", "date": "2026-11-21 10:15", "number": "GS-FB-2"}, {"type": "账号与平台", "message": "绑定 Steam 后部分游戏未显示，调整游戏库访问权限并重新同步后恢复正常。", "status": "已解决", "reply": "", "attachment": "同步结果.png", "date": "2026-11-20 18:40", "number": "GS-FB-3"}, {"type": "模组", "message": "安装外观模组后角色显示异常，已补充游戏版本及模组名称，等待排查。", "status": "已关闭", "reply": "", "attachment": "模组日志.txt", "date": "2026-11-19 09:20", "number": "GS-FB-4"}];const key='gamesir.support-admin.v1';let tickets=[],page=1;const $=s=>root.querySelector(s),notice=toast;
+
+function save(){try{localStorage.setItem(key,JSON.stringify(tickets));return true}catch{notice('无法保存回复，请检查浏览器存储空间','error');return false}}
+function normalizeCategory(value){return ['BUG反馈','功能建议','其他问题'].includes(value)?value:({'游戏启动':'BUG反馈','账号与平台':'BUG反馈','下载与存储':'功能建议','模组':'BUG反馈'}[value]||'其他问题')}
+function normalize(t,i){const status=['处理中','已回复','已解决','已关闭'].includes(t.status)?t.status:'处理中';return {...t,number:String(t.number||t.id||'FB-'+Date.now()+'-'+i),type:normalizeCategory(t.type||t.category),message:String(t.message||t.description||''),status,date:String(t.date||new Date().toLocaleString('sv-SE')),nickname:String(t.nickname||t.player||'玩家'+String(i+1).padStart(3,'0')),attachment:t.attachment||(t.attachments||[]).join('、'),replies:Array.isArray(t.replies)?t.replies:[],followups:Array.isArray(t.followups)?t.followups:[]}}try{const data=JSON.parse(localStorage.getItem(key));tickets=(Array.isArray(data)?data:seed).map(normalize)}catch{tickets=seed.map(normalize)}
+function pendingFollowup(t){const last=(t.followups||[]).at(-1);if(!last)return false;const replies=t.replies||[];return !replies.some(r=>Date.parse(r.date)>=Date.parse(last.date))}const followupDemo=tickets.find(t=>t.number==='GS-FB-5');if(followupDemo&&!followupDemo.followups.length&&!followupDemo.followupDemoAdded){followupDemo.followups.push({text:'我已经验证了游戏文件，也停用了全部模组，启动后还是黑屏。接下来需要提供哪些日志？',date:'2026-11-23 16:10'});followupDemo.followupDemoAdded=true}tickets.forEach(t=>{if(pendingFollowup(t)&&!['已解决','已关闭'].includes(t.status))t.status='处理中'});const demoReplies={'GS-FB-3':'已确认游戏库同步恢复正常，Steam 游戏现已正常显示。本次问题已解决，感谢你的反馈。','GS-FB-4':'经排查，该外观模组与当前游戏版本不兼容。建议卸载该模组，并等待模组作者更新兼容版本。本次工单已关闭，如有其他问题可重新提交反馈。'};tickets.forEach(t=>{if(demoReplies[t.number]&&['已解决','已关闭'].includes(t.status)&&!t.reply&&!t.replies.length){t.replies.push({text:demoReplies[t.number],date:t.date,author:'客服'})}});
+function render(){const counts={};tickets.forEach(t=>counts[t.status]=(counts[t.status]||0)+1);$('#stats').innerHTML=[['工单总数',tickets.length],['待处理',counts['处理中']||0],['已回复',counts['已回复']||0],['已解决',counts['已解决']||0]].map(([t,n])=>'<div class="stat"><span>'+t+'</span><strong>'+n+'</strong></div>').join('');let q=$('#search').value.trim().toLowerCase(),status=$('#status').value,cat=$('#category').value;let shown=tickets.filter(t=>(!status||t.status===status)&&(!cat||t.type===cat)&&(!q||(t.number+' '+t.nickname+' '+t.message).toLowerCase().includes(q))).sort((a,b)=>(-1)*(Date.parse(a.date.replace(' ','T'))-Date.parse(b.date.replace(' ','T'))||a.number.localeCompare(b.number)));let pages=Math.max(1,Math.ceil(shown.length/8));page=Math.min(page,pages);$('#rows').innerHTML=shown.slice((page-1)*8,page*8).map(t=>'<tr tabindex="0" data-ticket="'+esc(t.number)+'"><td><strong>'+esc(t.number)+'</strong><div class="subject muted">'+esc(t.followups.at(-1)?.text||t.message)+'</div>'+(pendingFollowup(t)?'<span class="badge" style="margin-top:6px">玩家追问 · 待回复</span>':'')+'</td><td>'+esc(t.nickname)+'</td><td>'+esc(t.type)+'</td><td><span class="badge" data-s="'+t.status+'">'+t.status+'</span></td><td class="muted">'+esc(t.date)+'</td><td>查看 ›</td></tr>').join('');$('#empty').hidden=!!shown.length;$('#count').textContent='共 '+shown.length+' 条反馈';$('#page').textContent=page+' / '+pages;$('#prev').disabled=page<=1;$('#next').disabled=page>=pages;root.querySelectorAll('[data-ticket]').forEach(r=>{r.onclick=()=>open(r.dataset.ticket);r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();r.click()}}})}
+function syncClient(t){try{const data=JSON.parse(localStorage.getItem('gamesir.epic-demo.v1'));if(!data)return;const i=(data.feedback||[]).findIndex(x=>x.number===t.number);if(i>=0){data.feedback[i]={...data.feedback[i],status:t.status,reply:t.replies.at(-1)?.text||t.reply,replies:t.replies};localStorage.setItem('gamesir.epic-demo.v1',JSON.stringify(data))}}catch{}}
+function open(id){const t=tickets.find(t=>t.number===id);if(!t)return;$('.overlay')?.remove();const o=document.createElement('div');o.className='overlay';o.innerHTML='<section class="drawer" role="dialog" aria-modal="true" aria-label="反馈工单详情"><div class="drawer-head"><div><h2>'+esc(t.type)+'</h2><span class="muted">'+esc(t.number)+'</span><span class="badge" style="margin-left:12px" data-s="'+t.status+'">'+t.status+'</span></div><button id="close" aria-label="关闭详情">×</button></div><div class="detail"><div id="conversation"></div></div><form class="reply"><label for="reply-text">回复玩家</label><textarea id="reply-text" placeholder="输入回复内容，清晰说明处理建议与下一步操作" required></textarea><footer><div class="actions"><button type="submit" class="primary">发送回复</button></div></footer></form></section>';root.append(o);const replyBlocked=['已关闭','已解决'].includes(t.status);if(replyBlocked){const form=$('.reply');form.hidden=true;form.querySelectorAll('textarea,button').forEach(control=>control.disabled=true)}const messages=[{who:t.nickname,text:t.message,date:t.date,attachment:t.attachment}];if(t.reply)messages.push({who:'客服',text:t.reply,date:t.date,support:true});(t.followups||[]).forEach(x=>messages.push({who:t.nickname+' · 追问',text:x.text,date:x.date}));t.replies.forEach(x=>messages.push({who:x.author||'客服',text:x.text,date:x.date,support:true}));messages.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));$('#conversation').innerHTML=messages.map(x=>'<article class="msg '+(x.support?'support':'')+'"><header><strong>'+esc(x.who)+'</strong><span>'+esc(x.date)+'</span></header><p>'+esc(x.text)+'</p>'+(x.attachment?'<span class="files">附件：'+esc(x.attachment)+'</span>':'')+'</article>').join('');$('#close').onclick=close; o.onclick=e=>{if(e.target===o)close()};$('.reply').onsubmit=e=>{e.preventDefault();if(['已关闭','已解决'].includes(t.status)){notice('该工单'+t.status+'，无法继续回复');return}const text=$('#reply-text').value.trim();if(!text){$('#reply-text').setCustomValidity('请输入回复内容');$('#reply-text').reportValidity();return}t.replies.push({text,date:new Date().toLocaleString('sv-SE'),author:'客服'});const previous=t.status;t.status='已回复';if(!save()){t.replies.pop();t.status=previous;return}syncClient(t);render();open(id);notice('回复已保存')};$('#reply-text').oninput=e=>{e.target.setCustomValidity('')};$('#close').focus()}
+function close(){$('.overlay')?.remove()}root.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'&&$('.overlay')){const ns=[...$('.overlay').querySelectorAll('button,input,select,textarea')].filter(n=>!n.disabled);if(e.shiftKey&&root.activeElement===ns[0]){e.preventDefault();ns.at(-1).focus()}else if(!e.shiftKey&&root.activeElement===ns.at(-1)){e.preventDefault();ns[0].focus()}}});['search','status','category'].forEach(id=>$('#'+id).addEventListener(id==='search'?'input':'change',()=>{page=1;render()}));$('#prev').onclick=()=>{page--;render()};$('#next').onclick=()=>{page++;render()};$('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),feedback:tickets},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='盖世游戏-反馈工单.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};render();
+}
 function goPage(name){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===name));
-  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+(name==='freegames'?'games':name)));
   $('#crumbCurrent').textContent=pageTitles[name]||'';
   $('#sidebar').classList.remove('open');$('#overlayBlack').classList.remove('show');
   if(name==='dashboard')renderDashboard();
   if(name==='products')renderProducts();
-  if(name==='games')renderGames();
+  if(name==='games'||name==='freegames')showLibrary(name);
   if(name==='packages')renderPackages();
   if(name==='orders')renderOrders();
+  if(name==='reviews')renderReviews();
+  if(name==='feedback')showFeedback();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>goPage(n.dataset.page)));
@@ -884,25 +998,40 @@ function platformField(values=[],hint="可多选"){
 }
 function platformTags(values=[]){return values.length?values.map(p=>`<span class="tag t-blue" style="margin:1px 3px 1px 0">${esc(p)}</span>`).join(''):'<span style="color:var(--ink-4)">-</span>';}
 function selectedPlatforms(){return [...document.querySelectorAll('.f_supPlatform:checked')].map(el=>el.value);}
-function editMemberGame(id){
+function editLibraryGame(id){
   const g=DB.games.find(x=>x.id===id);
-  openModal("编辑会员游戏",`<p style="margin:0 0 14px"><b>${esc(g.name)}</b></p>`+platformField(g.memberPlatforms),
-    `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveMemberGame('${id}')">保存</button>`);
+  openModal('编辑'+gameState.label,`<p style="margin:0 0 14px"><b>${esc(g.name)}</b></p>`+platformField(g[gameState.key+'Platforms']),
+    `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveLibraryGame('${id}')">保存</button>`);
 }
-function saveMemberGame(id){
+function saveLibraryGame(id){
   const g=DB.games.find(x=>x.id===id);
-  g.memberPlatforms=selectedPlatforms();g.operator="管理员";g.opTime=nowStr();
+  g[gameState.key+'Platforms']=selectedPlatforms();g[gameState.by]="管理员";g[gameState.at]=nowStr();
   saveDB();closeModal();renderGames();toast("支持平台已更新");
 }
-const gameState={page:1,size:6,sel:[]};
+const libraries={
+  games:{short:'会员',key:'member',by:'operator',at:'opTime'},
+  freegames:{short:'免费',key:'free',by:'freeOperator',at:'freeOpTime'}
+};
+let gameState;
+function showLibrary(name){
+  gameState=libraries[name];
+  gameState.label=gameState.short+'游戏';
+  gameState.page=gameState.page||1;
+  $('#page-games h2').textContent=pageTitles[name];
+  $('#page-games .page-head p').textContent='管理已加入'+pageTitles[name]+'的游戏';
+  $('#page-games h3').textContent=gameState.label;
+  $('#gameSearch').value=gameState.search||'';
+  renderGames();
+}
 function renderGames(p){
   if(p)gameState.page=p;
-  const kw=$('#gameSearch').value.trim().toLowerCase();
-  let list=DB.games.filter(g=>g.member&&(!kw||g.name.toLowerCase().includes(kw)));
-  const {rows,page,total}=paginate(list,gameState.page,gameState.size);gameState.page=page;
-  const count=DB.games.filter(g=>g.member).length;
+  gameState.search=$('#gameSearch').value;
+  const kw=gameState.search.trim().toLowerCase();
+  let list=DB.games.filter(g=>g[gameState.key]&&(!kw||g.name.toLowerCase().includes(kw)));
+  const {rows,page,total}=paginate(list,gameState.page,6);gameState.page=page;
+  const count=DB.games.filter(g=>g[gameState.key]).length;
   $('#gameStats').innerHTML=[
-    {label:'会员游戏',val:count,c:'ic-amber',ico:'<path d="m12 2 3 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.9 21l1.2-6.9-5-4.9 6.9-1z"/>'},
+    {label:gameState.label,val:count,c:'ic-amber',ico:'<path d="m12 2 3 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.9 21l1.2-6.9-5-4.9 6.9-1z"/>'},
     {label:'平台游戏总数',val:DB.games.length,c:'ic-indigo',ico:'<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 6v3a2 2 0 0 1-4 0"/>'},
     {label:'可添加游戏',val:DB.games.length-count,c:'ic-blue',ico:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'},
   ].map(s=>`<div class="stat"><div class="stat-top"><span class="stat-label">${s.label}</span><div class="stat-ico ${s.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg></div></div><div class="stat-val">${s.val}</div></div>`).join('');
@@ -910,37 +1039,37 @@ function renderGames(p){
   $('#gameBody').innerHTML=rows.length?rows.map(g=>`<tr>
       <td><div class="game-cell"><div class="game-thumb" style="background:${g.color}">${g.icon}</div><div><b>${esc(g.name)}</b></div></div></td>
       <td><span class="tag t-blue">${esc(g.category)}</span></td>
-      <td style="white-space:nowrap">${platformTags(g.memberPlatforms)}</td>
-      <td>${esc(g.memberVersion||'标准版')}</td>
-      <td>${esc(g.operator||'管理员')}</td>
-      <td><span class="date">${esc(g.opTime||'-')}</span></td>
-      <td><div class="row-actions"><button class="btn btn-sm" onclick="editMemberGame('${g.id}')">编辑</button><button class="btn btn-sm btn-danger" onclick="removeMemberGame('${g.id}')">移出会员库</button></div></td></tr>`).join(''):emptyRow(7,`暂无会员游戏，点击「添加游戏」加入`);
-  $('#gameFoot').textContent=`显示 ${list.length?(page-1)*gameState.size+1:0}-${Math.min(page*gameState.size,list.length)} 条，共 ${list.length} 条`;
+      <td style="white-space:nowrap">${platformTags(g[gameState.key+'Platforms'])}</td>
+      <td>${esc(g[gameState.key+'Version']||'标准版')}</td>
+      <td>${esc(g[gameState.by]||'管理员')}</td>
+      <td><span class="date">${esc(g[gameState.at]||'-')}</span></td>
+      <td><div class="row-actions"><button class="btn btn-sm" onclick="editLibraryGame('${g.id}')">编辑</button><button class="btn btn-sm btn-danger" onclick="removeLibraryGame('${g.id}')">移出${gameState.short}库</button></div></td></tr>`).join(''):emptyRow(7,`暂无${gameState.label}，点击「添加游戏」加入`);
+  $('#gameFoot').textContent=`显示 ${list.length?(page-1)*6+1:0}-${Math.min(page*6,list.length)} 条，共 ${list.length} 条`;
   renderPager('#gamePager',{page,total},'renderGames');
 }
-function removeMemberGame(id){
+function removeLibraryGame(id){
   const g=DB.games.find(x=>x.id===id);
-  g.member=false;
+  g[gameState.key]=false;
   saveDB();renderGames();renderDashboard();
-  toast(`「${g.name}」已移出会员库`);
+  toast(`「${g.name}」已移出${gameState.short}库`);
 }
 function openAddGamesModal(){
   gameState.sel=[];
-  const avail=DB.games.filter(g=>!g.member);
+  const avail=DB.games.filter(g=>!g[gameState.key]);
   const body=avail.length?`${platformField([],"可多选，适用于本次添加的所有游戏")}<div class="field full">
-    <div class="hint" style="margin-bottom:10px">从平台游戏中选择要加入会员游戏库的游戏（可多选）</div>
+    <div class="hint" style="margin-bottom:10px">从平台游戏中选择要加入${gameState.label}库的游戏（可多选）</div>
     <div class="search" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
       <input id="addGameSearch" placeholder="搜索游戏名称" style="width:100%" oninput="renderAddGameList()"></div>
     <div id="addGameList" style="max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:9px"></div>
     <span class="field-error" id="addGameErr">请至少选择一款游戏</span>
-  </div>`:`<div class="empty" style="padding:40px 0"><p>平台游戏已全部加入会员游戏库</p></div>`;
-  const foot=`<button class="btn" onclick="closeModal()">取消</button>${avail.length?`<button class="btn btn-primary" onclick="confirmAddGames()">加入会员库</button>`:''}`;
+  </div>`:`<div class="empty" style="padding:40px 0"><p>平台游戏已全部加入${gameState.label}库</p></div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button>${avail.length?`<button class="btn btn-primary" onclick="confirmAddGames()">加入${gameState.short}库</button>`:''}`;
   openModal('添加游戏',body,foot);
   if(avail.length)renderAddGameList();
 }
 function renderAddGameList(){
   const kw=($('#addGameSearch').value||'').trim().toLowerCase();
-  const avail=DB.games.filter(g=>!g.member&&(!kw||g.name.toLowerCase().includes(kw)));
+  const avail=DB.games.filter(g=>!g[gameState.key]&&(!kw||g.name.toLowerCase().includes(kw)));
   const listEl=$('#addGameList');if(!listEl)return;
   listEl.innerHTML=avail.length?avail.map(g=>`<label style="display:flex;align-items:center;gap:11px;padding:10px 13px;border-bottom:1px solid var(--line-2);cursor:pointer">
       <input type="checkbox" value="${g.id}" ${gameState.sel.includes(g.id)?'checked':''} onchange="toggleAddSel('${g.id}',this.checked)" style="width:16px;height:16px;flex-shrink:0">
@@ -955,8 +1084,8 @@ function toggleAddSel(id,checked){
 function confirmAddGames(){
   if(!gameState.sel.length){$('#addGameErr').style.display='block';return;}
   const t=nowStr(),platforms=selectedPlatforms();let n=0;
-  gameState.sel.forEach(id=>{const g=DB.games.find(x=>x.id===id);if(g&&!g.member){g.memberPlatforms=platforms;g.memberVersion='标准版';g.member=true;g.operator='管理员';g.opTime=t;n++;}});
-  gameState.sel=[];saveDB();closeModal();renderGames();renderDashboard();toast(`已将 ${n} 款游戏加入会员游戏库`);
+  gameState.sel.forEach(id=>{const g=DB.games.find(x=>x.id===id);if(g&&!g[gameState.key]){g[gameState.key+'Platforms']=platforms;g[gameState.key+'Version']='标准版';g[gameState.key]=true;g[gameState.by]='管理员';g[gameState.at]=t;n++;}});
+  gameState.sel=[];saveDB();closeModal();renderGames();renderDashboard();toast(`已将 ${n} 款游戏加入${gameState.label}库`);
 }
 
 /* ============================================================
