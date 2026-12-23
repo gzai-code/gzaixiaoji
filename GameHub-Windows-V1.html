@@ -323,7 +323,7 @@ function hP({k:e}){let n=$(),r={wx:[`wx`,Y.jsx(tN,{n:`wechat`,s:18}),`微信支�
   Y.jsxs('div',{className:'mf',children:[Y.jsx('span',{className:'sp'}),Y.jsx('button',{className:'btn sec',onClick:e.close,children:'知道了'}),
    !idle&&Y.jsx('button',{className:'btn lt',onClick:()=>{e.close();if(vip)e.go('vip');else{e.go('detail',a.g);e.set({buy:'perm'})}},children:vip?'续费会员':'查看单游戏永久'})]})
  ]})
-},510],login:[function(){let e=$(),t=[sj.slice(0,8),sj.slice(8,16),sj.slice(16,24)];return Y.jsxs(`div`,{className:`login`,children:[Y.jsxs(`div`,{className:`lg-art`,children:[t.map((e,t)=>Y.jsx(`div`,{className:`col`,style:{left:-30+t*128,animationDuration:`${50+t*12}s`,...t===1?{animationDirection:`reverse`,top:-260}:{}},children:e.concat(e).map((e,t)=>Y.jsx(`img`,{src:uj(e.id,`cover`),alt:``},t))},t)),Y.jsxs(`div`,{className:`cap`,children:[Y.jsx(eN,{w:44}),Y.jsx(`b`,{children:`畅玩 Steam 正版大作`})]})]}),Y.jsxs(`div`,{className:`lg-r`,children:[Y.jsx(`button`,{className:`ib x`,onClick:e.close,children:Y.jsx(wA,{size:18})}),Y.jsx(`h3`,{style:{fontSize:22,fontWeight:700},children:`登录盖世游戏`}),Y.jsx(`div`,{className:`tabs`,style:{marginTop:18},children:[`扫码登录`,`手机号登录`].map((t,n)=>Y.jsxs(`button`,{className:e.lgTab===n?`on`:``,onClick:()=>e.set({lgTab:n}),children:[t,e.lgTab===n&&Y.jsx(X.i,{layoutId:`lgtab`,className:`tab-ln`})]},t))}),e.lgTab===0?Y.jsxs(`div`,{className:`lg-qr`,children:[Y.jsx(lN,{seed:`login`,size:180,children:Y.jsx(`span`,{style:{background:`var(--ink)`,color:`#fff`,width:44,height:44,borderRadius:12,display:`grid`,placeItems:`center`},children:Y.jsx(eN,{w:28})})}),Y.jsxs(`p`,{children:[`打开 `,Y.jsx(`b`,{children:`盖世游戏 App`}),` 扫一扫登录`]}),Y.jsx(`button`,{className:`btn ghost sm`,style:{marginTop:14},onClick:e.dologin,children:`模拟扫码成功`})]}):Y.jsxs(Y.Fragment,{children:[Y.jsxs(`div`,{className:`inp`,children:[Y.jsx(`span`,{className:`pre`,children:`+86`}),Y.jsx(`input`,{placeholder:`请输入手机号`,defaultValue:`138 0013 8000`})]}),Y.jsxs(`div`,{className:`inp`,children:[Y.jsx(`input`,{placeholder:`请输入验证码`}),Y.jsx(`button`,{className:`get`,onClick:()=>e.snackMsg(`验证码已发送`),children:`获取验证码`})]}),Y.jsxs(`label`,{className:`agree on`,style:{marginTop:14},children:[Y.jsx(cN,{on:!0}),`我已阅读并同意`,Y.jsx("button",{type:"button",className:"login-link","aria-haspopup":"dialog",onClick:event=>openLoginDocument(event,false),children:"《用户协议》"}),`和`,Y.jsx("button",{type:"button",className:"login-link","aria-haspopup":"dialog",onClick:event=>openLoginDocument(event,true),children:"《隐私政策》"})]}),Y.jsx(`button`,{className:`btn lt lg blk`,style:{marginTop:18},onClick:e.dologin,children:`登录`}),Y.jsxs(`div`,{className:`alt-l`,children:[Y.jsx(`span`,{children:`其他方式`}),Y.jsx(`button`,{onClick:e.dologin,title:`微信登录`,style:{color:`#07C160`},children:Y.jsx(tN,{n:`wechat`,s:18})}),Y.jsx(`button`,{onClick:e.dologin,title:`QQ登录`,style:{color:`#12B7F5`},children:Y.jsx(`svg`,{className:`bi`,width:18,height:18,viewBox:`0 0 24 24`,fill:`currentColor`,children:Y.jsx(`path`,{d:`M12.035 2.014c-3.336 0-5.72 2.385-5.72 5.55 0 .936-.145 1.94-.45 2.813-.55 1.49-1.695 3.124-2.33 4.336-.553 1.05-.505 2.09.03 2.795.49.645 1.42.95 2.55.81.79-.098 1.63-.43 2.42-.94.72 1.03 1.8 1.7 3.26 1.7 1.47 0 2.66-.68 3.27-1.72.68.52 1.42.83 2.13.92 1.04.13 1.92-.15 2.35-.77.45-.66.51-1.62.01-2.6-.56-1.09-1.58-2.56-2.06-3.86-.34-.92-.5-2-.5-3.02 0-3.165-2.384-5.55-5.72-5.55z`})})})]})]})]})]})},820,`login-m`],order:[function(){let e=$(),t=e.order,n=fj(t.price),i=t.kind===`rent`?eM(t.P):null;return Y.jsxs(Y.Fragment,{children:[Y.jsx(gP,{t:t.kind==='vip'?(TM(e)?t.V.k==='life'?'升级永久会员':'续费会员':'开通会员'):'确认订单'}),Y.jsxs(`div`,{className:`mb`,children:[t.kind===`vip`?Y.jsxs(`div`,{className:`ogame`,children:[Y.jsx(`span`,{className:`ovip`,children:Y.jsx(gO,{size:26})}),Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:t.V.n}),Y.jsxs(`div`,{className:`tm`,children:[t.V.k==='life'?'':TM(e)?'续费后有效期至 ':'开通后有效期至 ',Y.jsx('b',{children:t.V.k==='life'?'永久有效':memberExpiryLabel(Math.max(vj(),e.vipEnd||0)+t.V.d*864e5,true)})]})]})]}):Y.jsxs(`div`,{className:`ogame`,children:[Y.jsx(`img`,{src:uj(t.g.id,`cover`),alt:``}),Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:t.g.n}),Y.jsxs(`div`,{className:`t`,children:[Y.jsx(`span`,{className:`tag`,children:t.ver}),Y.jsx(`span`,{className:`tag ac`,children:t.kind===`rent`?t.P.n:`永久版`}),t.lst&&Y.jsx(`span`,{className:`tag`,children:t.lst.seller})]}),i&&Y.jsx(`div`,{className:`tm`,children:`7 天内首次启动，启动后计时 2 小时`})]})]}),t.kind!==`vip`&&e.active&&e.act.g!==t.g.id&&Y.jsxs(`div`,{className:`warn`,children:[Y.jsx(dk,{size:17}),Y.jsxs(`div`,{children:[`开始游戏前将先结束「`,pj[e.act.g].n,`」`]})]}),t.no&&Y.jsxs('div',{className:'pc-resume',children:[Y.jsx('span',{children:'订单号 '+t.no}),Y.jsx(pcTick,{until:t.until})]}),
+},510],login:[function(){let e=$();return Y.jsxs("div",{className:"win-sign",children:[Y.jsx("button",{className:"ib x","aria-label":"关闭",onClick:e.close,children:Y.jsx(wA,{size:18})}),Y.jsxs("section",{children:[Y.jsx("h3",{children:"扫码登录"}),Y.jsxs(`div`,{className:`lg-qr`,children:[Y.jsx(lN,{seed:`login`,size:180,children:Y.jsx(`span`,{style:{background:`var(--ink)`,color:`#fff`,width:44,height:44,borderRadius:12,display:`grid`,placeItems:`center`},children:Y.jsx(eN,{w:28})})}),Y.jsxs(`p`,{children:[`打开 `,Y.jsx(`b`,{children:`盖世游戏 App`}),` 扫一扫登录`]}),Y.jsx(`button`,{className:`btn ghost sm`,style:{marginTop:14},onClick:e.dologin,children:`模拟扫码成功`})]})]}),Y.jsxs("section",{children:[Y.jsx("h3",{children:"手机号登录"}),Y.jsxs(Y.Fragment,{children:[Y.jsxs(`div`,{className:`inp`,children:[Y.jsx(`span`,{className:`pre`,children:`+86`}),Y.jsx(`input`,{placeholder:`请输入手机号`,defaultValue:`138 0013 8000`})]}),Y.jsxs(`div`,{className:`inp`,children:[Y.jsx(`input`,{placeholder:`请输入验证码`}),Y.jsx(`button`,{className:`get`,onClick:()=>e.snackMsg(`验证码已发送`),children:`获取验证码`})]}),Y.jsxs(`label`,{className:`agree on`,style:{marginTop:14},children:[Y.jsx(cN,{on:!0}),`我已阅读并同意`,Y.jsx("button",{type:"button",className:"login-link","aria-haspopup":"dialog",onClick:event=>openLoginDocument(event,false),children:"《用户协议》"}),`和`,Y.jsx("button",{type:"button",className:"login-link","aria-haspopup":"dialog",onClick:event=>openLoginDocument(event,true),children:"《隐私政策》"})]}),Y.jsx(`button`,{className:`btn lt lg blk`,style:{marginTop:18},onClick:e.dologin,children:`登录`}),Y.jsxs(`div`,{className:`alt-l`,children:[Y.jsx(`span`,{children:`其他方式`}),Y.jsx(`button`,{onClick:e.dologin,title:`微信登录`,style:{color:`#07C160`},children:Y.jsx(tN,{n:`wechat`,s:18})}),Y.jsx("button",{type:"button",onClick:e.dologin,title:"QQ登录","aria-label":"QQ登录",style:{color:"#12B7F5"},children:Y.jsx("svg",{width:19,height:19,viewBox:"0 0 24 24",fill:"currentColor","aria-hidden":true,children:Y.jsx("path",{d:"M12 1C7.6 1 5.3 4.5 5 9L4 11.7c-1.6 2.9-2.3 6.1-1.4 6.6.6.4 1.5-.4 2.6-1.8.4 1.5 1.2 2.6 2.3 3.5-2.1.4-3.1 1.1-3 1.9.2 1.3 4.9 1.6 7.5.5 2.6 1.1 7.3.8 7.5-.5.1-.8-.9-1.5-3-1.9 1.1-.9 1.9-2 2.3-3.5 1.1 1.4 2 2.2 2.6 1.8.9-.5.2-3.7-1.4-6.6L19 9C18.7 4.5 16.4 1 12 1Z"})})})]})]})]})]})},820,`login-m`],order:[function(){let e=$(),t=e.order,n=fj(t.price),i=t.kind===`rent`?eM(t.P):null;return Y.jsxs(Y.Fragment,{children:[Y.jsx(gP,{t:t.kind==='vip'?(TM(e)?t.V.k==='life'?'升级永久会员':'续费会员':'开通会员'):'确认订单'}),Y.jsxs(`div`,{className:`mb`,children:[t.kind===`vip`?Y.jsxs(`div`,{className:`ogame`,children:[Y.jsx(`span`,{className:`ovip`,children:Y.jsx(gO,{size:26})}),Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:t.V.n}),Y.jsxs(`div`,{className:`tm`,children:[t.V.k==='life'?'':TM(e)?'续费后有效期至 ':'开通后有效期至 ',Y.jsx('b',{children:t.V.k==='life'?'永久有效':memberExpiryLabel(Math.max(vj(),e.vipEnd||0)+t.V.d*864e5,true)})]})]})]}):Y.jsxs(`div`,{className:`ogame`,children:[Y.jsx(`img`,{src:uj(t.g.id,`cover`),alt:``}),Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:t.g.n}),Y.jsxs(`div`,{className:`t`,children:[Y.jsx(`span`,{className:`tag`,children:t.ver}),Y.jsx(`span`,{className:`tag ac`,children:t.kind===`rent`?t.P.n:`永久版`}),t.lst&&Y.jsx(`span`,{className:`tag`,children:t.lst.seller})]}),i&&Y.jsx(`div`,{className:`tm`,children:`7 天内首次启动，启动后计时 2 小时`})]})]}),t.kind!==`vip`&&e.active&&e.act.g!==t.g.id&&Y.jsxs(`div`,{className:`warn`,children:[Y.jsx(dk,{size:17}),Y.jsxs(`div`,{children:[`开始游戏前将先结束「`,pj[e.act.g].n,`」`]})]}),t.no&&Y.jsxs('div',{className:'pc-resume',children:[Y.jsx('span',{children:'订单号 '+t.no}),Y.jsx(pcTick,{until:t.until})]}),
 Y.jsxs(`div`,{className:`lrow`,style:{marginTop:6},children:[t.kind===`rent`?`体验价`:`价格`,Y.jsxs(`b`,{className:`num`,children:[`¥`,Q(t.price)]})]}),Y.jsxs('div',{className:'lbl pc-pay-label',children:['支付方式',Y.jsx('small',{children:'请在下单后 30 分钟内支付，超时自动取消'})]}),Y.jsxs(`div`,{className:`pays`,children:[Y.jsx(hP,{k:`wx`}),Y.jsx(hP,{k:`ali`})]}),Y.jsxs(`label`,{className:`agree ${e.agree?`on`:``}`,onClick:()=>e.toggle(`agree`),children:[Y.jsx(cN,{on:e.agree}),`我已阅读并同意`,Y.jsx(`a`,{children:`《服务协议》`}),t.kind===`vip`&&Y.jsx(`a`,{children:`《会员规则》`})]})]}),Y.jsxs(`div`,{className:`mf`,children:[Y.jsxs(`div`,{className:`mtot`,children:[Y.jsx(`div`,{className:`l`,children:`应付`}),Y.jsxs(`div`,{className:`v num`,children:[Y.jsx(`small`,{children:`¥`}),Q(n)]})]}),Y.jsx(`span`,{className:`sp`}),Y.jsx(`button`,{className:`btn ghost`,onClick:e.close,children:`取消`}),Y.jsx(`button`,{className:`btn pri lg ${e.agree?``:`dis`}`,disabled:!e.agree,onClick:e.confirm,children:`确认支付`})]})]})},580],qr:[function(){let e=$(),t=e.order,n=fj(t.price),r=e.pay!==`ali`;return Y.jsxs(Y.Fragment,{children:[Y.jsx(gP,{t:`${r?`微信`:`支付宝`}扫码支付`}),Y.jsx(`div`,{className:`mb`,style:{padding:`24px 28px 26px`},children:Y.jsxs(`div`,{className:`qrw`,children:[Y.jsx(lN,{seed:`pay`+e.pay+t.no,children:Y.jsx(`span`,{style:{background:r?`#07C160`:`#1677FF`,color:`#fff`,fontWeight:700,width:44,height:44,borderRadius:12,display:`grid`,placeItems:`center`},children:r?Y.jsx(tN,{n:`wechat`,s:24}):`支`})}),Y.jsxs(`div`,{className:`qrt`,children:[Y.jsx(`span`,{className:`muted`,children:`支付金额`}),Y.jsxs(`b`,{children:[`¥`,Q(n)]}),Y.jsxs(`p`,{children:[t.kind===`vip`?t.V.n:`${t.g.n} ${t.kind===`rent`?t.P.n:`永久版`}`,Y.jsx(`br`,{}),Y.jsx('span',{className:'pc-scan-no',children:'订单号 '+t.no}),Y.jsx(pcTick,{until:t.until,label:'支付剩余 '})]}),Y.jsxs(`div`,{style:{display:`flex`,gap:8,marginTop:16},children:[Y.jsxs(`button`,{className:`btn sec sm`,onClick:()=>e.set({modal:`order`}),children:[Y.jsx(oO,{size:14}),`换支付方式`]}),Y.jsx(`button`,{className:`btn sec sm`,onClick:e.finish,children:`模拟支付成功`})]})]})]})})]})},560],stop:[function(){let e=$(),t=e.act,n=vj(),r=false,i=r?t.end-n:0,a=r?fj(t.paid*Math.max(0,i)/(t.end-t.start)):0;return Y.jsxs(Y.Fragment,{children:[Y.jsx(gP,{t:r?`结束体验？`:`结束游玩？`}),Y.jsxs(`div`,{className:`mb`,children:[Y.jsxs(`div`,{className:`warn`,style:{marginTop:0},children:[Y.jsx(iA,{size:17}),Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:`请先在游戏内保存进度`}),`结束后将立即退出该 Steam 账号，未保存的进度可能丢失。`,t.kind===`rent`?`首次体验将继续计时。`:null]})]}),r?Y.jsxs(`div`,{className:`ekv`,children:[Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:PassPlay.duration(n-(t.sessionStart||t.start))}),Y.jsx(`span`,{children:`已游玩`})]}),Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:Sj(i)}),Y.jsx(`span`,{children:`剩余时长`})]}),Y.jsxs(`div`,{children:[Y.jsxs(`b`,{style:{color:`var(--ac)`},children:[`¥`,Q(a)]}),Y.jsx(`span`,{children:`按剩余时长退回`})]})]}):Y.jsx(`div`,{className:`ekv`,style:{gridTemplateColumns:`1fr`},children:Y.jsxs(`div`,{children:[Y.jsx(`b`,{children:PassPlay.duration(n-(t.sessionStart||t.start))}),Y.jsx(`span`,{children:`本次已游玩`})]})})]}),Y.jsxs(`div`,{className:`mf`,children:[Y.jsx(`span`,{className:`sp`}),Y.jsx(`button`,{className:`btn sec`,onClick:e.close,children:`继续游戏`}),Y.jsx(`button`,{className:`btn dng`,onClick:e.dostop,children:`结束并下线`})]})]})},500],end:[PcGameEnd,540],pcCare:[PcCare,480],pcHelp:[PcHelp,472],after:[function(){
  let e=$(),a=e.act,row=e.afterRow||((e.active||a.stopAt)&&([...e.pcOrders,...vM].find(x=>a.no&&x.no===a.no)||
   (a.kind==='rent'?{no:a.no||'GX20261217124209',g:a.g,paid:a.paid,st:'done',kind:'首次体验',plan:'2 小时',t:bj(a.start)+' '+yj(a.start)}:null)));
@@ -427,11 +427,13 @@ const FB_HELP = [
   { h: '手游库', q: ['导入 IPA 提示「未解密」怎么办？', '如何添加 IPA 来源？', 'Android 引擎启动失败怎么办？'] },
 ];
 const FB_TYPES = ['客户端问题', '游戏运行问题', '云游戏问题', '账号与登录', '充值与时长', '功能建议', '其他'];
-const FB_ST = { wait: '处理中', reply: '已回复', closed: '已关闭' };
+const fbStatus=f=>f.closed?'已关闭':f.reply?'已回复':'处理中';
 const FB_MINE = [
-{id:'2019',st:'reply',type:'游戏启动',at:'2026-11-23 14:20',t:'点击开始游戏后出现黑屏，稍等后返回桌面。已尝试重新启动应用，希望协助排查。',shots:['frost'],reply:{at:'2026-11-23 15:12',t:'请先在 Steam 中验证游戏文件完整性，再尝试以窗口模式启动。如果仍然黑屏，请追加显卡型号和驱动版本。'}},
-{id:'2016',st:'closed',type:'账号与平台',at:'2026-11-23 11:05',t:'Epic 账号绑定成功后，部分已领取游戏没有出现在游戏库中，手动同步仍未恢复。',shots:[],reply:{at:'2026-11-23 11:48',t:'请核对 Epic 交易记录中的领取账号，并清除游戏库筛选条件。如果仍未显示，请追加缺失的游戏名称。'}},
-{id:'2011',st:'wait',type:'游戏启动',at:'2026-11-22 15:30',t:'游戏启动后停留在加载界面。已尝试重新启动应用，仍未进入主菜单。',shots:[]}
+{id:'2019',type:'游戏启动',at:'2026-11-23 14:20',t:'点击开始游戏后出现黑屏，稍等后返回桌面。已尝试重新启动应用，希望协助排查。',shots:['frost'],reply:{at:'2026-11-23 15:12',t:'请先在 Steam 中验证游戏文件完整性，再尝试以窗口模式启动。如果仍然黑屏，请追加显卡型号和驱动版本。'}},
+{id:'2016',type:'账号与平台',at:'2026-11-23 11:05',t:'Epic 账号绑定成功后，部分已领取游戏没有出现在游戏库中，手动同步仍未恢复。',shots:[],reply:{at:'2026-11-23 11:48',t:'请核对 Epic 交易记录中的领取账号，并清除游戏库筛选条件。如果仍未显示，请追加缺失的游戏名称。'}},
+{id:'2011',type:'游戏启动',at:'2026-11-22 15:30',t:'游戏启动后停留在加载界面。已尝试重新启动应用，仍未进入主菜单。',shots:[]},
+{id:'2009',closed:true,type:'下载设置',at:'2026-11-21 17:36',t:'更换硬盘后，下载目录仍指向旧磁盘，请问如何修改？',shots:[],reply:{at:'2026-11-21 18:04',t:'请打开左下角设置，选择「下载设置」，点击「更换目录」并保存。'},more:[{at:'2026-11-21 18:12',t:'已成功修改，问题解决了，谢谢。'}]},
+{id:'2007',closed:true,type:'账号与登录',at:'2026-11-20 09:12',t:'手机验证码延迟收到，输入后提示已过期。',shots:[],reply:{at:'2026-11-20 09:28',t:'请在倒计时结束后重新获取验证码，并使用最新一条短信中的验证码。'}}
 ];
 const articles=[
 '本地运行使用电脑的处理器和显卡。游戏授权、会员或租用费用以对应订单为准。请从官方渠道安装客户端，并在启动前确认游戏所属账号。',
@@ -476,7 +478,7 @@ function fbBodyHTML() {
 }
 function fbPaneHTML() {
   const v = fbV();
-  if (v.sub === 'mine') return `<div class="fb-mine">${FB_MINE.map((f) => `<button class="fb-item" data-act="fb-open" data-arg="${f.id}"><b>${esc(f.type)}</b><span class="fb-state ${f.st||'wait'}">${FB_ST[f.st]||'处理中'}</span><span class="fb-summary">${esc(f.t)}</span><small>${esc(recordTime(f.at))}</small></button>`).join('')}</div>`;
+  if (v.sub === 'mine') return `<div class="fb-mine">${FB_MINE.map((f) => `<button class="fb-item" data-act="fb-open" data-arg="${f.id}"><b>${esc(f.type)}</b><span class="fb-state" data-status="${fbStatus(f)}">${fbStatus(f)}</span><span class="fb-summary">${esc(f.t)}</span><small>${esc(recordTime(f.at))}</small></button>`).join('')}</div>`;
   const ok = v.desc.trim().length >= 5;
   return `<div class="fb-form">
       <label class="fb-l">问题类型 <i>*</i></label>
@@ -496,15 +498,15 @@ function fbGroupsHTML(groups) {
   return groups.map((g) => `<section class="fb-grp"><h3>${esc(g.h)}<span>${g.q.length} 个问题</span></h3><div class="fb-list">${g.q.map((x) => `<button class="fb-row" data-act="article" data-arg="${questions.indexOf(x)}"><span>${esc(x)}</span>${ic('i-chev-r')}</button>`).join('')}</div></section>`).join('');
 }
 function renderSupportDetail(r) {
-  const f = FB_MINE.find((x) => x.id === r.id) || FB_MINE[0], v = fbV(), closed = f.st === 'closed';
+  const f = FB_MINE.find((x) => x.id === r.id) || FB_MINE[0], v = fbV();
   const me = `<svg class="av" aria-hidden="true"><use href="#av-cat"/></svg>`;
   return `<div class="fb-page fb-detail">
-    <div class="fb-dh"><button class="btn glass sm" data-act="return">返回</button><h1>反馈详情</h1><span class="no">反馈单号：<b class="num">${f.id}</b><span class="fb-state ${f.st||'wait'}">${FB_ST[f.st]||'处理中'}</span><button class="ibtn sm plain-btn" data-act="toast" data-arg="反馈单号已复制" data-tip="复制单号" aria-label="复制单号">${ic('i-copy')}</button></span></div>
+    <div class="fb-dh"><button class="btn glass sm" data-act="return">返回</button><h1>反馈详情</h1><span class="fb-state" data-status="${fbStatus(f)}">${fbStatus(f)}</span><span class="no">反馈单号：<b class="num">${f.id}</b><button class="ibtn sm plain-btn" data-act="toast" data-arg="反馈单号已复制" data-tip="复制单号" aria-label="复制单号">${ic('i-copy')}</button></span></div>
     <div class="fb-col">
       <div class="fb-msg"><div class="who">${me}<small class="num">提交时间：${f.at}</small></div><p>${esc(f.t)}</p>${f.shots.length ? `<div class="fb-sec"><b>附件</b></div><div class="fb-files">${f.shots.map((a) => fbShot(a)).join('')}</div>` : ''}</div>
       ${f.reply ? `<div class="fb-msg reply"><div class="who"><span class="gh" aria-hidden="true"><svg class="f"><use href="#g-logo"/></svg></span><small class="num">回复时间：${f.reply.at}</small></div><p>${esc(f.reply.t)}</p></div>` : ''}
       ${(f.more || []).map((m) => `<div class="fb-msg"><div class="who">${me}<small class="num">追加时间：${m.at}</small></div><p>${esc(m.t)}</p></div>`).join('')}
-      ${closed ? `<div class="fb-closed">该反馈已关闭，无法继续追加内容</div>` : `<div class="fb-area sm"><textarea id="fbMore" data-input="fb-more" maxlength="500" placeholder="请描述你遇到的问题…" aria-label="追加描述">${esc(v.more)}</textarea><span class="cnt num" id="fbMoreCnt">${v.more.length} / 500</span></div>
+      ${f.closed ? '<div class="fb-readonly">此反馈已关闭，无法继续追加内容。如有新问题，请提交新的反馈。</div>' : `<div class="fb-area sm"><textarea id="fbMore" data-input="fb-more" maxlength="500" placeholder="请描述你遇到的问题…" aria-label="追加描述">${esc(v.more)}</textarea><span class="cnt num" id="fbMoreCnt">${v.more.length} / 500</span></div>
       <div class="fb-sec"><b>附件</b><small>截图、录屏与诊断日志</small></div>
       <div class="fb-files">${fbUpTile('fb-file-add-more')}</div>
       <button class="fb-submit on" data-act="fb-more" data-arg="${f.id}"${v.more.trim() ? '' : ' aria-disabled="true"'} id="fbMoreGo">提交</button>`}
@@ -522,7 +524,7 @@ return function(){
  root.oninput=e=>{
  const x=e.target.value;
  if(e.target.id==='fbQ'){v.q=x;find('#fbGroups').innerHTML=fbGroupsHTML(FB_HELP.map(g=>({...g,q:g.q.filter(z=>z.toLowerCase().includes(x.trim().toLowerCase()))})).filter(g=>g.q.length));return}
- const more=e.target.id==='fbMore';v[more?'more':'desc']=x;
+ const more=e.target.id==='fbMore';if(more&&detail?.closed)return;v[more?'more':'desc']=x;
  find(more?'#fbMoreCnt':'#fbCnt').textContent=x.length+' / 500';
  find(more?'#fbMoreGo':'#fbSubmit').setAttribute('aria-disabled',String(x.trim().length<(more?1:5)))
  };
@@ -546,15 +548,15 @@ case 'fb-tab':v.tab=arg;if(arg==='feedback')v.sub='submit';break;
  case 'toast':if(detail){navigator.clipboard?.writeText(detail.id).then(()=>store.snackMsg('反馈单号已复制')).catch(()=>store.snackMsg(detail.id));return}return store.snackMsg(arg);
  case 'fb-file-add':if(v.files.length<6)v.files.push(v.files.length%2?'neon':'frost');store.snackMsg('已添加示例附件');break;
  case 'fb-file-rm':v.files.splice(+arg,1);break;
- case 'fb-file-add-more':v.extra.push('neon');return store.snackMsg('已添加示例附件（'+v.extra.length+'）');
+ case 'fb-file-add-more':if(!detail||detail.closed)return;v.extra.push('neon');return store.snackMsg('已添加示例附件（'+v.extra.length+'）');
  case 'fb-log':v.log=!v.log;break;
  case 'fb-submit':
  if(v.desc.trim().length<5)return;
- FB_MINE.unshift({id:String(+FB_MINE[0].id+1),st:'wait',at:now(),t:v.desc.trim(),shots:v.files,type:v.type,log:v.log});
+ FB_MINE.unshift({id:String(+FB_MINE[0].id+1),at:now(),t:v.desc.trim(),shots:v.files,type:v.type,log:v.log});
  Object.assign(v,{desc:'',files:[],log:false,sub:'mine'});draw();
  root.insertAdjacentHTML('beforeend','<div class="fb-ok" role="dialog"><h2>提交成功</h2><p>演示记录已添加到「我的反馈」</p><button class="btn pri" data-act="done">关闭</button></div>');return;
  case 'done':break;
- case 'fb-more':if(detail?.st==='closed'||!v.more.trim())return;(detail.more??=[]).push({at:now(),t:v.more.trim()+(v.extra.length?'（示例附件 '+v.extra.length+' 个）':'')});v.more='';v.extra=[];store.snackMsg('已追加反馈（演示）');break;
+ case 'fb-more':if(!detail||detail.closed||!v.more.trim())return;(detail.more??=[]).push({at:now(),t:v.more.trim()+(v.extra.length?'（示例附件 '+v.extra.length+' 个）':'')});v.more='';v.extra=[];store.snackMsg('已追加反馈（演示）');break;
  default:return
  }
  draw();if(find('.fb-pane')&&['fb-log','fb-file-add','fb-file-rm'].includes(act))find('.fb-pane').scrollTop=scroll;
@@ -1099,12 +1101,7 @@ window.PassPlay={open,close,end,duration,get current(){return current}}
 .wh .fb-item{position:relative;flex:none;gap:10px;padding:16px;border-radius:8px;border:1px solid #ffffff1a;box-shadow:none;min-height:112px}
 .wh .fb-item:hover,.wh .fb-item:focus-visible{transform:none;background:var(--fill-2);border-color:#ffffff42}
 .wh .fb-item b{font:650 14px/21px var(--f);padding-right:70px;color:#eef0f4}
-.wh .fb-state{display:inline-flex;align-items:center;padding:0 8px;line-height:21px;font-size:11px;color:#ffd48d;background:#f6bb6016;border-radius:4px}
-.wh .fb-item .fb-state{position:absolute;top:16px;right:16px}
-.wh .fb-state.reply{color:#D2FF30;background:rgba(210,255,48,.1)}
-.wh .fb-state.closed{color:#9faebc;background:rgba(255,255,255,.08)}
-.wh .fb-dh .fb-state{margin:0 10px;line-height:20px}
-.wh .fb-closed{margin-top:24px;padding:18px;border-radius:10px;border:1px solid #ffffff1a;background:rgba(255,255,255,.03);text-align:center;font:400 13px/20px var(--f);color:#9faebc}
+.wh .fb-item .fb-state{position:absolute;top:16px;right:16px;padding:0 8px;line-height:21px;font-size:11px;color:#ffd48d;background:#f6bb6016;border-radius:4px}
 .wh .fb-summary{display:block;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#c0cbd3;font:400 13px/19px var(--f)}
 .wh .fb-item small{font:400 11px/17px var(--f);color:#9faebc}
 dialog.faq-help{position:fixed;inset:0;margin:auto;width:min(480px,92vw);padding:28px;border:1px solid #ffffff20;border-radius:18px;background:#1b1b20;color:var(--t1);box-shadow:0 20px 80px #0009}
@@ -1135,6 +1132,19 @@ dialog.login-doc{position:fixed;inset:0;margin:auto;width:min(560px,92vw);paddin
 .login-doc h2{font-size:21px}.login-doc .ib{font-size:24px}
 .login-doc article{padding:22px 28px 30px;max-height:min(58vh,480px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#45454b transparent}
 .login-doc small{color:var(--ac);font-size:12px}.login-doc h3{margin:20px 0 6px;font-size:15px}.login-doc p{font-size:14px;line-height:1.85;color:#c4c4cb;user-select:text}
+</style><style>
+.wh .fb-dh .fb-state{font:500 12px/23px var(--f);padding:0 9px;border-radius:5px;white-space:nowrap;background:#f6bb6016;color:#ffd48d}
+.wh .fb-state[data-status="已关闭"]{color:#b0b2ba;background:#ffffff12}
+.wh .fb-state[data-status="已回复"]{color:#c8f56e;background:#c8f56e16}
+.wh .fb-readonly{padding:16px 20px;margin:24px 0;border-radius:10px;color:var(--t2);background:var(--hl);font:400 14px/22px var(--f)}
+</style><style>
+.win-sign{position:relative;display:grid;grid-template-columns:354px minmax(0,1fr);background:#19191d;color:var(--t1)}
+.win-sign>.x{position:absolute;right:14px;top:14px;z-index:1}
+.win-sign section{padding:40px 42px 34px;min-width:0}
+.win-sign section:first-of-type{text-align:center;background:radial-gradient(ellipse at 50% 25%,#c8f56e0d,transparent 72%),#131416;border-right:1px solid var(--ln)}
+.win-sign h3{font:700 22px/30px var(--f);margin:0 0 26px}
+.win-sign .lg-qr{padding:0}.win-sign .inp input{min-width:0}.win-sign .agree{gap:4px;white-space:nowrap}
+.win-sign .btn.lt{background:var(--ac);color:var(--ink)}
 </style></head>
 <body>
 <div id="root"></div>
