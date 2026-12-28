@@ -205,7 +205,7 @@ tbody tr:last-child td{border-bottom:0}
 .field input:disabled{background:var(--line-2);color:var(--ink-4);cursor:not-allowed}
 .check-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);cursor:pointer;font-weight:400}
 .check-line input{width:auto;margin:0}
-.id-toggle{appearance:none;vertical-align:middle;cursor:pointer;width:40px;height:23px;background:#94a3b8;border-radius:20px;padding:3px;border:0}
+.id-toggle,.pv-cell .id-toggle{appearance:none;vertical-align:middle;cursor:pointer;width:40px;height:23px;background:#94a3b8;border-radius:20px;padding:3px;border:0}
 .id-toggle:checked{background:var(--primary)}
 .id-toggle:before{content:"";display:block;background:white;width:17px;height:17px;border-radius:50%;transition:transform .16s}
 .id-toggle:checked:before{transform:translateX(17px)}
@@ -234,12 +234,14 @@ tbody tr:last-child td{border-bottom:0}
 .pv-name{flex:1;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;outline:none;background:#fff}
 .pv-name:focus{border-color:var(--primary)}
 .pv-sub{font-size:11px;color:var(--ink-3);margin-bottom:6px;font-weight:600}
-.pv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}
-.pv-cell{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 5px}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(110px,calc(25% - 4.5px)),1fr));gap:6px;margin-bottom:9px}
+.pv-cell{text-align:center;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 5px}
 .pv-cell.perm{background:#fffbeb;border-color:#fde68a}
 .pv-cell label{display:block;font-size:10.5px;color:var(--ink-3);text-align:center;margin-bottom:4px;white-space:nowrap}
 .pv-cell.perm label{color:var(--warning);font-weight:700}
-.pv-cell input{display:block;margin-top:4px;width:100%;height:30px;border:1px solid var(--line);border-radius:5px;text-align:center;padding:0 2px;outline:none}
+.pv-cell span:after{content:"下架";margin-left:6px;color:var(--ink-3)}
+.pv-cell :checked+span:after{content:"上架";color:var(--primary)}
+.pv-cell input[type=number]{display:block;margin-top:4px;width:100%;height:30px;border:1px solid var(--line);border-radius:5px;text-align:center;padding:0 2px;outline:none}
 .pv-cell input:focus{border-color:var(--primary)}
 
 /* benefits editor */
@@ -624,8 +626,7 @@ const dateOnly = (s) => s ? s.slice(0,10) : '';
 
 const VERSIONS = ['标准版','豪华版'];
 const RENT_CARDS=[
-  {name:'体验卡',tiers:['2小时','4小时'],color:'purple'},
-  {name:'短租卡',tiers:['7天'],color:'blue'},
+  {name:'时租',tiers:['2小时','4小时','1天','3天','7天'],color:'purple'},
   {name:'共享畅玩',tiers:['永久有效'],color:'amber'}
 ];
 const RENT_TIERS=RENT_CARDS.flatMap(c=>c.tiers);
@@ -791,14 +792,14 @@ const sessionKey='gamesir.rental-sessions.v1';
 function playStamp(time,m){return fmtDate(new Date(Date.parse(time.replace(' ','T'))+m*60000).toLocaleString('sv-SE'))}
 function renderSessions(p=1){
   const q=$('#sessionSearch').value.trim().toLowerCase(),filter=$('#sessionType');
-  let records=[],demo=false;
+  const sessionTypes=['体验卡','短租卡','共享畅玩'];let records=[],demo=false;
   try{
     const raw=localStorage.getItem(sessionKey);
     demo=raw===null;
     if(demo){
       records=[[8,'gs_gta09',1,0,20],[1,'gs_pubg02',0,96],[0,'gs_rdr21',0,25],[2,'gs_ring03',1,12],[3,'gs_gta04',2,138],[9,'gs_r6_09',1,83],[11,'gs_rdr12',0,75]].map(([i,account,k,playMinutes,sessionMinutes=playMinutes])=>{
         const {game,login,payTime}=SEED.orders[i];
-        return {game,login,account,rentalType:RENT_CARDS[k].name,startTime:playStamp(payTime,1),endTime:playStamp(payTime,sessionMinutes+1),playMinutes};
+        return {game,login,account,rentalType:sessionTypes[k],startTime:playStamp(payTime,1),endTime:playStamp(payTime,sessionMinutes+1),playMinutes};
       });
       const member=SEED.memberOrders[0];
       records.push({game:'反恐精英2',login:member.login,account:'gs_cs08',rentalType:'会员',startTime:playStamp(member.payTime,3),endTime:playStamp(member.payTime,48),playMinutes:45});
@@ -812,7 +813,7 @@ function renderSessions(p=1){
       }
     }
   }catch{toast('无法读取上号记录','error')}
-  const types=new Set([...RENT_CARDS.map(c=>c.name),'会员',...records.map(r=>r.rentalType).filter(Boolean)]);
+  const types=new Set([...sessionTypes,'会员',...records.map(r=>r.rentalType).filter(Boolean)]);
   const current=filter.value;
   filter.options.length=1;
   for(const t of types)filter.add(new Option(t));
@@ -1151,8 +1152,9 @@ async function saveSettings(){
 }
 for(const c of clients)$('#productPlatform').add(new Option(c));
 for(const c of RENT_CARDS)$('#productMethod').add(new Option(c.name));
+const tierOn=(v,t)=>v.prices?.[t]>0&&!v.off?.includes(t);
 function activePrices(versions){
-  return RENT_TIERS.filter(t=>versions.some(v=>v.prices?.[t]>0));
+  return RENT_TIERS.filter(t=>versions.some(v=>tierOn(v,t)));
 }
 function renderProducts(p){
   if(p)prodState.page=p;
@@ -1168,9 +1170,9 @@ function renderProducts(p){
     const statusTag=x.status==='on'?'<span class="tag t-green"><span class="tdot"></span>上架中</span>':'<span class="tag t-gray"><span class="tdot"></span>已下架</span>';
     const vers=x.versions||[];
     const verTags=vers.map((v,i)=>`<span class="tag ${i===0?'t-blue':'t-gray'}" style="margin:1px 3px 1px 0">${esc(v.name)}</span>`).join('');
-    const prices=vers.flatMap(v=>RENT_TIERS.map(t=>Number((v.prices||{})[t]||0))).filter(n=>n>0);
+    const prices=vers.flatMap(v=>RENT_TIERS.filter(t=>tierOn(v,t)).map(t=>+v.prices[t]));
     const min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;
-    const priceTxt=min===max?money(min):`${money(min)} ~ ${money(max)}`;
+    const priceTxt=!prices.length?'—':min===max?money(min):`${money(min)} ~ ${money(max)}`;
     const activeTiers=activePrices(vers);
     const methodTags=RENT_CARDS.filter(c=>c.tiers.some(t=>activeTiers.includes(t))).map(c=>`<span class="tag t-${c.color}">${c.name}</span>`).join(' ');
 
@@ -1178,7 +1180,7 @@ function renderProducts(p){
       <td><div class="game-cell"><div class="game-thumb" style="background:${x.color}">${x.icon}</div><div><b>${esc(x.game)}</b></div></div></td>
       <td style="white-space:nowrap">${platformTags(x.platforms)}</td>
       <td><div style="max-width:160px">${verTags||'-'}</div></td>
-      <td>${methodTags}</td>
+      <td>${methodTags||'—'}</td>
       <td><b style="color:var(--primary)">${priceTxt}</b><div class="cell-sub">${activeTiers.length} 档 · 按版本定价</div></td>
       <td><div style="min-width:128px;max-width:220px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5">${tipSummary(x)}</div></td>
       <td>${statusTag}</td>
@@ -1202,22 +1204,30 @@ function renderVersionBlocks(){
     </div>
     ${RENT_CARDS.map(({name,tiers})=>`<div class="pv-sub">${name}</div>
     <div class="pv-grid">
-      ${tiers.map(t=>`<div class="pv-cell${t==='永久有效'?' perm':''}"><label>${t}（元）<input type="number" min="0" step="0.01" value="${v.prices[t]??''}" data-vi="${i}" data-tier="${t}" placeholder="—"></label></div>`).join('')}
+      ${tiers.map(t=>`<div class="pv-cell${t==='永久有效'?' perm':''}"><label>${t}（元）<input type="number" min="0" step="0.01" value="${v.prices[t]??''}" data-vi="${i}" data-tier="${t}" placeholder="—" oninput="updateTier(this)"></label>
+        <input class="id-toggle" type="checkbox" role="switch" aria-label="版本${i+1} ${t}上架" ${tierOn(v,t)?'checked':''} ${v.prices[t]>0?'':'disabled'}><span></span></div>`).join('')}
     </div>`).join('')}
   </div>`).join('');
 }
-function addVersion(){syncVersions();const used=_editVersions.map(v=>v.name);const name=VERSIONS.find(n=>!used.includes(n))||'标准版';_editVersions.push({name,prices:{}});renderVersionBlocks();}
+function addVersion(){syncVersions();const used=_editVersions.map(v=>v.name);const name=VERSIONS.find(n=>!used.includes(n))||'标准版';_editVersions.push({name,prices:{},off:[]});renderVersionBlocks();}
 function removeVersion(i){syncVersions();_editVersions.splice(i,1);renderVersionBlocks();}
+function updateTier(el){
+  const toggle=el.parentElement.nextElementSibling;
+  toggle.disabled=!(el.value>0);
+  if(toggle.disabled)toggle.checked=false;
+}
 function syncVersions(){
   document.querySelectorAll('.pv-name[data-vi]').forEach(el=>{const i=+el.dataset.vi;if(_editVersions[i])_editVersions[i].name=el.value.trim();});
   document.querySelectorAll('.pv-cell input[data-vi]').forEach(el=>{
-    const {vi,tier:key}=el.dataset,target=_editVersions[vi].prices;
+    const {vi,tier:key}=el.dataset,v=_editVersions[vi],target=v.prices;
+    v.off=v.off.filter(t=>t!==key);
+    if(el.value>0&&!el.parentElement.nextElementSibling.checked)v.off.push(key);
     if(el.value==='')delete target[key];else target[key]=Number(el.value);
   });
 }
 function openProductModal(id){
   const x=DB.products.find(p=>p.id===id);if(!x)return;
-  _editVersions=(x.versions||[]).map(({name,prices})=>({name,prices:{...prices}}));
+  _editVersions=(x.versions||[]).map(({name,prices,off=[]})=>({name,prices:{...prices},off:[...off]}));
   const body=`<div class="form-grid">
     <div class="field"><label>游戏名称 <span class="req">*</span></label><select id="f_game"><option value="">请选择游戏</option>${DB.games.map(g=>`<option value="${esc(g.name)}" ${x&&x.game===g.name?'selected':''}>${esc(g.name)}</option>`).join('')}</select><span class="field-error">请选择游戏</span></div>
     <div class="field"><label>平台 <span class="req">*</span></label><select id="f_platform"><option value="Steam" selected>Steam</option></select></div>
@@ -1229,7 +1239,7 @@ function openProductModal(id){
     </div>
     <div class="field"><label>状态</label><select id="f_status"><option value="on" ${!x||x.status==='on'?'selected':''}>上架中</option><option value="off" ${x&&x.status==='off'?'selected':''}>已下架</option></select></div>
     <div class="field full"><label>版本与租号价格 <span class="req">*</span></label>
-      <div class="hint" style="margin-bottom:8px">价格留空表示不提供该档。</div>
+      <div class="hint" style="margin-bottom:8px">填写正数价格后可上架。关闭开关保留价格，清空价格自动下架。</div>
       <div id="f_versions"></div>
       <button class="link-add" onclick="addVersion()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加版本</button>
       <span class="field-error" id="verErr">请至少配置一个版本及其价格</span>
