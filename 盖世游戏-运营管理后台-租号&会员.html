@@ -498,7 +498,7 @@ tbody tr:last-child td{border-bottom:0}
             </div>
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th>订单号</th><th>游戏</th><th>客户端</th><th>用户账号</th><th>商品类型</th><th>商品</th><th>金额</th><th>下单时间</th><th>订单状态</th><th>支付时间</th></tr></thead>
+            <thead><tr><th>订单号</th><th>游戏</th><th>客户端</th><th>用户账号</th><th>商品类型</th><th>商品</th><th>订单金额</th><th>下单时间</th><th>订单状态</th><th>支付时间</th></tr></thead>
             <tbody id="orderBody"></tbody>
           </table></div>
           <div class="table-foot"><span id="orderFoot"></span><div class="pager" id="orderPager"></div></div>
@@ -538,7 +538,7 @@ tbody tr:last-child td{border-bottom:0}
             </div>
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th>游戏</th><th>用户账号</th><th>租用账号</th><th>租用类型</th><th>开始时间</th><th>结束时间</th><th>游戏时长</th></tr></thead>
+            <thead><tr><th>游戏</th><th>用户账号</th><th>租用账号</th><th>租用类型</th><th>开始时间</th><th>结束时间</th><th>上号时长</th><th>游戏时长</th></tr></thead>
             <tbody id="sessionBody"></tbody>
           </table></div>
           <div class="table-foot"><span id="sessionFoot"></span><div class="pager" id="sessionPager"></div></div>
@@ -556,17 +556,29 @@ tbody tr:last-child td{border-bottom:0}
             </div>
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th>游戏</th><th>玩家账号</th><th>租用账号</th><th>开始时间</th><th>结束时间</th><th>游戏时长</th><th>好评/差评</th><th>差评描述</th><th>评价时间</th></tr></thead>
+            <thead><tr><th>游戏</th><th>玩家账号</th><th>租用账号</th><th>开始时间</th><th>结束时间</th><th>上号时长</th><th>游戏时长</th><th>好评/差评</th><th>差评描述</th><th>评价时间</th></tr></thead>
             <tbody id="reviewBody"></tbody>
           </table></div>
           <div class="table-foot"><span id="reviewFoot"></span><div class="pager" id="reviewPager"></div></div>
         </div>
       </section>
       <section class="page" id="page-settings">
-        <div class="page-head"><div><h2>平台配置</h2><p>管理实名认证和客服联系方式</p></div></div>
+        <div class="page-head"><div><h2>平台配置</h2><p>管理实名认证、退款时限和客服联系方式</p></div></div>
         <div class="card" style="max-width:760px">
-          <div class="card-head"><h3>实名认证</h3><span class="sub">修改后自动保存到本机</span></div>
+          <div class="card-head"><h3>实名认证</h3></div>
           <table><thead><tr><th>客户端</th><th>认证状态</th><th style="text-align:right">启用实名认证</th></tr></thead><tbody id="identityRows"></tbody></table>
+        </div>
+        <div class="card" style="max-width:760px;margin-top:20px">
+          <div class="card-head"><h3>退款设置</h3></div>
+          <div style="display:flex;gap:10px;align-items:center;padding:20px;flex-wrap:wrap">
+            <label for="refundDays" style="width:10em">无理由退款时限</label>
+            <input class="filter" id="refundDays" type="number" min="0" step="1" max="9007199254740991" required placeholder="请输入天数" style="width:150px">
+            <span>天</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;padding:0 20px 20px">
+            <label for="restoreTrial" style="width:10em">体验卡退款，恢复资格</label>
+            <input type="checkbox" role="switch" class="id-toggle" id="restoreTrial">
+          </div>
         </div>
         <div class="card" style="max-width:760px;margin-top:20px">
           <div class="card-head"><h3>客服</h3><div class="seg" id="supportTabs" aria-label="客服配置客户端"></div></div>
@@ -584,8 +596,10 @@ tbody tr:last-child td{border-bottom:0}
             <div class="field" style="margin:18px 0"><label for="supportNote">说明文字</label>
               <textarea id="supportNote" rows="3" placeholder="请输入联系客服的方式、服务时间等说明"></textarea>
             </div>
-            <button class="btn btn-primary" id="supportSave" onclick="saveSupport()">保存客服配置</button>
           </div>
+        </div>
+        <div style="max-width:760px;margin-top:20px;text-align:right">
+          <button class="btn btn-primary" id="settingsSave" disabled onclick="saveSettings()">保存</button>
         </div>
       </section>
       <section class="page" id="page-feedback"><template><style>*{box-sizing:border-box}:host{font:14px/1.6 "Microsoft YaHei",sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}h1{font-size:21px;margin:0}header p{margin:5px 0;color:#89919f}button{border:1px solid #dce0e7;background:white;color:#354052;border-radius:6px;padding:8px 14px}button:hover{background:#f1f3f7}.primary{background:var(--primary);color:white;border-color:var(--primary)}.primary:hover{background:#4338ca}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}.stat{background:white;border:1px solid #e7eaf0;border-radius:9px;padding:20px 24px}.stat strong{display:block;font-size:30px;margin-top:8px}.stat span{color:#7a8494}.panel{background:white;border:1px solid #e4e8ef;border-radius:10px;overflow:hidden}.filters{display:flex;gap:12px;padding:20px;border-bottom:1px solid #e9ecf1;flex-wrap:wrap}input,select,textarea{border:1px solid #dce1e9;border-radius:6px;padding:9px 12px;background:white;color:#273345}input[type=search]{width:330px;max-width:100%}.scroll{overflow-x:auto}table{min-width:820px;width:100%;border-collapse:collapse}th{text-align:left;background:#fafbfc;color:#8490a1;font-size:12px;font-weight:500}td,th{padding:17px 20px;border-bottom:1px solid #eef0f4}tbody tr{cursor:pointer}tbody tr:hover{background:#fafbff}.subject{max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{font-size:12px;color:#9099a8}.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:5px;background:#fff2d7;color:#aa7623}.badge[data-s=已回复]{background:#e6f2ff;color:#3673b4}.badge[data-s=已解决]{background:#e3f5eb;color:#348465}.badge[data-s=已关闭]{background:#edf0f4;color:#85909e}.table-footer{padding:14px 20px;color:#8a94a3;display:flex;justify-content:space-between;align-items:center}.overlay{position:fixed;inset:0;background:#11182770;z-index:500;display:flex;justify-content:flex-end}.drawer{width:780px;max-width:96vw;background:#f8f9fb;height:100%;overflow:auto;display:flex;flex-direction:column}.drawer-head{background:white;border-bottom:1px solid #e3e7ee;padding:22px 28px;display:flex;justify-content:space-between;align-items:center}.drawer-head h2{margin:0;font-size:20px}.detail{padding:24px 28px;flex:1;overflow:auto}.msg{padding:18px 20px;background:white;border:1px solid #e2e7ef;border-radius:8px;margin:14px 0}.msg.support{border-color:#c8dcf8;background:#eef5ff}.msg header{margin:0;color:#768499;font-size:12px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.files{display:block;color:#7d8ba1;font-size:12px;margin-top:12px}.reply{padding:20px 28px;background:white;border-top:1px solid #e1e6ee}.reply textarea{width:100%;min-height:110px;resize:vertical}.reply footer{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#243347;color:white;border-radius:7px;padding:12px 24px;z-index:600}.empty{text-align:center;padding:60px;color:#8d97a5}.actions{display:flex;align-items:center;gap:10px}button:focus-visible,a:focus-visible{outline:2px solid #8ca9d4;outline-offset:2px}@media(max-width:1000px){.stats{gap:10px;grid-template-columns:repeat(2,1fr)}.stat{padding:15px}td,th{padding:12px}} </style><header><div><h1>玩家反馈</h1><p>集中处理玩家问题，跟进每一次反馈</p></div></header><div class="stats" id="stats"></div><section class="panel"><div class="filters"><input id="search" type="search" placeholder="搜索工单号、玩家、问题描述"><select id="status" aria-label="工单状态"><option value="">全部状态</option><option>处理中</option><option>已回复</option><option>已解决</option><option>已关闭</option></select><select id="category" aria-label="问题分类"><option value="">全部分类</option><option>BUG反馈</option><option>功能建议</option><option>其他问题</option></select><button class="primary" id="export" style="margin-left:auto">导出数据</button></div><div class="scroll"><table><thead><tr><th>工单 / 问题描述</th><th>玩家</th><th>分类</th><th>状态</th><th>提交时间</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty" id="empty" hidden>没有符合条件的反馈</div><div class="table-footer"><span id="count"></span><div class="actions"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></div></section></template></section>
@@ -815,7 +829,7 @@ function renderSessions(p=1){
       <td><span class="tag t-blue">${esc(r.rentalType||'—')}</span></td>
       ${playTimes(r).map(t=>`<td class="date">${esc(t)}</td>`).join('')}
       <td class="date">${sessionDuration(r)}</td></tr>`;
-  }).join('')||emptyRow(7,'暂无符合条件的上号记录');
+  }).join('')||emptyRow(8,'暂无符合条件的上号记录');
   $('#sessionFoot').textContent='第 '+page+' / '+total+' 页';
   renderPager('#sessionPager',{page,total},'renderSessions');
 }
@@ -828,7 +842,11 @@ function demoReviews(){
     return {game,login,account,startTime:playStamp(payTime,1),endTime:playStamp(payTime,playMinutes+1),playMinutes,rating:tags.length?'差评':'好评',reasons:tags.map(n=>reviewReasons[n]),time:playStamp(payTime,playMinutes+2)};
   });
 }
-function playTimes(r){return [r.startTime,r.endTime].map(t=>fmtDate(String(t||'—')))}
+function playTimes(r){
+  const times=[r.startTime,r.endTime].map(t=>fmtDate(String(t||'—')));
+  const [start,end]=times.map(t=>Date.parse(t.replace(' ','T')));
+  return [...times,playDuration(Math.floor((end-start)/60000))];
+}
 function playDuration(m){
   if(!Number.isSafeInteger(m)||m<0)return '—';
   return (m>=60?Math.floor(m/60)+'小时':'')+(m%60||!m?m%60+'分钟':'');
@@ -884,7 +902,7 @@ function renderReviews(p=1){
       <td><span class="tag ${bad?'t-red':'t-green'}">${r.rating}</span></td>
       <td><div style="display:flex;flex-wrap:wrap;gap:5px;min-width:145px">${tags.map(t=>`<span class="tag t-gray">${t}</span>`).join('')||'—'}</div></td>
       <td><span class="date">${esc(fmtDate(String(r.time||'—')))}</span></td></tr>`;
-  }).join('')||emptyRow(9,'暂无符合条件的评价');
+  }).join('')||emptyRow(10,'暂无符合条件的评价');
   $('#reviewFoot').textContent='第 '+page+' / '+total+' 页';
   renderPager('#reviewPager',{page,total},'renderReviews');
 }
@@ -1036,7 +1054,7 @@ function tipSummary(x){
 function identityLabel(on){
   return `<span class="tag ${on?'t-green':'t-gray'}">${on?'已开启':'已关闭'}</span>`;
 }
-const supportDrafts={};
+const settingsDrafts={};
 let supportClient='',supportStore;
 function supportDB(){
   if(!supportStore)supportStore=new Promise((resolve,reject)=>{
@@ -1051,15 +1069,14 @@ function supportForm(){
   return {qr:$('#supportQR').getAttribute('src')||'',note:$('#supportNote').value};
 }
 function selectSupport(c){
-  if(supportClient)supportDrafts[supportClient]=supportForm();
+  if(supportClient)settingsDrafts[supportClient]=supportForm();
   supportClient=c;
   $('#supportTabs').innerHTML=clients.map(p=>`<button class="seg-btn ${p===c?'selected':''}" aria-pressed="${p===c}" onclick="selectSupport('${p}')">${p}</button>`).join('');
-  const config=supportDrafts[c];
+  const config=settingsDrafts[c];
   showSupportQR(config.qr||'');
   $('#supportNote').value=config.note||'';
-  $('#supportSave').textContent='保存 '+c+' 客服配置';
 }
-async function loadSupport(){
+async function renderSettings(){
   if(supportClient)return;
   const form=$('#supportForm');
   form.hidden=true;
@@ -1068,14 +1085,24 @@ async function loadSupport(){
     if(supportClient)return;
     const previous=JSON.parse(localStorage.getItem('gamesir.customer-service.v1'))||{};
     const store=db.transaction('clients').objectStore('clients');
-    await Promise.all(clients.map(c=>new Promise((resolve,reject)=>{
+    await Promise.all([...clients,'settings'].map(c=>new Promise((resolve,reject)=>{
       const r=store.get(c);
-      r.onsuccess=()=>{supportDrafts[c]=r.result||{...previous};resolve()};
+      r.onsuccess=()=>{settingsDrafts[c]=r.result||(c==='settings'?DB:{...previous});resolve()};
       r.onerror=reject;
     })));
-    if(!supportClient)selectSupport(clients[0]);
+    if(supportClient)return;
+    const config=settingsDrafts.settings;
+    $('#refundDays').value=config.refundDays??3;
+    $('#restoreTrial').checked=config.restoreTrial===true;
+    $('#identityRows').innerHTML=clients.map(c=>{
+      const on=config.identityRequired?.[c]===true;
+      return `<tr><td><b>${c}</b></td><td id="state_${c}">${identityLabel(on)}</td>
+        <td style="text-align:right"><input type="checkbox" role="switch" id="identity_${c}" class="id-toggle" aria-label="${c} 实名认证" ${on?'checked':''} onchange="$('#state_${c}').innerHTML=identityLabel(this.checked)"></td></tr>`;
+    }).join('');
+    selectSupport(clients[0]);
+    $('#settingsSave').disabled=false;
     form.hidden=false;
-  }catch{supportStore=null;toast('无法读取客服配置，请检查浏览器存储权限','error')}
+  }catch{supportStore=null;toast('无法读取平台配置，请检查浏览器存储权限','error')}
 }
 function showSupportQR(data){
   const img=$('#supportQR');
@@ -1088,7 +1115,7 @@ async function previewSupport(input){
   const client=supportClient,file=input.files[0];if(!file)return;
   input.value='';
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2097152)return toast('请选择 2 MB 以内的 PNG、JPG 或 WebP 图片','error');
-  const controls=['#supportSave','#supportUpload','#supportRemove'].map(id=>$(id));
+  const controls=['#settingsSave','#supportUpload','#supportRemove'].map(id=>$(id));
   controls.forEach(b=>b.disabled=true);
   try{
     const data=await new Promise((resolve,reject)=>{
@@ -1096,37 +1123,32 @@ async function previewSupport(input){
       reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
     });
     const image=new Image();image.src=data;await image.decode();
-    if(client===supportClient)showSupportQR(data);else supportDrafts[client].qr=data;
+    if(client===supportClient)showSupportQR(data);else settingsDrafts[client].qr=data;
   }catch{toast('无法读取图片，请重新选择','error')}
   finally{controls.forEach(b=>b.disabled=false)}
 }
-async function saveSupport(){
-  const client=supportClient,config=supportForm();
+async function saveSettings(){
+  const field=$('#refundDays'),btn=$('#settingsSave');
+  if(btn.disabled||!field.reportValidity())return;
+  const settings={
+    refundDays:field.valueAsNumber,restoreTrial:$('#restoreTrial').checked,
+    identityRequired:Object.fromEntries(clients.map(c=>[c,$('#identity_'+c).checked]))
+  };
+  settingsDrafts[supportClient]=supportForm();
+  btn.disabled=true;
+  let tx;
   try{
     const db=await supportDB();
-    const tx=db.transaction('clients','readwrite');
-    tx.objectStore('clients').put(config,client);
-    tx.oncomplete=()=>toast(client+' 客服配置已保存到本机');
-    tx.onabort=()=>toast('保存失败，请检查浏览器存储空间','error');
-  }catch{toast('无法保存客服配置','error')}
-}
-function renderSettings(){
-  loadSupport();
-  $('#identityRows').innerHTML=clients.map(c=>{
-    const on=DB.identityRequired?.[c]===true;
-    return `<tr><td><b>${c}</b></td><td id="state_${c}">${identityLabel(on)}</td>
-      <td style="text-align:right"><input type="checkbox" role="switch" class="id-toggle" aria-label="${c} 实名认证" ${on?'checked':''} onchange="setIdentity('${c}',this)"></td></tr>`;
-  }).join('');
-}
-function setIdentity(c,input){
-  const old=DB.identityRequired;
-  DB.identityRequired={...old,[c]:input.checked};
-  if(!saveDB()){
-    DB.identityRequired=old;input.checked=!input.checked;
-    return toast('配置保存失败，请检查浏览器存储空间','error');
-  }
-  $('#state_'+c).innerHTML=identityLabel(input.checked);
-  toast(c+' 实名认证已'+(input.checked?'开启':'关闭'));
+    tx=db.transaction('clients','readwrite');
+    const store=tx.objectStore('clients');
+    store.put(settings,'settings');
+    for(const c of clients)store.put(settingsDrafts[c],c);
+    await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject});
+    toast('平台配置已保存到本机');
+  }catch{
+    try{tx?.abort()}catch{}
+    toast('保存失败，请检查浏览器存储空间','error');
+  }finally{btn.disabled=false}
 }
 for(const c of clients)$('#productPlatform').add(new Option(c));
 for(const c of RENT_CARDS)$('#productMethod').add(new Option(c.name));
@@ -1479,8 +1501,10 @@ function switchRefundTab(audit){
   renderRefunds(1);
 }
 function renderRefunds(p=refundPage){
-  const cols=auditMode?['订单金额','退款原因','申请时间']:['订单金额','退款金额','退款原因','退款方式','退款结果','审核人','审核时间','退款时间','拒绝原因'];
-  $('#refundHead').innerHTML='<tr><th>订单号</th><th>用户账号</th><th>游戏</th><th>商品类型</th><th>商品</th>'+cols.map(t=>'<th>'+t+'</th>').join('')+'<th style="text-align:right">操作</th></tr>';
+  const cols=['订单号','游戏','客户端','用户账号','商品类型','商品','订单金额'];
+  if(auditMode)cols.push('退款原因','申请时间','操作');
+  else cols.push('退款金额','退款原因','退款方式','退款结果','审核人','审核时间','退款时间','拒绝原因','操作');
+  $('#refundHead').innerHTML='<tr>'+cols.map(t=>t==='操作'?'<th style="text-align:right">操作</th>':'<th>'+t+'</th>').join('')+'</tr>';
   const date=o=>auditMode?o.refundApplyTime||'':refundDate(o);
   const sortTime=o=>o.refund==='rejected'?o.reviewTime||'':date(o);
   const q=$('#refundSearch').value.trim().toLowerCase(),type=$('#refundMethod').value;
@@ -1495,12 +1519,13 @@ function renderRefunds(p=refundPage){
   btn.style.display=auditMode?'none':'';
   if(!auditMode)bindExport('refunds','退款记录',list,o=>{
     const method=refundMethod(o),manual=method==='manual';
-    return [o.no,o.login,o.game||'—',o.pkg?'会员套餐':'租号',goodsText(o),o.amount,refundAmount(o),o.reason,manual?'人工审核退款':method==='auto'?'系统自动退款':'—',refundResult(o),manual?o.reviewer||'—':'—',manual?fmtDate(o.reviewTime):'—',fmtDate(refundDate(o)),o.rejectReason||'—'];
+    return [o.no,o.game||'—',o.client||'—',o.login||'—',o.pkg?'会员套餐':'租号',goodsText(o),o.amount,refundAmount(o),o.reason,manual?'人工审核退款':method==='auto'?'系统自动退款':'—',refundResult(o),manual?o.reviewer||'—':'—',manual?fmtDate(o.reviewTime):'—',fmtDate(refundDate(o)),o.rejectReason||'—'];
   });
   $('#refundCount').textContent=(auditMode?'待审核 ':'共 ')+list.length+' 笔';
   $('#refundBody').innerHTML=rows.map(o=>`<tr>
-    <td class="mono">${esc(o.no)}</td><td class="mono">${esc(o.login||'—')}</td>
-    <td>${esc(o.game||'—')}</td><td>${o.pkg?'会员套餐':'租号'}</td><td>${orderGoods(o)}</td>
+    <td class="mono">${esc(o.no)}</td>
+    <td>${esc(o.game||'—')}</td><td>${esc(o.client||'—')}</td><td class="mono">${esc(o.login||'—')}</td>
+    <td>${o.pkg?'会员套餐':'租号'}</td><td>${orderGoods(o)}</td>
     <td>${money(o.amount)}</td>${auditMode?'':`<td><b>${refundValue(o)}</b></td>`}
     <td style="max-width:220px;white-space:normal;overflow-wrap:anywhere">${esc(o.reason||'—')}</td>
     ${auditMode?'':`<td>${refundTag(o)}</td><td><span class="tag ${o.refund==='rejected'?'t-red':'t-green'}">${refundResult(o)}</span></td>`}
@@ -1508,10 +1533,11 @@ function renderRefunds(p=refundPage){
     <td class="date">${esc(fmtDate(date(o)))}</td>
     ${auditMode?'':`<td style="max-width:220px;white-space:normal;overflow-wrap:anywhere">${esc(o.rejectReason||'—')}</td>`}
     <td><div class="row-actions"><button class="btn btn-sm ${auditMode?'btn-primary':''}" onclick="openRefundAudit('${o.id}')">${auditMode?'退款审核':'查看详情'}</button></div></td>
-  </tr>`).join('')||emptyRow(cols.length+6,auditMode?'暂无待审核的退款申请':'暂无符合条件的退款记录');
+  </tr>`).join('')||emptyRow(cols.length,auditMode?'暂无待审核的退款申请':'暂无符合条件的退款记录');
   $('#refundFoot').textContent='第 '+page+' / '+total+' 页';
   renderPager('#refundPager',{page,total},'renderRefunds');
 }
+const refundRates=[100,90,80,70,60,50,40,30];
 function openRefundAudit(id){
   const o=findOrder(id);
   if(!o||(o.refund==='none'&&o.status!=='refunded')){toast('该订单暂无退款申请','info');return;}
@@ -1539,7 +1565,7 @@ function openRefundAudit(id){
     ${o.reviewTime?reviewerCells(o,true):''}
     ${o.refund==='pending'?`<div class="field" style="margin-top:18px">
       <label for="refundChoice">退款金额 <span class="req">*</span></label>
-      <select id="refundChoice" required><option value="">请选择</option><option value="100">100%</option><option value="70">70%</option><option value="30">30%</option><option value="custom">自定义金额</option></select>
+      <select id="refundChoice" required><option value="">请选择</option>${refundRates.map(n=>`<option value="${n}">${n}%</option>`).join('')}<option value="custom">自定义金额</option></select>
       <input id="refundCustom" type="text" inputmode="decimal" aria-label="自定义退款金额（元）" placeholder="输入退款金额（元）" hidden>
       <span id="refundPreview" role="status"></span></div>`:''}`;
   const foot=o.refund==='pending'
@@ -1557,7 +1583,7 @@ function refundSelection(o,validate=false){
   input.hidden=!custom;
   const limit=Math.round(o.amount*100),raw=input.value.trim();
   const cents=custom?(/^\d+(?:\.\d{1,2})?$/.test(raw)?Math.round(Number(raw)*100):0)
-    :[100,70,30].includes(rate)?Math.round(limit*rate/100):0;
+    :refundRates.includes(rate)?Math.round(limit*rate/100):0;
   const valid=Number.isSafeInteger(cents)&&cents>0&&cents<=limit;
   preview.style.color=valid?'var(--primary)':'var(--danger)';
   preview.textContent=valid?'实际退款金额：'+money(cents/100):custom?'请输入 0.01 至 '+o.amount+' 元，最多两位小数':'请选择退款金额';
