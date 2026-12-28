@@ -234,14 +234,13 @@ tbody tr:last-child td{border-bottom:0}
 .pv-name{flex:1;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;outline:none;background:#fff}
 .pv-name:focus{border-color:var(--primary)}
 .pv-sub{font-size:11px;color:var(--ink-3);margin-bottom:6px;font-weight:600}
-.pv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.pv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}
 .pv-cell{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 5px}
 .pv-cell.perm{background:#fffbeb;border-color:#fde68a}
 .pv-cell label{display:block;font-size:10.5px;color:var(--ink-3);text-align:center;margin-bottom:4px;white-space:nowrap}
 .pv-cell.perm label{color:var(--warning);font-weight:700}
 .pv-cell input{display:block;margin-top:4px;width:100%;height:30px;border:1px solid var(--line);border-radius:5px;text-align:center;padding:0 2px;outline:none}
 .pv-cell input:focus{border-color:var(--primary)}
-@media(max-width:480px){.pv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* benefits editor */
 .benefits{display:flex;flex-direction:column;gap:8px}
@@ -625,8 +624,8 @@ const dateOnly = (s) => s ? s.slice(0,10) : '';
 
 const VERSIONS = ['标准版','豪华版'];
 const RENT_CARDS=[
-  {name:'体验卡',tiers:['2小时','4小时'],days:'trialDays',color:'purple'},
-  {name:'短租卡',tiers:['7天'],days:'playDays',color:'blue'},
+  {name:'体验卡',tiers:['2小时','4小时'],color:'purple'},
+  {name:'短租卡',tiers:['7天'],color:'blue'},
   {name:'共享畅玩',tiers:['永久有效'],color:'amber'}
 ];
 const RENT_TIERS=RENT_CARDS.flatMap(c=>c.tiers);
@@ -1201,10 +1200,9 @@ function renderVersionBlocks(){
       <select class="pv-name" data-vi="${i}">${VERSIONS.map(n=>`<option value="${n}" ${v.name===n?'selected':''}>${n}</option>`).join('')}</select>
       <button class="btn btn-sm btn-danger" onclick="removeVersion(${i})">移除版本</button>
     </div>
-    ${RENT_CARDS.map(({name,tiers,days})=>`<div class="pv-sub">${name}</div>
+    ${RENT_CARDS.map(({name,tiers})=>`<div class="pv-sub">${name}</div>
     <div class="pv-grid">
-      ${tiers.map(t=>`<div class="pv-cell${days?'':' perm'}"><label>${t}（元）<input type="number" min="0" step="0.01" value="${v.prices[t]??''}" data-vi="${i}" data-tier="${t}" placeholder="—"></label></div>`).join('')}
-      ${days?`<div class="pv-cell"><label>有效期（天）<input type="number" min="1" step="1" value="${v[days]??''}" data-vi="${i}" data-days="${days}" placeholder="正整数"></label></div>`:''}
+      ${tiers.map(t=>`<div class="pv-cell${t==='永久有效'?' perm':''}"><label>${t}（元）<input type="number" min="0" step="0.01" value="${v.prices[t]??''}" data-vi="${i}" data-tier="${t}" placeholder="—"></label></div>`).join('')}
     </div>`).join('')}
   </div>`).join('');
 }
@@ -1213,17 +1211,17 @@ function removeVersion(i){syncVersions();_editVersions.splice(i,1);renderVersion
 function syncVersions(){
   document.querySelectorAll('.pv-name[data-vi]').forEach(el=>{const i=+el.dataset.vi;if(_editVersions[i])_editVersions[i].name=el.value.trim();});
   document.querySelectorAll('.pv-cell input[data-vi]').forEach(el=>{
-    const {vi,tier,days}=el.dataset,v=_editVersions[vi];
-    const target=days?v:v.prices,key=days||tier;
+    const {vi,tier:key}=el.dataset,target=_editVersions[vi].prices;
     if(el.value==='')delete target[key];else target[key]=Number(el.value);
   });
 }
 function openProductModal(id){
   const x=DB.products.find(p=>p.id===id);if(!x)return;
-  _editVersions=x?JSON.parse(JSON.stringify(x.versions||[])):[{name:'标准版',prices:{}}];
+  _editVersions=(x.versions||[]).map(({name,prices})=>({name,prices:{...prices}}));
   const body=`<div class="form-grid">
     <div class="field"><label>游戏名称 <span class="req">*</span></label><select id="f_game"><option value="">请选择游戏</option>${DB.games.map(g=>`<option value="${esc(g.name)}" ${x&&x.game===g.name?'selected':''}>${esc(g.name)}</option>`).join('')}</select><span class="field-error">请选择游戏</span></div>
     <div class="field"><label>平台 <span class="req">*</span></label><select id="f_platform"><option value="Steam" selected>Steam</option></select></div>
+    <div class="field"><label for="f_steamAppId">steam appid</label><input id="f_steamAppId" inputmode="numeric" pattern="[0-9]+" title="请填写数字" placeholder="请输入 Steam AppID" value="${esc(x.steamAppId??'')}"></div>
     <div class="field"><label>游戏价格（元）</label><input id="f_gamePrice" type="number" min="0" step="0.01" value="${x&&x.gamePrice!=null?x.gamePrice:''}" placeholder="如：298"><span class="hint">游戏本体售价，免费游戏填 0</span></div>
     ${platformField(x?.platforms)}
     <div class="field full"><b>游戏提示语</b>
@@ -1231,7 +1229,7 @@ function openProductModal(id){
     </div>
     <div class="field"><label>状态</label><select id="f_status"><option value="on" ${!x||x.status==='on'?'selected':''}>上架中</option><option value="off" ${x&&x.status==='off'?'selected':''}>已下架</option></select></div>
     <div class="field full"><label>版本与租号价格 <span class="req">*</span></label>
-      <div class="hint" style="margin-bottom:8px">价格留空表示不提供该档。体验卡的两个档位共用有效期，短租卡单独填写有效期。</div>
+      <div class="hint" style="margin-bottom:8px">价格留空表示不提供该档。</div>
       <div id="f_versions"></div>
       <button class="link-add" onclick="addVersion()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加版本</button>
       <span class="field-error" id="verErr">请至少配置一个版本及其价格</span>
@@ -1253,24 +1251,14 @@ function saveProduct(id){
   if(!versions.some(v=>RENT_TIERS.some(t=>v.prices[t]>0))){
     err.textContent='请至少配置一个版本及其价格';err.style.display='block';ok=false;
   }
-  for(const [i,v] of versions.entries()){
-    for(const {name,tiers,days} of RENT_CARDS){
-      if(!days)continue;
-      if(!tiers.some(t=>v.prices[t]>0)){delete v[days];continue;}
-      if(!Number.isSafeInteger(v[days])||v[days]<1){
-        err.textContent=`请填写${v.name}的${name}有效期（正整数天）`;
-        err.style.display='block';
-        $(`[data-vi="${i}"][data-days="${days}"]`).focus();return;
-      }
-    }
-  }
-  if(!ok)return;
+  const appId=$('#f_steamAppId');
+  if(!ok||!appId.reportValidity())return;
   const gi=DB.games.find(g=>g.name===game)||{icon:'🎮',color:'#eef2ff'};
   const gpRaw=$('#f_gamePrice').value.trim();
   const gamePrice=gpRaw===''?null:Math.max(0,parseFloat(gpRaw)||0);
   const platforms=selectedPlatforms();
   const tip=Object.fromEntries(clients.map(c=>[c,$('#tip_'+c).value.trim()]).filter(([,v])=>v));
-  const data={game,platform:$('#f_platform').value,gamePrice,platforms,tip,versions,status:$('#f_status').value,icon:gi.icon,color:gi.color};
+  const data={game,steamAppId:appId.value,platform:$('#f_platform').value,gamePrice,platforms,tip,versions,status:$('#f_status').value,icon:gi.icon,color:gi.color};
   const x=DB.products.find(p=>p.id===id);if(!x)return;
   Object.assign(x,data);toast('商品已更新');
   saveDB();closeModal();renderProducts();renderDashboard();refreshBadges();
