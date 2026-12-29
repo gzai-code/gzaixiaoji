@@ -1,0 +1,388 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameSir · 会员与玩家支持管理</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#202733;font:14px/1.6 "Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}aside{position:fixed;width:218px;inset:0 auto 0 0;background:#151c29;color:#a9b3c5;padding:30px 20px}aside h2{color:white;margin:0;font-size:23px}aside small{color:#718099}aside nav{margin-top:46px;padding:12px 16px;background:#ffffff12;border-left:3px solid #fc5947;color:white;border-radius:5px}aside footer{position:absolute;bottom:25px;font-size:12px}main{margin-left:218px;padding:30px 36px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}h1{font-size:26px;margin:0}header p{margin:5px 0;color:#89919f}button{border:1px solid #dce0e7;background:white;color:#354052;border-radius:6px;padding:8px 14px}button:hover{background:#f1f3f7}.primary{background:#eb5142;color:white;border-color:#eb5142}.primary:hover{background:#d64335}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}.stat{background:white;border:1px solid #e7eaf0;border-radius:9px;padding:20px 24px}.stat strong{display:block;font-size:30px;margin-top:8px}.stat span{color:#7a8494}.panel{background:white;border:1px solid #e4e8ef;border-radius:10px;overflow:hidden}.filters{display:flex;gap:12px;padding:20px;border-bottom:1px solid #e9ecf1;flex-wrap:wrap}input,select,textarea{border:1px solid #dce1e9;border-radius:6px;padding:9px 12px;background:white;color:#273345}input[type=search]{width:330px}table{width:100%;border-collapse:collapse}th{text-align:left;background:#fafbfc;color:#8490a1;font-size:12px;font-weight:500}td,th{padding:17px 20px;border-bottom:1px solid #eef0f4}tbody tr{cursor:pointer}tbody tr:hover{background:#fafbff}.subject{max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{font-size:12px;color:#9099a8}.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:5px;background:#fff2d7;color:#aa7623}.badge[data-s=已回复]{background:#e6f2ff;color:#3673b4}.badge[data-s=已解决]{background:#e3f5eb;color:#348465}.badge[data-s=已关闭]{background:#edf0f4;color:#85909e}.table-footer{padding:14px 20px;color:#8a94a3;display:flex;justify-content:space-between;align-items:center}.overlay{position:fixed;inset:0;background:#11182770;z-index:50;display:flex;justify-content:flex-end}.drawer{width:780px;max-width:96vw;background:#f8f9fb;height:100%;overflow:auto;display:flex;flex-direction:column}.drawer-head{background:white;border-bottom:1px solid #e3e7ee;padding:22px 28px;display:flex;justify-content:space-between;align-items:center}.drawer-head h2{margin:0;font-size:20px}.detail{padding:24px 28px;flex:1;overflow:auto}.metadata{display:flex;gap:20px;align-items:center;margin-bottom:22px}.msg{padding:18px 20px;background:white;border:1px solid #e2e7ef;border-radius:8px;margin:14px 0}.msg.support{border-color:#c8dcf8;background:#eef5ff}.msg header{margin:0;color:#768499;font-size:12px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.files{display:block;color:#7d8ba1;font-size:12px;margin-top:12px}.reply{padding:20px 28px;background:white;border-top:1px solid #e1e6ee}.reply textarea{width:100%;min-height:110px;resize:vertical}.reply footer{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}.notice{padding:12px 18px;border-bottom:1px solid #e3e7ee;background:#fff9eb;color:#8c7132;font-size:12px}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#243347;color:white;border-radius:7px;padding:12px 24px;z-index:100}.empty{text-align:center;padding:60px;color:#8d97a5}.actions{display:flex;gap:10px}.selected{outline:2px solid #ddd}button:focus-visible,a:focus-visible{outline:2px solid #8ca9d4;outline-offset:2px}@media(max-width:1000px){aside{width:170px}main{margin-left:170px;padding:24px}.stats{gap:10px}.stat{padding:15px}td,th{padding:12px}} </style></head><body><aside><h2>GameSir<span style="color:#fa5847">.</span></h2><small>OPERATIONS</small><nav>▤　玩家反馈</nav><footer>运营工作台<br>会员专享与玩家反馈</footer></aside><main><header><div><h1>玩家反馈</h1><p>集中处理玩家问题，跟进每一次反馈</p></div></header><div class="stats" id="stats"></div><section class="panel"><div class="filters"><input id="search" type="search" placeholder="搜索工单号、玩家、问题描述"><select id="status" aria-label="工单状态"><option value="">全部状态</option><option>处理中</option><option>已回复</option><option>已解决</option><option>已关闭</option></select><select id="category" aria-label="问题分类"><option value="">全部分类</option><option>BUG反馈</option><option>功能建议</option><option>其他问题</option></select><button id="export" style="margin-left:auto">导出数据</button></div><table><thead><tr><th>工单 / 问题描述</th><th>玩家</th><th>分类</th><th>状态</th><th>提交时间</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>没有符合条件的反馈</div><div class="table-footer"><span id="count"></span><div class="actions"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></div></section></main><script>
+const seed=[{"type": "游戏启动", "message": "点击开始游戏后出现黑屏，稍等后返回桌面。已尝试重新启动应用，希望协助排查。", "status": "已回复", "reply": "请先验证游戏文件完整性，并暂时停用模组后重试。若仍然黑屏，请补充系统版本和启动日志，方便进一步定位。", "attachment": "黑屏截图.png", "date": "2026-11-23 14:20", "number": "GS-FB-5"}, {"type": "账号与平台", "message": "Epic 账号绑定成功后，部分已领取游戏没有出现在游戏库中，手动同步仍未恢复。", "status": "已回复", "reply": "请确认当前授权的是领取游戏时使用的 Epic 账号，然后退出授权并重新绑定。若仍有缺失，请提供缺失游戏名称和同步时间。", "attachment": "游戏库截图.png", "date": "2026-11-23 11:05", "number": "GS-FB-6"}, {"type": "游戏启动", "message": "游戏启动后停留在加载界面。已尝试重新启动应用，仍未进入主菜单。", "status": "处理中", "reply": "", "attachment": "启动异常截图.png", "date": "2026-11-22 15:30", "number": "GS-FB-1"}, {"type": "下载与存储", "message": "希望切换默认下载目录，原磁盘空间不足。已收到路径设置的操作说明。", "status": "已回复", "reply": "", "attachment": "", "date": "2026-11-21 10:15", "number": "GS-FB-2"}, {"type": "账号与平台", "message": "绑定 Steam 后部分游戏未显示，调整游戏库访问权限并重新同步后恢复正常。", "status": "已解决", "reply": "", "attachment": "同步结果.png", "date": "2026-11-20 18:40", "number": "GS-FB-3"}, {"type": "模组", "message": "安装外观模组后角色显示异常，已补充游戏版本及模组名称，等待排查。", "status": "已关闭", "reply": "", "attachment": "模组日志.txt", "date": "2026-11-19 09:20", "number": "GS-FB-4"}];const key='gamesir.support-admin.v1';let tickets=[],active=null,page=1;const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function notice(t){const n=document.createElement('div');n.className='toast';n.role='status';n.textContent=t;document.body.append(n);setTimeout(()=>n.remove(),3200)}function save(){localStorage.setItem(key,JSON.stringify(tickets))}function normalizeCategory(value){return ['BUG反馈','功能建议','其他问题'].includes(value)?value:({'游戏启动':'BUG反馈','账号与平台':'BUG反馈','下载与存储':'功能建议','模组':'BUG反馈'}[value]||'其他问题')}function normalize(t,i){const status=['处理中','已回复','已解决','已关闭'].includes(t.status)?t.status:'处理中';return {...t,number:String(t.number||t.id||'FB-'+Date.now()+'-'+i),type:normalizeCategory(t.type||t.category),message:String(t.message||t.description||''),status,date:String(t.date||new Date().toLocaleString('sv-SE')),nickname:String(t.nickname||t.player||'玩家'+String(i+1).padStart(3,'0')),attachment:t.attachment||(t.attachments||[]).join('、'),replies:Array.isArray(t.replies)?t.replies:[],followups:Array.isArray(t.followups)?t.followups:[]}}try{const data=JSON.parse(localStorage.getItem(key));tickets=(Array.isArray(data)?data:seed).map(normalize)}catch{tickets=seed.map(normalize)}function pendingFollowup(t){const last=(t.followups||[]).at(-1);if(!last)return false;const replies=t.replies||[];return !replies.some(r=>Date.parse(r.date)>=Date.parse(last.date))}const followupDemo=tickets.find(t=>t.number==='GS-FB-5');if(followupDemo&&!followupDemo.followups.length&&!followupDemo.followupDemoAdded){followupDemo.followups.push({text:'我已经验证了游戏文件，也停用了全部模组，启动后还是黑屏。接下来需要提供哪些日志？',date:'2026-11-23 16:10'});followupDemo.followupDemoAdded=true}tickets.forEach(t=>{if(pendingFollowup(t)&&!['已解决','已关闭'].includes(t.status))t.status='处理中'});const demoReplies={'GS-FB-3':'已确认游戏库同步恢复正常，Steam 游戏现已正常显示。本次问题已解决，感谢你的反馈。','GS-FB-4':'经排查，该外观模组与当前游戏版本不兼容。建议卸载该模组，并等待模组作者更新兼容版本。本次工单已关闭，如有其他问题可重新提交反馈。'};tickets.forEach(t=>{if(demoReplies[t.number]&&['已解决','已关闭'].includes(t.status)&&!t.reply&&!t.replies.length){t.replies.push({text:demoReplies[t.number],date:t.date,author:'客服'})}});function render(){const counts={};tickets.forEach(t=>counts[t.status]=(counts[t.status]||0)+1);$('#stats').innerHTML=[['工单总数',tickets.length],['待处理',counts['处理中']||0],['已回复',counts['已回复']||0],['已解决',counts['已解决']||0]].map(([t,n])=>'<div class="stat"><span>'+t+'</span><strong>'+n+'</strong></div>').join('');let q=$('#search').value.trim().toLowerCase(),status=$('#status').value,cat=$('#category').value;let shown=tickets.filter(t=>(!status||t.status===status)&&(!cat||t.type===cat)&&(!q||(t.number+' '+t.nickname+' '+t.message).toLowerCase().includes(q))).sort((a,b)=>(-1)*(Date.parse(a.date.replace(' ','T'))-Date.parse(b.date.replace(' ','T'))||a.number.localeCompare(b.number)));let pages=Math.max(1,Math.ceil(shown.length/8));page=Math.min(page,pages);$('#rows').innerHTML=shown.slice((page-1)*8,page*8).map(t=>'<tr tabindex="0" data-ticket="'+esc(t.number)+'"><td><strong>'+esc(t.number)+'</strong><div class="subject muted">'+esc(t.followups.at(-1)?.text||t.message)+'</div>'+(pendingFollowup(t)?'<span class="badge" style="margin-top:6px">玩家追问 · 待回复</span>':'')+'</td><td>'+esc(t.nickname)+'</td><td>'+esc(t.type)+'</td><td><span class="badge" data-s="'+t.status+'">'+t.status+'</span></td><td class="muted">'+esc(t.date)+'</td><td>查看 ›</td></tr>').join('');$('#empty').hidden=!!shown.length;$('#count').textContent='共 '+shown.length+' 条反馈';$('#page').textContent=page+' / '+pages;$('#prev').disabled=page<=1;$('#next').disabled=page>=pages;document.querySelectorAll('[data-ticket]').forEach(r=>{r.onclick=()=>open(r.dataset.ticket);r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();r.click()}}})}function syncClient(t){try{const data=JSON.parse(localStorage.getItem('gamesir.epic-demo.v1'));if(!data)return;const i=(data.feedback||[]).findIndex(x=>x.number===t.number);if(i>=0){data.feedback[i]={...data.feedback[i],status:t.status,reply:t.replies.at(-1)?.text||t.reply,replies:t.replies};localStorage.setItem('gamesir.epic-demo.v1',JSON.stringify(data))}}catch{}}function open(id){active=id;const t=tickets.find(t=>t.number===id);if(!t)return;$('.overlay')?.remove();const o=document.createElement('div');o.className='overlay';o.innerHTML='<section class="drawer" role="dialog" aria-modal="true" aria-label="反馈工单详情"><div class="drawer-head"><div><h2>'+esc(t.type)+'</h2><span class="muted">'+esc(t.number)+'</span><span class="badge" style="margin-left:12px" data-s="'+t.status+'">'+t.status+'</span></div><button id="close" aria-label="关闭详情">×</button></div><div class="detail"><div id="conversation"></div></div><form class="reply"><label for="reply-text">回复玩家</label><textarea id="reply-text" placeholder="输入回复内容，清晰说明处理建议与下一步操作" required></textarea><footer><div class="actions"><button type="submit" class="primary">发送回复</button></div></footer></form></section>';document.body.append(o);const replyBlocked=['已关闭','已解决'].includes(t.status);if(replyBlocked){const form=$('.reply');form.hidden=true;form.querySelectorAll('textarea,button').forEach(control=>control.disabled=true)}const messages=[{who:t.nickname,text:t.message,date:t.date,attachment:t.attachment}];if(t.reply)messages.push({who:'客服',text:t.reply,date:t.date,support:true});(t.followups||[]).forEach(x=>messages.push({who:t.nickname+' · 追问',text:x.text,date:x.date}));t.replies.forEach(x=>messages.push({who:x.author||'客服',text:x.text,date:x.date,support:true}));messages.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));$('#conversation').innerHTML=messages.map(x=>'<article class="msg '+(x.support?'support':'')+'"><header><strong>'+esc(x.who)+'</strong><span>'+esc(x.date)+'</span></header><p>'+esc(x.text)+'</p>'+(x.attachment?'<span class="files">附件：'+esc(x.attachment)+'</span>':'')+'</article>').join('');$('#close').onclick=close; o.onclick=e=>{if(e.target===o)close()};$('.reply').onsubmit=e=>{e.preventDefault();if(['已关闭','已解决'].includes(t.status)){notice('该工单'+t.status+'，无法继续回复');return}const text=$('#reply-text').value.trim();if(!text){$('#reply-text').setCustomValidity('请输入回复内容');$('#reply-text').reportValidity();return}t.replies.push({text,date:new Date().toLocaleString('sv-SE'),author:'客服'});t.status='已回复';save();syncClient(t);render();open(id);notice('回复已保存')};$('#reply-text').oninput=e=>{e.target.setCustomValidity('')};$('#close').focus()}function close(){$('.overlay')?.remove();active=null}document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'&&$('.overlay')){const ns=[...$('.overlay').querySelectorAll('button,input,select,textarea')].filter(n=>!n.disabled);if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0].focus()}}});['search','status','category'].forEach(id=>$('#'+id).addEventListener(id==='search'?'input':'change',()=>{page=1;render()}));$('#prev').onclick=()=>{page--;render()};$('#next').onclick=()=>{page++;render()};function merge(data){if(!Array.isArray(data))throw Error('数据必须为反馈记录数组');let count=0;data.forEach((raw,i)=>{if(!raw||typeof raw!=='object'||!(raw.message||raw.description))return;const t=normalize(raw,i),idx=tickets.findIndex(x=>x.number===t.number);if(idx<0){tickets.unshift(t);count++}else{tickets[idx]={...tickets[idx],message:t.message,followups:t.followups,attachment:t.attachment};if(pendingFollowup(tickets[idx])&&!['已解决','已关闭'].includes(tickets[idx].status))tickets[idx].status='处理中'}});save();render();return count}$('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),feedback:tickets},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='GameSir-反馈工单.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};save();render();
+</script><style>
+aside{overflow:auto;display:flex;flex-direction:column}aside footer{position:static;margin-top:auto;padding-top:24px}aside nav{margin:26px 0 0;background:none;border:0;padding:0}aside nav button{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;color:#bec7d5;margin:3px 0;padding:10px 12px}aside nav button:hover,aside nav button.on{background:#ffffff12;color:white}aside nav button.on{border-color:#fc5947}aside nav div{font-size:12px;color:#8996ab;margin:22px 12px 9px}aside nav i{display:inline-block;width:28px;font:17px Arial}
+#ops header,#ops .filters{gap:10px;flex-wrap:wrap}#ops header div,#oq{margin-right:auto}#ops .panel{overflow:auto}#ops table{min-width:790px}#ops td{max-width:320px;overflow-wrap:anywhere}#ops td:last-child{white-space:nowrap;width:170px}#ops td button{border:0;background:none;color:#3266ad;padding:5px 7px;font-size:13px}#ops td button:hover{text-decoration:underline}#ops td button.remove{color:#c54940}#ops .muted{color:#788496}#ops summary{cursor:pointer;color:#3867a2}#ops details div{margin-top:7px;font-size:13px}#ops .rank{background:#fff1e9;color:#bd522b;padding:4px 9px;border-radius:5px;font-weight:bold}#ops .stat strong{font-variant-numeric:tabular-nums}
+#ed{border:0;padding:0;margin:0 0 0 auto;width:750px;max-width:98vw;height:100dvh;max-height:none;color:inherit}#ed::backdrop{background:#11182775}#ed form{display:flex;height:100%;flex-direction:column}#fields{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:17px;background:#f7f8fb}#fields .wide{grid-column:1/-1}#fields input:read-only:not([type=file]){background:#edf0f5}.thumb{display:grid;place-items:center;width:76px;height:48px;background:#e9edf5;color:#73819b;border-radius:7px;overflow:hidden;font-size:12px}.thumb.icon{width:48px;border-radius:50%}.thumb img{grid-area:1/1;width:100%;height:48px;object-fit:cover;background:#fff}.thumb.icon img{object-fit:contain}.media{display:flex;align-items:center;gap:10px}#fields .media input{flex:1}#report{width:840px;max-width:94vw;border:0;border-radius:12px;padding:24px;color:inherit;background:#f6f8fb}#report::backdrop{background:#11182775}#report.shop{width:1080px}#report td{overflow-wrap:anywhere;max-width:200px}#report th{white-space:nowrap}#report .media{flex-wrap:wrap}#report table{background:white}#report h2{margin-right:auto}#extra{display:contents}#fields h3{margin:0;font-size:16px}#fields h3~h3{margin-top:5px;padding-top:20px;border-top:1px solid #dce1e9}#extra small{color:#526a87}#fields .history{overflow:auto;font-size:13px}#fields .history td{overflow-wrap:anywhere}#fields .history th{white-space:nowrap}#fields label{display:grid;gap:6px;min-width:0}#err{grid-column:1/-1}#fields :is(input,select,textarea){width:100%;min-width:0}#fields textarea{resize:vertical}#ed footer{padding:18px 28px;border-top:1px solid #ddd;display:flex;gap:10px;justify-content:flex-end}#err{color:#c03527}
+</style>
+<main hidden id="ops"><header><div><h1 id="ot"></h1><p id="intro"></p></div><button hidden id="orders">全部兑换记录</button><button id="dump">导出全部配置</button><button class="primary" id="add"></button></header>
+<div class="stats" id="metrics"></div><section class="panel"><div class="filters"><input type="search" id="oq" placeholder="搜索名称或配置内容"><select hidden id="tier" aria-label="筛选会员等级"></select><select id="os" aria-label="筛选状态"><option value="">全部状态</option><option>已启用</option><option>已停用</option></select></div><table id="grid"></table><div class="table-footer" id="opsCount"></div></section></main>
+<dialog id="report" aria-labelledby="eventName"><div class="media"><h2 id="eventName"></h2><button id="exitReport">关闭</button></div>
+<div id="figures" class="stats"></div><div class="media"><input id="memberQuery" placeholder="搜索会员 ID 或参与内容"><select id="stage" aria-label="参与状态"></select><button id="saveData">导出明细</button></div>
+<p id="dataHint"></p><div style="overflow:auto;max-height:42vh"><table><thead><tr id="reportCols"></tr></thead><tbody id="members"></tbody></table></div></dialog>
+<dialog id="ed"><form id="editor"><div class="drawer-head"><h2 id="et"></h2><button type="button" id="cross" aria-label="关闭">×</button></div><div class="detail" id="fields"></div><footer><button type="button" id="cancelEdit">取消</button><button class="primary">保存配置</button></footer></form></dialog>
+<script>
+;(()=>{
+const el=id=>document.getElementById(id),nav=document.querySelector('aside nav'),feedback=document.querySelector('main'),key='gamesir.ops.v1'
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const titles=['会员等级','折扣游戏','专属活动','积分商城','会员任务','成就勋章','手柄特惠']
+const names=['等级','游戏','活动','商品','任务','勋章','手柄']
+const descriptions=['等级数字与成长值须依次递增，每行填写一项会员权益','选择游戏后自动读取类型和原价，再设置会员价与优惠有效期','管理活动规则、参与资格与活动时间','管理兑换商品、所需积分与可用库存','设置完成条件、任务周期与奖励','配置勋章图标与解锁条件','管理手柄型号、会员价格与购买入口']
+const schemas=[
+'等级名称|等级|所需成长值|会员权益',
+'游戏名称|游戏类型|原价|会员价|最低等级|封面地址|详情链接',
+'活动名称|活动类型|参与规则|最低等级|名额|封面地址|活动链接',
+'商品名称|兑换积分|库存|最低等级|商品说明|封面地址',
+'任务名称|任务周期|完成条件|目标值|计量单位|奖励积分|奖励成长值|最低等级',
+'勋章名称|解锁条件|目标值|计量单位|图标地址',
+'手柄型号|原价|会员价|库存|最低等级|封面地址|购买链接'
+].map((s,i)=>s.split('|').concat([1,2,3,4,6].includes(i)?['开始时间','结束时间']:[]))
+const seeds=[[["破壳小鸡",0,"玩家档案：记录玩过的游戏及手柄使用时长"],["热血小鸡",100,"积分商城兑换权：兑换游戏折扣券、小鸡限定周边等\n「热血小鸡」等级头像框：社区发帖和评论时展示\n游玩周报：常玩游戏、手柄使用天数、挑战完成情况及趣味称号"],["诱惑薄鸡",300,"个性化装饰：更多头像与个人主页背景"],["精英战鸡",700,"新游试玩优先通道：每月有机会抽中新游 1–3 小时试玩资格\n社区贡献任务积分 1.5 倍：按基础规则计算"],["重装战鸡",1200,"限定任务挑战：完成指定游戏目标，获得限定头像框或主页纪念章"],["盖世鸡王",2000,"社区贡献任务积分 2 倍：按基础规则计算"],["大鸡霸",5000,"专属尊贵勋章：玩家昵称及专属编号，供收藏展示\n硬件永久折扣权益：额外 5% 让利\n进入鸡霸殿堂社群：有机会参与新游戏闭门试玩会\n专属 VIP 服务通道：手柄适配、配置调试及售后问题优先受理"]],
+[['SPIDER-MAN 2','动作 · 冒险',298,59,1],['红色沙漠','动作 · 开放世界',298,59,1],['明末：渊虚之羽','动作 · 角色扮演',298,59,1],['赛博战士','射击 · 科幻',298,59,1]],
+[['星际突围 · 试玩招募','试玩','提交报告得 200 积分与限定勋章',1,100],['最佳手柄配置评选','评选','提交配置参与投票',1,200]],
+['游戏折扣卡 9 折','手柄品牌折扣卡','摇杆帽套装','联名手柄抽签资格','手柄收纳包','年度限定徽章'].map((n,i)=>[n,[500,800,900,300,800,200][i],[100,80,30,20,50,0][i],[2,7,3,6,3,5][i]]),
+[['用手柄玩 3 款不同游戏','每周','游玩不同游戏达到 3 款',20,0,1],['分享一套手柄配置','每周','成功分享配置',30,0,1],['完成一次手柄校准','每周','校准成功',10,0,1],['完成本周有效游玩','每周','手柄游玩累计 60 分钟',0,30,1],['首次完成手柄校准','一次性','首次校准成功',0,20,1],['配置审核通过','每周','发布配置并通过审核',0,50,1],['有效试玩报告通过','一次性','提交有效报告并通过审核',0,100,1]],
+[['百小时重装战鸡','累计游玩',100,'小时'],['配置贡献者','发布手柄配置',1,'套'],['多面重装战鸡','体验不同手柄',3,'款'],['游戏探索者','游玩不同游戏',10,'款'],['年度手柄节限定','参与年度手柄节',1,'次'],['千小时传奇','累计游玩',1000,'小时']],
+[['GameSir Cyclone 2',299,239,60,2],['GameSir G7 SE',249,199,80,3]]]
+const events={
+试玩:['游戏试玩招募','试玩游戏|试玩平台:Windows,Android,iOS,多平台|体验时长（分钟）|报告截止时间|试玩奖励','已报名|已入选|已提交报告|已通过审核'],
+评选:['投票评选','评选主题|候选项（每行一项）|每人票数|评选奖励','已参与|已投票'],
+签到:['签到打卡','签到方式:连续签到,累计签到|签到天数|签到奖励','签到中|已达标|已领奖'],
+征集:['作品征集','征集主题|作品格式:图片,视频,图文,手柄配置|每人投稿上限|入选奖励','已投稿|未入选|已入选|已领奖'],
+问卷:['问卷调研','问卷链接|问卷奖励','已参与|已提交|已领奖'],
+}
+const eventType=r=>Object.hasOwn(events,r.活动类型)?events[r.活动类型]:null
+const rules={
+完成条件:{distinct_games:['手柄游玩不同游戏','款'],share:['成功分享配置','次'],calibrate:['校准成功','次'],play_minutes:['手柄累计游玩','分钟'],first_calibration:['首次校准成功','次'],approved_config:['配置审核通过','套'],approved_report:['试玩报告审核通过','份']},
+解锁条件:{play_hours:['累计游玩','小时'],publish:['发布手柄配置','套'],controllers:['体验不同手柄','款'],games:['游玩不同游戏','款'],festival:['参与年度手柄节','次']}
+}
+const legacy=new Map(seeds[4].map((r,i)=>[r[2],Object.keys(rules.完成条件)[i]]))
+seeds[0].forEach((r,i)=>r.splice(1,0,i+1))
+seeds[4].forEach((r,i)=>r.splice(3,0,[3,1,1,60,1,1,1][i],''))
+let db=seeds.map((rows,i)=>rows.map((r,j)=>Object.fromEntries([['启用',true],['排序',10*(j+1)],...schemas[i].map((k,n)=>[k,r[n]??''])])))
+try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
+db[0].forEach((r,i)=>r.等级??=i+1)
+for(const r of [...db[4],...db[5]]){
+const k='完成条件' in r?'完成条件':'解锁条件',id=legacy.get(r[k])||Object.keys(rules[k]).find(x=>rules[k][x][0]===r[k])
+if(id){r.条件编码=id;r.目标值??=Number(r[k].match(/\d+/)?.[0]||1);[r[k],r.计量单位]=rules[k][id]}
+}
+db[3].forEach(r=>r.商品ID??='sku-'+r.商品名称)
+const games=new Map([...seeds[1],...db[1].map(r=>[r.游戏名称,r.游戏类型,r.原价])].map(([n,t,v])=>[n,[t,v]]))
+function thumb(src,icon){
+const box=document.createElement('span')
+box.className='thumb'+(icon?' icon':'')
+box.textContent=icon?'☆':'暂无封面'
+if(/^(https?:\/\/|data:image\/)/i.test(src)){
+const img=new Image()
+img.alt=icon?'勋章图标':'封面';img.referrerPolicy='no-referrer'
+img.onerror=()=>box.textContent='加载失败'
+box.replaceChildren(img);img.src=src
+}
+return box
+}
+const memberPage=7,memberKey=key+'.members'
+const roster=[['10682','风行者',2680,1450],['13509','小满',5480,3200],['12036','北岸',1650,860],['18207','墨鱼',830,460],['15210','星夜',3710,1280],['17608','山雀',320,110],['18026','七月',105,90],['18241','空格键',20,20],['18407','麦浪',1200,635],['19025','白昼',520,230],['19311','青柠',60,50],['19702','阿木',0,0]]
+let members=roster.map(([id,昵称,成长值,可用积分],i)=>({会员ID:'GS'+id,昵称,成长值,可用积分,注册时间:'2026-'+String(i+1).padStart(2,'0')+'-09',启用:i!==9,记录:[]}))
+try{members=JSON.parse(localStorage.getItem(memberKey))||members}catch{}
+const levelOf=value=>db[0].findLast(x=>x.启用&&x.所需成长值<=value)
+const levelName=x=>'Lv.'+x.等级+' · '+x.等级名称
+const memberRow=r=>({会员ID:r.会员ID,昵称:r.昵称,会员等级:levelName(levelOf(r.成长值)),成长值:r.成长值,可用积分:r.可用积分,注册时间:r.注册时间,状态:status(r)})
+let p=0,idx=-1
+nav.innerHTML=[-1,memberPage,...titles.keys()].map(n=>(n===memberPage?'<div>会员专享</div>':'')+'<button data-p="'+n+'"><i>'+['▤','♢','◈','◷','▥','☑','☆','⌘','♙'][n+1]+'</i>'+(n<0?'玩家反馈':n===memberPage?'会员管理':titles[n])+'</button>').join('')
+nav.onclick=e=>{let b=e.target.closest('button');if(b)show(+b.dataset.p)}
+function show(n){
+p=n;feedback.hidden=p!==-1;el('ops').hidden=p===-1
+for(let b of nav.querySelectorAll('button'))b.classList.toggle('on',+b.dataset.p===p)
+window.scrollTo(0,0);if(p<0)return
+const people=p===memberPage
+el('orders').hidden=p!==3
+el('add').hidden=people;el('tier').hidden=!people
+el('tier').innerHTML='<option value="">全部等级</option>'+db[0].filter(x=>x.启用).map(x=>'<option value="'+x.等级+'">'+esc(levelName(x))+'</option>').join('')
+el('ot').textContent=people?'会员管理':titles[p]
+el('intro').textContent=people?'示例会员 · 等级随成长值自动调整，管理操作仅保存在当前浏览器':descriptions[p]
+el('oq').placeholder=people?'搜索会员 ID 或昵称':'搜索名称或配置内容'
+el('dump').textContent=people?'导出筛选结果':'导出全部配置'
+el('add').textContent=people?'':'＋ 新增'+names[p]
+el('tier').value=el('oq').value=el('os').value='';draw()
+}
+function cards(items){return items.map(([t,v])=>'<div class="stat"><span>'+esc(t)+'</span><strong>'+esc(v)+'</strong></div>').join('')}
+function draw(){
+const people=p===memberPage,rows=people?members:db[p],on=rows.filter(r=>r.启用).length,fields=people?['昵称','会员ID']:schemas[p],q=el('oq').value.trim().toLowerCase()
+const list=rows.filter(r=>(!people||!el('tier').value||levelOf(r.成长值).等级===+el('tier').value)&&(!el('os').value||status(r)===el('os').value)&&fields.some(k=>!k.endsWith("地址")&&String(r[k]).toLowerCase().includes(q)))
+el('dump').onclick=people?()=>download('会员列表',list.map(memberRow)):exportConfig
+el('metrics').innerHTML=cards([['全部'+(people?'会员':names[p]),rows.length],['已启用',on],['已停用',rows.length-on],['筛选结果',list.length]])
+const cols=people?['会员','会员等级','成长值','可用积分','注册时间']:[['等级','等级名称','所需成长值','会员权益'],['游戏名称','价格','最低等级','有效期'],['活动名称','参与人数','名额','最低等级','有效期'],['商品名称','兑换积分','库存','最低等级'],['任务名称','任务周期','奖励积分','奖励成长值'],['勋章名称','解锁条件','目标值'],['手柄型号','价格','库存','最低等级']][p]
+const media=fields.find(k=>k.endsWith('地址'))
+if(media)cols.unshift(media.slice(0,2))
+function cell(r,k){
+if(k===media?.slice(0,2))return ''
+if(k==='会员')return '<b>'+esc(r.昵称)+'</b><div class="muted">'+esc(r.会员ID)+'</div>'
+if(k==='会员等级')return esc(levelName(levelOf(r.成长值)))
+if(k==='参与人数')return participants(r).length
+if(k==='等级')return '<span class="rank">Lv.'+esc(r.等级)+'</span>'
+if(k==='会员权益'){const a=r[k].split('\n');return '<details><summary>'+a.length+' 项权益</summary>'+a.map(x=>'<div>'+esc(x)+'</div>').join('')+'</details>'}
+if(k==='价格')return '<b>¥'+r.会员价+'</b>　<del class="muted">¥'+r.原价+'</del><div class="muted">优惠 '+Math.round(100-100*r.会员价/r.原价)+'%</div>'
+if(k==='最低等级')return 'Lv.'+r[k]
+if(k==='有效期')return !r.开始时间&&!r.结束时间?'长期有效':(r.开始时间.replace('T',' ')||'不限')+'<br>至 '+(r.结束时间.replace('T',' ')||'不限')
+if(k===fields[0])return '<b>'+esc(r[k])+'</b><div class="muted">'+esc(r.游戏类型||eventType(r)?.[0]||r.活动类型||(r.完成条件?r.完成条件+(r.目标值?' ≥ '+r.目标值+r.计量单位:''):'')||r.商品说明||'')+'</div>'
+return esc(r[k])+(k==='目标值'?' '+esc(r.计量单位):'')
+}
+el('grid').innerHTML='<thead><tr>'+[...cols,'状态',...(p===2?['活动数据']:p===3?['兑换记录']:[]),'操作'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+list.map(r=>{let i=rows.indexOf(r);return '<tr data-i="'+i+'">'+cols.map(k=>'<td>'+cell(r,k)+'</td>').join('')+'<td><span class="badge" data-s="'+(r.启用?'已解决':'已关闭')+'">'+status(r)+'</span></td>'+(p===2?'<td nowrap><button>'+(!eventType(r)&&r.参与明细?.length?'导出历史明细':'查看数据')+'</button></td>':p===3?'<td nowrap><button>查看记录</button></td>':'')+'<td>'+(people?'<button>查看详情</button><button>管理</button>':'<button>编辑</button><button>'+(r.启用?'停用':'启用')+'</button><button class="remove">删除</button>')+'</td></tr>'}).join('')+'</tbody>'
+if(media)for(const tr of el('grid').tBodies[0].rows)tr.cells[0].append(thumb(rows[tr.dataset.i][media],p===5))
+el('opsCount').textContent=(list.length?'共 '+list.length+' 条':'暂无匹配记录')+'　·　演示配置保存在当前浏览器'
+}
+function status(r){return r.启用?'已启用':'已停用'}
+const numeric='体验时长（分钟） 每人票数 签到天数 每人投稿上限 等级 所需成长值 原价 会员价 名额 库存 兑换积分 奖励积分 奖励成长值 目标值 排序'.split(' ')
+function edit(i){
+idx=i;const r=db[p][i]||{启用:true,排序:(db[p].at(-1)?.排序||0)+10}
+const primary=el('editor').querySelector('.primary')
+primary.disabled=primary.hidden=false;primary.textContent='保存配置'
+el('et').textContent=(i<0?'新增':'编辑')+names[p]
+const renderField=k=>{
+const v=r[k]??'',num=numeric.includes(k),url=/地址|链接/.test(k),date=k.endsWith('时间'),long=/权益|规则|条件|说明/.test(k),opt=url||date||k==='商品说明'
+const choices=Object.hasOwn(rules,k)?[['','请选择条件'],...Object.values(rules[k]).map(([t])=>[t,t])]:k==='活动类型'?['',...Object.keys(events)].map(t=>[t,events[t]?.[0]||'请选择活动类型']):k==='最低等级'?db[0].map(x=>[x.等级,'Lv.'+x.等级+' · '+x.等级名称+(x.启用?'':'（已停用）')]):k==='任务周期'?['一次性','每日','每周','每月'].map(t=>[t,t]):k==='启用'?[[true,'已启用'],[false,'已停用']]:null
+let a=' name="'+k+'" '+(opt?'':'required')
+const gameField=k==='游戏名称'||k==='试玩游戏'
+if(gameField)a+=' list="games" autocomplete="off" placeholder="输入关键词或下拉选择"'
+if(k==='计量单位'||p===1&&['游戏类型','原价'].includes(k))a+=' readonly'
+const image=k.endsWith('地址'),local=image&&String(v).startsWith('data:')
+let input=choices?'<select'+a+'>'+choices.map(([x,t])=>'<option value="'+x+'" '+(v===x?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':long?'<textarea rows="'+(p?3:7)+'" '+a+'>'+esc(v)+'</textarea>':'<input '+a+' type="'+(num?'number':url?'url':date?'datetime-local':'text')+'" '+(num?'min="'+(k==='原价'?0.01:['等级','名额','兑换积分','目标值'].includes(k)?1:0)+'" step="'+(k.endsWith('价')?'0.01':'1')+'"':url?'placeholder="https://" pattern="https?://.+"':'')+' value="'+esc(local?'':v)+'">'
+if(k==='活动类型')return '<label class="wide">活动类型'+input+'</label><div id="extra"></div>'
+if(gameField)input+='<datalist id="games">'+Array.from(k==='试玩游戏'&&v&&!games.has(v)?[v,...games.keys()]:games.keys(),n=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist>'
+if(image)return '<div class="wide"><label>'+k+'（选填）'+input+'</label><div class="media"><div id="preview"></div><label>本地上传<input type="file" id="upload" accept="image/*"></label><button type="button" id="clearPic">清除</button></div></div>'
+return '<label class="'+(long||url||k===schemas[p][0]?'wide':'')+'">'+(k==='启用'?'状态':k)+(k==='排序'?'（小值在前）':k==='会员权益'?'（每行一项）':opt?'（选填）':'')+input+'</label>'
+}
+const keys=[...schemas[p],...(p?['排序']:[]),'启用']
+const section=(title,items)=>'<h3 class="wide">'+title+'</h3>'+items.map(renderField).join('')
+el('fields').innerHTML=(p===2?section('活动基础信息',keys.filter(k=>k!=='活动类型'))+section('活动类型配置',['活动类型']):keys.map(renderField).join(''))+'<div role="alert" id="err"></div>'
+const f=el('editor').elements
+if(p===2){
+const type=f.活动类型
+type.onchange=()=>{
+const spec=events[type.value],old=type.value===r.活动类型?r:{}
+el('extra').innerHTML=!spec?'<small class="wide">选择活动类型后，在这里填写该类型的专属资料。</small>':spec[1].split('|').map(item=>{
+const [k,opts]=item.split(':'),v=old[k]??'',a=' required name="'+k+'"',multi=k.startsWith('候选'),kind=numeric.includes(k)?'number':k.endsWith('时间')?'datetime-local':k.endsWith('链接')?'url':'text'
+if(k==='试玩游戏')return renderField(k)
+const control=opts?'<select'+a+'><option value="">请选择</option>'+opts.split(',').map(t=>'<option '+(v===t?'selected':'')+'>'+t+'</option>').join('')+'</select>':multi?'<textarea rows="4"'+a+'>'+esc(v)+'</textarea>':'<input'+a+' type="'+kind+'" '+(kind==='number'?'min="1"':kind==='url'?'pattern="https?://.+"':'')+' value="'+esc(v)+'">'
+return '<label class="'+(multi||kind==='url'?'wide':'')+'">'+k+control+'</label>'
+}).join('')
+}
+type.onchange()
+}
+
+if(p===1){
+const sync=()=>{
+const game=games.get(f.游戏名称.value)
+f.游戏名称.setCustomValidity(game?'':'请从游戏库选择游戏')
+;[f.游戏类型.value,f.原价.value]=game||['','']
+}
+f.游戏名称.oninput=f.游戏名称.onchange=sync;sync()
+}
+const k=p===4?'完成条件':p===5?'解锁条件':''
+if(k){
+const sync=()=>{
+const id=Object.keys(rules[k]).find(x=>rules[k][x][0]===f[k].value)
+f[k].dataset.code=id||''
+f.计量单位.value=rules[k][id]?.[1]||''
+f.目标值.readOnly=id==='first_calibration'
+if(f.目标值.readOnly)f.目标值.value=1
+}
+f[k].onchange=sync;sync()
+if(r[k]&&!f[k].value)el('err').textContent='原条件为「'+r[k]+'」，请重新选择'
+}
+const url=f.封面地址||f.图标地址
+if(url){
+const file=el('upload'),save=el('editor').querySelector('.primary')
+let version=0
+function preview(src){
+version++;save.disabled=false;el('err').textContent=''
+url.local=src?.startsWith('data:')?src:''
+url.placeholder=url.local?'已上传本地图片，输入地址可替换':'https://'
+el('preview').replaceChildren(thumb(src,p===5))
+}
+preview(r[url.name]||'')
+url.oninput=()=>{file.value='';preview(url.value)}
+el('clearPic').onclick=()=>{url.value='';url.oninput()}
+file.onchange=async()=>{
+const blob=file.files[0];if(!blob)return
+const token=++version;save.disabled=true
+try{
+const bitmap=await createImageBitmap(blob)
+if(token!==version){bitmap.close();return}
+const c=document.createElement('canvas'),scale=Math.min(1,960/Math.max(bitmap.width,bitmap.height))
+c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale))
+c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close()
+const data=c.toDataURL('image/webp',.84)
+url.value='';preview(data)
+}catch{if(token===version){file.value='';save.disabled=false;el('err').textContent='图片无法读取，请重新选择';el('err').scrollIntoView()}}
+}
+}
+el('ed').showModal();el('fields').scrollTop=0
+}
+function commit(rows){
+const next=db.slice();next[p]=rows
+if(!p){
+rows.sort((a,b)=>a.所需成长值-b.所需成长值)
+if(!rows.length||rows[0].所需成长值!==0||!rows[0].启用)return '请保留一个成长值为 0 的启用等级'
+if(new Set(rows.map(r=>r.所需成长值)).size!==rows.length)return '所需成长值不能重复'
+if(rows.some((r,i)=>i&&r.等级<=rows[i-1].等级))return '等级不能重复，且须随成长值递增'
+const ids=new Set(rows.map(r=>r.等级))
+if(db.slice(1).some(group=>group.some(r=>r.最低等级&&!ids.has(r.最低等级))))return '该等级仍被引用，请先调整其他模块的最低等级'
+}else rows.sort((a,b)=>a.排序-b.排序)
+try{localStorage.setItem(key,JSON.stringify(next))}catch{return '本地保存失败，请检查浏览器存储权限与空间'}
+db=next;draw();return ''
+}
+el('editor').onsubmit=e=>{
+e.preventDefault()
+const fail=t=>{el('err').textContent=t;el('err').scrollIntoView({block:'nearest'})}
+if(p===memberPage)return saveMember(e.target.elements,fail)
+const r={}
+for(let [k,v] of new FormData(e.target)){
+v=v.trim();if(!v&&e.target.elements.namedItem(k).required)return fail('请填写'+k)
+r[k]=k==='启用'?v==='true':numeric.includes(k)||k==='最低等级'?Number(v):k==='会员权益'?v.split('\n').map(x=>x.trim()).filter(Boolean).join('\n'):v
+}
+for(const k of ['封面地址','图标地址'])if(k in r)r[k] ||= e.target.elements[k].local
+if(p===4||p===5)r.条件编码=e.target.elements[p===4?'完成条件':'解锁条件'].dataset.code
+if(p===2){
+const old=db[2][idx]
+if(r.活动类型==='试玩'&&!games.has(r.试玩游戏)&&r.试玩游戏!==old?.试玩游戏)return fail('请从下拉列表选择试玩游戏')
+if(old?.参与明细?.length&&old.活动类型!==r.活动类型)return fail('已有参与记录，请另建活动以更换类型')
+if(old?.参与明细)r.参与明细=old.参与明细
+if(r.报告截止时间&&r.报告截止时间<r.开始时间)return fail('报告截止时间不能早于活动开始时间')
+if(r.每人票数){
+const options=r['候选项（每行一项）'].split('\n').map(x=>x.trim()).filter(Boolean)
+if(options.length<2||new Set(options).size!==options.length||r.每人票数>options.length)return fail('请填写至少两个不同候选项，每人票数不能超过候选项数')
+}
+}
+if(p===3)r.商品ID=db[3][idx]?.商品ID||crypto.randomUUID()
+const name=schemas[p][0]
+if(db[p].some((x,i)=>i!==idx&&x[name]===r[name]))return fail(name+'不能重复')
+if(r.会员价>r.原价)return fail('会员价不能高于原价')
+if(r.开始时间&&r.结束时间&&r.开始时间>=r.结束时间)return fail('结束时间须晚于开始时间')
+if(p===4&&!r.奖励积分&&!r.奖励成长值)return fail('请至少设置一项任务奖励')
+const rows=db[p].slice();rows[idx<0?rows.length:idx]=r
+const error=commit(rows);if(error)return fail(error)
+el('ed').close();notice('已保存'+titles[p]+'配置')
+}
+el('grid').onclick=e=>{
+const tr=e.target.closest('tr[data-i]');if(!tr||e.target.closest('details'))return
+const i=+tr.dataset.i,act=e.target.closest('button')?.textContent
+if(p===memberPage)return memberView(i,act==='管理')
+const rows=db[p].slice(),r=rows[i]
+if(act==='查看数据'||act==='导出历史明细')return report(i)
+if(act==='查看记录')return orders(r)
+if(!act||act==='编辑')return edit(i)
+if(act==='删除'){if(!confirm('确认删除「'+r[schemas[p][0]]+'」？'+(p?'':'其他等级编号保持不变。')))return;rows.splice(i,1)}
+else rows[i]={...r,启用:!r.启用}
+notice(commit(rows)||'已'+act)
+}
+el('oq').oninput=el('tier').onchange=el('os').onchange=draw
+el('add').onclick=()=>edit(-1)
+el('cross').onclick=el('cancelEdit').onclick=()=>el('ed').close()
+function participants(r){
+if(r.参与明细)return r.参与明细
+const j=seeds[2].findIndex(([name,type])=>name===r.活动名称&&type===r.活动类型)
+if(j<0)return []
+const stages=eventType(r)[2].split('|')
+return (j?[1,1,0,1,1]:[3,2,3,1,0,0]).slice(0,r.名额).map((n,i)=>({
+会员ID:'GS'+[10682,13509,12036,18207,15210,17608][i],
+参与时间:'2026-12-'+(20+j)+' '+(10+i)+':'+(15+i*6),
+参与内容:j?(n?'投票给「'+['竞速漂移','精准瞄准','','竞速漂移','格斗连招'][i]+'」':'尚未投票'):['已提交报名资料','已获得试玩资格','已提交 60 分钟体验报告','体验报告审核通过'][n],
+状态:stages[n]
+})).reverse()
+}
+function report(i){
+const r=db[2][i],spec=eventType(r)
+if(!spec){if(r.参与明细?.length)return download(r.活动名称+'-历史明细',r.参与明细);return notice('此类型已下线，请编辑并重新选择活动类型')}
+const stages=spec[2].split('|'),rows=participants(r)
+const totals=stages.slice(-2).map((t,j)=>[t+'人数',rows.filter(x=>stages.indexOf(x.状态)>=stages.length-2+j).length])
+if(stages.length===2)totals[0]=['待投票人数',rows.filter(x=>x.状态===stages[0]).length]
+el('figures').innerHTML=cards([['参与人数',rows.length],['参与名额',r.名额],...totals])
+details(r.活动名称+' · 活动数据',rows,['会员ID','参与时间','参与内容','状态'],!r.参与明细&&rows.length>0,stages)
+}
+el('orders').onclick=()=>orders()
+function readOrders(){
+const storage=key+'.orders'
+let all
+try{all=JSON.parse(localStorage.getItem(storage)||'[]')}catch{notice('无法读取本地兑换记录');return {all:[],demo:false}}
+const demo=!all.length
+if(demo)all=[0,2,4,1,3,5,0,2].map((j,i)=>{
+const [商品名称,price]=seeds[3][j],数量=i===1||i===6?2:1
+return {兑换单号:'DEMO-122'+(1+Math.floor(i/3))+'0'+(i+1),会员ID:'GS'+[10682,13509,12036,10682,18207,15210,17608,12036][i],商品名称,商品ID:'sku-'+商品名称,数量,消耗积分:price*数量,兑换时间:'2026-12-2'+(1+Math.floor(i/3))+' '+[10,14,19][i%3]+':'+(12+i*5)}
+})
+return {all,demo}
+}
+function orders(product){
+const {all,demo}=readOrders()
+const rows=all.filter(x=>!product||x.商品ID===product.商品ID).sort((a,b)=>Date.parse(b.兑换时间)-Date.parse(a.兑换时间))
+details((product?.商品名称||'全部商品')+' · 兑换记录',rows,['兑换单号','会员ID','商品名称','数量','消耗积分','兑换时间'],demo)
+}
+function details(title,rows,cols,demo,stages){
+const shop=!stages,q=el('memberQuery'),filter=el('stage'),dialog=el('report')
+dialog.className=shop?'shop':''
+el('eventName').textContent=title
+el('reportCols').innerHTML=cols.map(k=>'<th>'+k+'</th>').join('')
+q.placeholder=shop?'搜索兑换单号、会员 ID 或商品':'搜索会员 ID 或参与内容'
+filter.hidden=shop
+q.value=filter.value=''
+filter.innerHTML=shop?'':'<option value="">全部状态</option>'+stages.map(t=>'<option>'+t+'</option>').join('')
+let shown
+function refresh(){
+shown=rows.filter(x=>(!filter.value||x.状态===filter.value)&&(shop?[x.兑换单号,x.会员ID,x.商品名称]:[x.会员ID,x.参与内容]).join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
+if(shop){
+const valid=shown.filter(x=>!['已取消','已退款'].includes(x.状态)),sum=k=>valid.reduce((n,x)=>n+x[k],0)
+el('figures').innerHTML=cards([['订单总数',shown.length],['兑换人数',new Set(shown.map(x=>x.会员ID)).size],['有效兑换件数',sum('数量')],['净消耗积分',sum('消耗积分')]])
+}
+el('members').innerHTML=shown.map(x=>'<tr>'+cols.map(k=>'<td>'+esc(x[k])+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+cols.length+'">'+(rows.length?'无匹配记录':'暂无记录')+'</td></tr>'
+el('saveData').disabled=!shown.length
+el('dataHint').textContent=(demo?'示例数据 · ':'')+'当前 '+shown.length+' 条'+(shop&&!demo?' · 件数与积分不计历史取消和退款':'')
+}
+q.oninput=filter.onchange=refresh;refresh()
+el('saveData').onclick=()=>download((demo?'示例-':'')+title,shown.map(x=>Object.fromEntries(cols.map(k=>[k,x[k]]))))
+el('exitReport').onclick=()=>dialog.close()
+if(!dialog.open)dialog.showModal()
+}
+function memberView(i,manage){
+idx=i
+const r=members[i],primary=el('editor').querySelector('.primary')
+primary.disabled=false;primary.hidden=!manage;primary.textContent='保存调整'
+el('et').textContent=(manage?'管理会员':'会员详情')+' · '+r.昵称
+const history=(name,cols,rows)=>'<h3 class="wide">'+name+'（'+rows.length+'）</h3><div class="wide history">'+(rows.length?'<table><thead><tr>'+cols.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'暂无记录')+'</div>'
+let html='<div class="wide">'+esc(r.会员ID)+'　'+status(r)+'　注册于 '+esc(r.注册时间)+'</div>'
+if(manage){
+html+=['成长值','可用积分'].map(k=>'<label>'+k+'（调整后）<input required type="number" name="'+k+'" min="0" step="1" value="'+r[k]+'"></label>').join('')+'<label>调整后等级<input id="newLevel" readonly></label><label>会员状态<select name="启用"><option value="1">已启用</option><option value="0" '+(r.启用?'':'selected')+'>已停用</option></select></label><label class="wide">调整原因<textarea name="原因" maxlength="200" required rows="3"></textarea></label><div id="err" role="alert"></div>'
+}else{
+const match=x=>x.会员ID===r.会员ID
+const activity=db[2].flatMap(t=>participants(t).filter(match).map(x=>[x.参与时间,t.活动名称,x.参与内容,x.状态]))
+const purchases=readOrders().all.filter(match).map(x=>[x.兑换时间,x.兑换单号,x.商品名称,x.数量,x.消耗积分])
+const recent=(a,b)=>Date.parse(b[0])-Date.parse(a[0])
+html+='<div class="wide">'+esc(levelName(levelOf(r.成长值)))+'　成长值 '+r.成长值+'　可用积分 '+r.可用积分+'</div><button type="button" id="manageMember">管理会员</button>'
++history('参与活动',['时间','活动名称','参与内容','状态'],activity.sort(recent))
++history('兑换记录',['时间','兑换单号','商品','数量','消耗积分'],purchases.sort(recent))
++history('管理记录',['操作时间','调整内容','原因'],r.记录)
+}
+el('fields').innerHTML=html
+if(manage){
+const growth=el('editor').elements.成长值
+growth.oninput=()=>el('newLevel').value=growth.value&&growth.value>=0?levelName(levelOf(+growth.value)):''
+growth.oninput()
+}else el('manageMember').onclick=()=>memberView(i,true)
+if(!el('ed').open)el('ed').showModal()
+el('fields').scrollTop=0
+}
+function saveMember(f,fail){
+const old=members[idx],r={...old,启用:f.启用.value==='1'},reason=f.原因.value.trim(),changes=[]
+if(!reason)return fail('请填写调整原因')
+for(const k of ['成长值','可用积分']){
+const n=+f[k].value
+if(!Number.isSafeInteger(n)||n<0)return fail(k+'须为非负整数')
+if(n!==old[k])changes.push(k+' '+old[k]+' → '+n)
+r[k]=n
+}
+if(r.启用!==old.启用)changes.push(status(old)+' → '+status(r))
+if(!changes.length)return fail('尚未修改会员信息')
+const summary=changes.join('，')
+if(!confirm('确认调整 '+old.昵称+'（'+old.会员ID+'）？\n'+summary))return
+r.记录=[[new Date().toLocaleString('zh-CN'),summary,reason],...old.记录]
+const next=members.slice();next[idx]=r
+try{localStorage.setItem(memberKey,JSON.stringify(next))}catch{return fail('本地保存失败，请检查浏览器存储空间')}
+members=next;el('ed').close();draw();notice('会员信息已更新')
+}
+function download(name,data){
+const a=document.createElement('a');a.download=name+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+const exportConfig=()=>download('GameSir-会员专享配置',Object.fromEntries(titles.map((t,i)=>[t,db[i].map(({参与明细,...config})=>config)])))
+show(0)
+})()
+</script>
+</body></html>
