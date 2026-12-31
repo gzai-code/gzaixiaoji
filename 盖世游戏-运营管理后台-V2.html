@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盖世游戏·运营管理后台</title>
+<style>
+:root{
+  --primary:#4f46e5; --primary-hover:#4338ca; --primary-light:#eef2ff;
+  --success:#16a34a; --success-bg:#dcfce7; --warning:#d97706; --warning-bg:#fef3c7;
+  --danger:#dc2626; --danger-bg:#fee2e2; --info:#0284c7; --info-bg:#e0f2fe;
+  --ink:#111827; --ink-2:#374151; --ink-3:#6b7280; --ink-4:#9ca3af;
+  --line:#e5e7eb; --line-2:#f3f4f6; --bg:#f5f6fa; --card:#fff;
+  --sidebar:#111827; --sidebar-2:#1f2937; --radius:12px; --radius-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ============ Layout ============ */
+.app{display:flex;min-height:100vh}
+.sidebar{width:236px;flex-shrink:0;background:var(--sidebar);color:#cbd5e1;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;z-index:40;transition:transform .25s}
+.brand{height:64px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.brand .logo svg{width:19px;height:19px}
+.brand h1{font-size:14px;color:#fff;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.brand h1 span{color:#818cf8}
+.nav{padding:14px 12px;overflow-y:auto;flex:1}
+.nav-label{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;padding:12px 10px 8px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;cursor:pointer;
+  color:#cbd5e1;font-weight:500;margin-bottom:3px;transition:.15s;position:relative}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+.nav-item.active svg{opacity:1}
+.nav-item .badge{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600}
+.sidebar-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#64748b}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:14px;padding:0 26px;position:sticky;top:0;z-index:30}
+.menu-toggle{display:none;background:none;border:0;cursor:pointer;color:var(--ink-2);padding:6px}
+.menu-toggle svg{width:22px;height:22px}
+.crumb{font-size:13px;color:var(--ink-3)}
+.crumb b{color:var(--ink);font-weight:600}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-3);position:relative;transition:.15s}
+.icon-btn:hover{background:var(--line-2);color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid #fff}
+.user{display:flex;align-items:center;gap:9px;cursor:pointer}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.user-info{line-height:1.25}
+.user-info b{font-size:13px;display:block}
+.user-info small{font-size:11px;color:var(--ink-3)}
+
+.content{padding:26px;flex:1}
+.page{display:none;animation:fade .3s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h2{font-size:21px;font-weight:700;letter-spacing:-.3px}
+.page-head p{color:var(--ink-3);font-size:13px;margin-top:4px}
+
+/* ============ Stats ============ */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat-label{font-size:12px;color:var(--ink-3);font-weight:500}
+.stat-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.stat-ico svg{width:19px;height:19px}
+.stat-val{font-size:26px;font-weight:750;letter-spacing:-.5px}
+.stat-foot{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.stat-foot .up{color:var(--success);font-weight:600}
+.ic-indigo{background:var(--primary-light);color:var(--primary)}
+.ic-green{background:var(--success-bg);color:var(--success)}
+.ic-amber{background:var(--warning-bg);color:var(--warning)}
+.ic-blue{background:var(--info-bg);color:var(--info)}
+.ic-red{background:var(--danger-bg);color:var(--danger)}
+
+/* ============ Card / Table ============ */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.card-head h3{font-size:15px;font-weight:650}
+.card-head .sub{font-size:12px;color:var(--ink-3)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.search{position:relative}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-4)}
+.search input{height:36px;padding:0 12px 0 33px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  width:210px;outline:none;background:#fff;transition:.15s}
+.search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+select.filter,input.filter{height:36px;padding:0 30px 0 11px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:#fff;outline:none;cursor:pointer;color:var(--ink-2)}
+select.filter:focus{border-color:var(--primary)}
+/* dashboard time range + groups */
+.seg{display:inline-flex;background:var(--line-2);border-radius:9px;padding:3px;gap:2px}
+.seg-btn{height:30px;padding:0 13px;border:0;background:transparent;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-3);transition:.15s}
+.seg-btn:hover{color:var(--ink)}
+.seg-btn.selected{background:#fff;color:var(--primary);box-shadow:var(--shadow)}
+.group-label{font-size:13px;font-weight:700;color:var(--ink-2);margin:4px 0 12px;padding-left:10px;border-left:3px solid var(--primary)}
+.dash-custom{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:13px;color:var(--ink-3)}
+.dash-custom input[type=date]{padding:0 10px;height:36px}
+
+.btn{height:36px;padding:0 15px;border-radius:var(--radius-sm);border:1px solid var(--line);background:#fff;
+  color:var(--ink-2);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--line-2)}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn-danger{color:var(--danger);border-color:#fecaca;background:#fff}
+.btn-danger:hover{background:var(--danger-bg)}
+.btn-sm{height:30px;padding:0 10px;font-size:12.5px;border-radius:7px}
+.btn-sm svg{width:14px;height:14px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{text-align:left;font-size:12px;color:var(--ink-3);font-weight:600;padding:12px 18px;background:var(--line-2);
+  white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:13px 18px;border-bottom:1px solid var(--line-2);vertical-align:middle;font-size:13.5px}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#fafbff}
+tbody tr:last-child td{border-bottom:0}
+.cell-main{font-weight:600;color:var(--ink)}
+.cell-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.date{color:var(--ink-3);font-size:12.5px;white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink-2)}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.icon-act{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-3);transition:.15s}
+.icon-act:hover{background:var(--primary-light);color:var(--primary);border-color:#c7d2fe}
+.icon-act.del:hover{background:var(--danger-bg);color:var(--danger);border-color:#fecaca}
+.icon-act svg{width:15px;height:15px}
+
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.tag .tdot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-green{background:var(--success-bg);color:#15803d}
+.t-red{background:var(--danger-bg);color:#b91c1c}
+.t-amber{background:var(--warning-bg);color:#b45309}
+.t-blue{background:var(--info-bg);color:#0369a1}
+.t-gray{background:#f1f5f9;color:#64748b}
+.t-purple{background:#f3e8ff;color:#7e22ce}
+
+.game-thumb{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0}
+.game-cell{display:flex;align-items:center;gap:11px}
+.game-cell b{display:block;font-size:13.5px}
+.game-cell small{color:var(--ink-3);font-size:11.5px}
+
+.empty{padding:60px 20px;text-align:center;color:var(--ink-3)}
+.empty svg{width:46px;height:46px;color:var(--ink-4);margin-bottom:12px}
+.empty p{font-size:13.5px}
+
+.table-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap;gap:10px}
+.pager{display:flex;gap:5px}
+.pager button{height:30px;min-width:30px;padding:0 8px;border:1px solid var(--line);background:#fff;border-radius:7px;
+  cursor:pointer;color:var(--ink-2);font-size:12.5px}
+.pager button:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.pager button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+
+/* ============ Modal ============ */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(2px);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex;animation:fade .2s}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+.modal.wide{max-width:680px}
+/* drawer */
+.overlay.drawer{justify-content:flex-end;align-items:stretch;padding:0}
+.modal.drawer{max-width:700px;width:100%;max-height:100vh;height:100vh;border-radius:16px 0 0 16px;animation:slideIn .28s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+.modal.drawer .modal-body{flex:1;overflow-y:auto}
+@media(max-width:600px){.modal.drawer{max-width:100%}}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:17px;font-weight:700}
+.modal-head .x{width:32px;height:32px;border-radius:8px;border:0;background:var(--line-2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.modal-head .x:hover{background:var(--line)}
+.modal-head .x svg{width:18px;height:18px}
+.modal-body{padding:22px 24px;overflow-y:auto}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+#noticeFields{gap:0}
+.notice-row{display:grid;grid-template-columns:116px minmax(0,1fr) minmax(0,2fr);align-items:start;gap:16px;padding:14px 20px}
+.notice-row+.notice-row{border-top:1px solid var(--line)}
+.notice-head{padding-block:10px;color:var(--ink-3);font-size:12px;background:var(--line-2);font-weight:600}
+.notice-row small{display:block;color:var(--ink-3);font-size:11px;margin-bottom:3px}
+.notice-row b{font-size:13px;font-weight:600}
+.notice-row input,.notice-row textarea{min-width:0;width:100%}
+#noticeFields textarea{min-height:60px;line-height:1.5}
+.notice-row:focus-within{background:var(--line-2)}
+@media(max-width:900px){
+  .notice-row{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;padding:12px}
+  .notice-row>div{grid-column:1/-1}
+  .notice-row small{display:inline;margin-right:8px}
+  .notice-head span:first-child{display:none}
+}
+.field.full{grid-column:1/-1}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.field label .req{color:var(--danger)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 11px;outline:none;
+  background:#fff;transition:.15s;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.field input:disabled,#submitRefund:disabled{border-color:var(--line);background:var(--line-2);color:var(--ink-4);cursor:not-allowed}
+.check-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);cursor:pointer;font-weight:400}
+.check-line input{width:auto;margin:0}
+.id-toggle,.pv-cell .id-toggle{appearance:none;vertical-align:middle;cursor:pointer;width:40px;height:23px;background:#94a3b8;border-radius:20px;padding:3px;border:0}
+.id-toggle:checked{background:var(--primary)}
+.id-toggle:before{content:"";display:block;background:white;width:17px;height:17px;border-radius:50%;transition:transform .16s}
+.id-toggle:checked:before{transform:translateX(17px)}
+.id-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.plat-checks{display:flex;gap:16px;flex-wrap:wrap;padding:8px 0}
+.field textarea{resize:vertical;min-height:72px;line-height:1.6}
+.field .hint{font-size:11px;color:var(--ink-4)}
+.field-error{color:var(--danger);font-size:11px;display:none}
+.field.invalid input,.field.invalid select{border-color:var(--danger)}
+.field.invalid .field-error{display:block}
+
+/* refund audit */
+.audit-tip{font-size:12.5px;color:var(--ink-3);background:var(--line-2);border-radius:8px;padding:10px 12px;margin-bottom:16px}
+.audit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.audit-item{padding:12px;background:var(--card);overflow-wrap:anywhere}
+.audit-heading{font-size:14px;margin:0 0 10px}
+.audit-grid+.audit-heading{margin-top:20px}
+.audit-k{font-size:11.5px;color:var(--ink-4);margin-bottom:5px}
+.audit-v{font-size:13px;color:var(--ink);font-weight:600;line-height:1.6}
+.audit-reason{margin-top:14px;border:1px solid var(--line);border-left:3px solid var(--warning);border-radius:8px;padding:12px 14px;background:var(--card)}
+.audit-review{margin-top:12px;font-size:12px;color:var(--ink-4)}
+@media(max-width:600px){.audit-grid{grid-template-columns:1fr}}
+
+/* price matrix */
+.pv-block{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px;background:var(--line-2)}
+.pv-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.pv-name{flex:1;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;outline:none;background:#fff}
+.pv-name:focus{border-color:var(--primary)}
+.pv-sub{font-size:11px;color:var(--ink-3);margin-bottom:6px;font-weight:600}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(110px,calc(25% - 4.5px)),1fr));gap:6px;margin-bottom:9px}
+.pv-cell{text-align:center;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 5px}
+.pv-cell.perm{background:#fffbeb;border-color:#fde68a}
+.pv-cell label{display:block;font-size:10.5px;color:var(--ink-3);text-align:center;margin-bottom:4px;white-space:nowrap}
+.pv-cell.perm label{color:var(--warning);font-weight:700}
+.pv-cell span:after{content:"下架";margin-left:6px;color:var(--ink-3)}
+.pv-cell :checked+span:after{content:"上架";color:var(--primary)}
+.pv-cell input[type=number]{display:block;margin-top:4px;width:100%;height:30px;border:1px solid var(--line);border-radius:5px;text-align:center;padding:0 2px;outline:none}
+.pv-cell input:focus{border-color:var(--primary)}
+
+/* benefits editor */
+.benefits{display:flex;flex-direction:column;gap:8px}
+.benefit-row{display:flex;gap:8px;align-items:center}
+.benefit-row input{flex:1}
+.benefit-row .rm{width:32px;height:32px;flex-shrink:0;border:1px solid var(--line);background:#fff;border-radius:7px;
+  cursor:pointer;color:var(--ink-3);display:flex;align-items:center;justify-content:center}
+.benefit-row .rm:hover{background:var(--danger-bg);color:var(--danger);border-color:#fecaca}
+.benefit-row .rm svg{width:15px;height:15px}
+.link-add{color:var(--primary);font-size:12.5px;font-weight:600;cursor:pointer;background:none;border:0;
+  display:inline-flex;align-items:center;gap:5px;padding:4px 0}
+.link-add svg{width:14px;height:14px}
+
+/* method chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 13px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12.5px;
+  font-weight:600;color:var(--ink-2);transition:.15s;background:#fff}
+.chip:hover{border-color:#c7d2fe}
+.chip.selected{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
+
+/* ============ Toast ============ */
+.toasts{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{background:#fff;border-radius:10px;box-shadow:var(--shadow-lg);padding:13px 16px;display:flex;align-items:center;gap:10px;
+  font-size:13px;min-width:240px;border:1px solid var(--line);animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.toast svg{width:19px;height:19px;flex-shrink:0}
+.toast.ok svg{color:var(--success)}
+.toast.err svg{color:var(--danger)}
+.toast.info svg{color:var(--info)}
+.toast.out{animation:slideOut .25s ease forwards}
+@keyframes slideOut{to{opacity:0;transform:translateX(30px)}}
+
+/* confirm */
+.confirm-box{text-align:center;padding:8px 4px 4px}
+.confirm-box .cico{width:52px;height:52px;border-radius:50%;background:var(--danger-bg);color:var(--danger);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.confirm-box .cico svg{width:26px;height:26px}
+.confirm-box h4{font-size:16px;margin-bottom:8px}
+.confirm-box p{color:var(--ink-3);font-size:13px;line-height:1.6}
+
+/* responsive */
+.overlay-black{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+@media(max-width:960px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);position:fixed}
+  .sidebar.open{transform:none}
+  .overlay-black.show{display:block}
+  .menu-toggle{display:flex}
+  .content{padding:16px}
+  .topbar{padding:0 16px}
+  .form-grid{grid-template-columns:1fr}
+  .search input{width:100%}
+  .toolbar{width:100%;margin-left:0}
+  .search{flex:1}
+  .stat-val{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
+      <h1>盖世游戏<span>·运营管理后台</span></h1>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">工作台</div>
+      <div class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        数据概览
+      </div>
+      <div class="nav-label">业务管理</div>
+      <div class="nav-item" data-page="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16.5 9.4-1-1.7"/><path d="m21.6 11.6-1.7-1"/><path d="m13.4 6-1-1.7"/><circle cx="12" cy="12" r="3"/><path d="M20.5 15.5 19 14.6"/><path d="m15.5 20.5-.9-1.7"/><path d="m8.5 18-1 1.7"/><path d="M4.4 12.4 2.7 13"/><path d="m9.5 4.5.9-1.7"/><circle cx="12" cy="12" r="8"/></svg>
+        租号商品管理
+      </div>
+      <div class="nav-item" data-page="games">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4m-2-2v4"/><path d="M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 6v3a2 2 0 0 1-4 0"/></svg>
+        会员游戏库
+      </div>
+      <div class="nav-item" data-page="packages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+        会员套餐管理
+      </div>
+      <div class="nav-item" data-page="feedback">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 14a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM8 8h8M8 12h5"/></svg>
+        玩家反馈
+      </div>
+      <div class="nav-label">交易管理</div>
+      <div class="nav-item" data-page="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        订单管理
+      </div>
+      <div class="nav-item" data-page="refunds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M9 8l3 4 3-4m-6 5h6m-6 3h6m-3-4v6"/></svg>
+        退款管理
+        <span class="badge" id="navRefundBadge">0</span>
+      </div>
+      <div class="nav-label">数据</div>
+      <div class="nav-item" data-page="sessions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2"/></svg>
+        取号记录
+      </div>
+      <div class="nav-item" data-page="reviews">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z"/></svg>
+        租号评价
+      </div>
+      <div class="nav-label">系统</div>
+      <div class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+        平台配置
+      </div>
+    </nav>
+    <div class="sidebar-foot">© 2026 盖世游戏 · v1.0.0</div>
+  </aside>
+  <div class="overlay-black" id="overlayBlack"></div>
+
+  <!-- ============ Main ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+      <div class="crumb">后台管理 / <b id="crumbCurrent">数据概览</b></div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></button>
+        <div class="user">
+          <div class="avatar">管</div>
+          <div class="user-info"><b>管理员</b><small>超级管理员</small></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ============ Dashboard ============ -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div><h2>数据概览</h2><p>平台运营核心数据一览</p></div>
+          <div class="toolbar">
+            <div class="seg" id="dashRange">
+              <button class="seg-btn" data-r="today" onclick="setDashRange('today')">今日</button>
+              <button class="seg-btn selected" data-r="7d" onclick="setDashRange('7d')">近7天</button>
+              <button class="seg-btn" data-r="30d" onclick="setDashRange('30d')">近30天</button>
+              <button class="seg-btn" data-r="custom" onclick="setDashRange('custom')">自定义</button>
+            </div>
+          </div>
+        </div>
+        <div class="dash-custom" id="dashCustom" style="display:none">
+          <span>从</span><input type="date" id="dashFrom" class="filter"><span>至</span><input type="date" id="dashTo" class="filter">
+          <button class="btn btn-sm btn-primary" onclick="applyDashCustom()">应用</button>
+        </div>
+        <div class="group-label">租号业务</div>
+        <div class="stats" id="dashStats"></div>
+        <div class="group-label">会员业务</div>
+        <div class="stats" id="dashMemberStats"></div>
+        <div class="card">
+          <div class="card-head"><h3>各游戏租号订单统计</h3><span class="sub">按游戏汇总租号订单数据</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>订单数</th><th>总金额</th><th>退款订单</th><th>退款率</th></tr></thead>
+            <tbody id="dashGameBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ============ Products ============ -->
+      <section class="page" id="page-products">
+        <div class="page-head">
+          <div><h2>租号商品管理</h2><p>配置游戏租号方式与价格，管理上架商品</p></div>
+          <button class="btn supplier-sync" onclick="toast('暂未接入供应商目录','info')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6"/></svg>同步供应商目录</button>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>商品列表</h3><span class="sub" id="productCount"></span>
+            <div class="toolbar">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+                <input id="productSearch" placeholder="搜索游戏 / 账号" oninput="renderProducts(1)"></div>
+              <select class="filter" id="productPlatform" aria-label="支持平台" onchange="renderProducts(1)"><option value="">全部支持平台</option></select>
+              <select class="filter" id="productMethod" aria-label="租号方式" onchange="renderProducts(1)"><option value="">全部租号方式</option></select>
+              <select class="filter" id="productStatusFilter" onchange="renderProducts(1)">
+                <option value="">全部状态</option><option value="on">上架中</option><option value="off">已下架</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>支持平台</th><th>版本</th><th>租号方式</th><th>价格配置</th><th>游戏提示语</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="productBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="productFoot"></span><div class="pager" id="productPager"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ Games ============ -->
+      <section class="page" id="page-games">
+        <div class="page-head">
+          <div><h2>会员游戏库</h2><p>管理会员游戏的支持平台和上架状态</p></div>
+          <div id="gameSync"></div>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(3,1fr)" id="gameStats"></div>
+        <div class="card">
+          <div class="card-head">
+            <h3>会员游戏</h3>
+            <div class="toolbar">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+                <input id="gameSearch" placeholder="搜索游戏名称" oninput="renderGames(1)"></div>
+              <select class="filter" id="gameStatusFilter" aria-label="会员游戏状态" onchange="renderGames(1)"><option value="">全部状态</option><option value="on">上架</option><option value="off">下架</option></select>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>分类</th><th>支持平台</th><th>版本</th><th>状态</th><th>操作人</th><th>操作时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="gameBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="gameFoot"></span><div class="pager" id="gamePager"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ Packages ============ -->
+      <section class="page" id="page-packages">
+        <div class="page-head">
+          <div><h2>会员套餐管理</h2><p>配置平台会员套餐信息与价格</p></div>
+          <button class="btn btn-primary" onclick="openPackageModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增套餐</button>
+        </div>
+        <div class="card" style="padding:20px">
+          <div class="pkg-grid" id="packageGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============ Orders ============ -->
+      <section class="page" id="page-orders">
+        <div class="page-head">
+          <div><h2>订单管理</h2><p>查看租号和会员套餐订单</p></div>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(4,1fr)" id="orderStats"></div>
+        <div class="card">
+          <div class="card-head">
+            <h3>订单列表</h3><span class="sub" id="orderCount"></span>
+            <div class="toolbar">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+                <input id="orderSearch" placeholder="订单号 / 登录账号 / 游戏 / 套餐" oninput="renderOrders()"></div>
+              <select class="filter" id="orderClientFilter" onchange="renderOrders(1)">
+                <option value="">全部客户端</option><option>Windows</option><option>Mac</option><option>App</option>
+              </select>
+              <select class="filter" id="orderTypeFilter" onchange="renderOrders()">
+                <option value="">全部类型</option>
+                <option value="rent">租号</option>
+                <option value="member">会员套餐</option>
+              </select>
+              <select class="filter" id="orderStatusFilter" onchange="renderOrders(1)">
+                <option value="">全部状态</option>
+                <option value="pending">待支付</option>
+                <option value="done">已完成</option><option value="cancelled">已取消</option>
+              </select>
+              <button class="btn btn-primary" id="ordersExport" title="导出全部筛选结果">导出</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>订单号</th><th>游戏</th><th>客户端</th><th>用户账号</th><th>商品类型</th><th>商品</th><th>订单金额</th><th>下单时间</th><th>订单状态</th><th>支付时间</th></tr></thead>
+            <tbody id="orderBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="orderFoot"></span><div class="pager" id="orderPager"></div></div>
+        </div>
+      </section>
+      <section class="page" id="page-refunds">
+        <div class="page-head"><div><h2>退款管理</h2><p>审核退款申请，查询已退款和已拒绝的记录</p></div></div>
+        <div class="card">
+          <div class="card-head"><div class="seg" aria-label="退款管理页签">
+            <button class="seg-btn selected" id="auditTab" aria-pressed="true" onclick="switchRefundTab(true)">退款审核</button>
+            <button class="seg-btn" id="historyTab" aria-pressed="false" onclick="switchRefundTab(false)">退款记录</button>
+          </div><span class="sub" id="refundCount"></span>
+            <div class="toolbar">
+              <input class="filter" id="refundSearch" type="search" placeholder="订单号 / 用户账号 / 游戏 / 套餐" oninput="renderRefunds(1)">
+              <select class="filter" id="refundResult" hidden aria-label="退款结果" onchange="renderRefunds(1)"><option value="">全部退款结果</option><option value="approved">已退款</option><option value="rejected">退款已拒绝</option></select>
+              <select class="filter" id="refundMethod" hidden aria-label="退款方式" onchange="renderRefunds(1)">
+                <option value="">全部退款方式</option><option value="auto">系统自动退款</option><option value="manual">人工审核退款</option><option value="direct">直接退款</option>
+              </select>
+              <button class="btn btn-primary" id="addRefund" onclick="openAddRefund()">添加退款</button>
+              <button class="btn" id="refundsExport" title="导出全部筛选结果">导出</button>
+            </div>
+          </div>
+          <div id="refundQueues" style="padding:12px 20px;border-bottom:1px solid var(--line)">
+            <div class="seg" aria-label="审核队列">
+              <button class="seg-btn" id="serviceQueue" onclick="selectQueue(false)">待客服审核</button>
+              <button class="seg-btn" id="opsQueue" onclick="selectQueue(true)">待运营审核</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead id="refundHead"</thead>
+            <tbody id="refundBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="refundFoot"></span><div class="pager" id="refundPager"></div></div>
+        </div>
+      </section>
+      <section class="page" id="page-sessions">
+        <div class="page-head"><div><h2>取号记录</h2><p>查看每次取号的租用类型、起止时间和游戏时长</p></div></div>
+        <div class="card">
+          <div class="card-head"><h3>取号记录列表</h3><span class="sub" id="sessionCount"></span>
+            <div class="toolbar">
+              <input class="filter" id="sessionSearch" type="search" placeholder="游戏 / 用户账号 / 租用账号" oninput="renderSessions(1)">
+              <select class="filter" id="sessionType" aria-label="租用类型" onchange="renderSessions(1)"><option value="">全部租用类型</option></select>
+              <button class="btn btn-primary" id="sessionsExport" title="导出全部筛选结果">导出</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>用户账号</th><th>租用账号</th><th>租用类型</th><th>取号时间</th><th>结束时间</th><th>取号时长</th><th>游戏时长</th></tr></thead>
+            <tbody id="sessionBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="sessionFoot"></span><div class="pager" id="sessionPager"></div></div>
+        </div>
+      </section>
+      <section class="page" id="page-reviews">
+        <div class="page-head"><div><h2>租号评价</h2><p>查看玩家游玩后的体验评价与差评原因</p></div></div>
+        <div class="card">
+          <div class="card-head"><h3>评价列表</h3><span class="sub" id="reviewCount"></span>
+            <div class="toolbar">
+              <input class="filter" id="reviewSearch" type="search" placeholder="游戏 / 玩家账号 / 租用账号" oninput="renderReviews(1)">
+              <select class="filter" id="reviewRating" aria-label="评价类型" onchange="renderReviews(1)"><option value="">全部评价</option><option>好评</option><option>差评</option></select>
+              <select class="filter" id="reviewReason" aria-label="差评描述" onchange="renderReviews(1)"><option value="">全部差评原因</option></select>
+              <button class="btn btn-primary" id="reviewsExport" title="导出筛选结果的全部页面">导出评价</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>游戏</th><th>玩家账号</th><th>租用账号</th><th>取号时间</th><th>结束时间</th><th>取号时长</th><th>游戏时长</th><th>好评/差评</th><th>差评描述</th><th>评价时间</th></tr></thead>
+            <tbody id="reviewBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span id="reviewFoot"></span><div class="pager" id="reviewPager"></div></div>
+        </div>
+      </section>
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><h2>平台配置</h2><p>管理实名认证、退款时限、客服联系方式和通知模板</p></div></div>
+        <div class="card" style="max-width:760px">
+          <div class="card-head"><h3>实名认证</h3></div>
+          <table><thead><tr><th>客户端</th><th>认证状态</th><th style="text-align:right">启用实名认证</th></tr></thead><tbody id="identityRows"></tbody></table>
+        </div>
+        <div class="card" style="max-width:760px;margin-top:20px">
+          <div class="card-head"><h3>退款设置</h3></div>
+          <div style="display:flex;gap:10px;align-items:center;padding:20px;flex-wrap:wrap">
+            <label for="refundDays" style="width:10em">无理由退款时限</label>
+            <input class="filter" id="refundDays" type="number" min="0" step="1" max="9007199254740991" required placeholder="请输入天数" style="width:150px">
+            <span>天</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;padding:0 20px 20px">
+            <label for="restoreTrial" style="width:10em">体验卡退款，恢复资格</label>
+            <input type="checkbox" role="switch" class="id-toggle" id="restoreTrial">
+          </div>
+        </div>
+        <div class="card" style="max-width:760px;margin-top:20px">
+          <div class="card-head"><h3>客服</h3><div class="seg" id="supportTabs" aria-label="客服配置客户端"></div></div>
+          <div id="supportForm" style="padding:20px" hidden>
+            <div class="field">
+              <label for="supportFile">客服二维码</label>
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px">
+                <img id="supportQR" hidden width="128" height="128" style="object-fit:contain" alt="客服二维码预览">
+                <input id="supportFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewSupport(this)" hidden>
+                <button class="btn" id="supportUpload" onclick="$('#supportFile').click()">上传二维码</button>
+                <button class="btn btn-sm btn-danger" id="supportRemove" onclick="showSupportQR('')" style="display:none">移除</button>
+              </div>
+              <span class="hint">支持 PNG、JPG、WebP，最大 2 MB</span>
+            </div>
+            <div class="field" style="margin:18px 0"><label for="supportNote">说明文字</label>
+              <textarea id="supportNote" rows="3" placeholder="请输入联系客服的方式、服务时间等说明"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="max-width:760px;margin-top:20px">
+          <div class="card-head"><h3>通知设置</h3><span class="sub">按需填写，每条通知需同时填写标题和模板</span></div>
+          <div class="notice-row notice-head" aria-hidden="true"><span>通知类型</span><span>标题</span><span>模板</span></div>
+          <div id="noticeFields" class="field"></div>
+        </div>
+        <div style="max-width:760px;margin-top:20px;text-align:right">
+          <button class="btn btn-primary" id="settingsSave" disabled onclick="saveSettings()">保存</button>
+        </div>
+      </section>
+      <section class="page" id="page-feedback"><template><style>*{box-sizing:border-box}:host{font:14px/1.6 "Microsoft YaHei",sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}h1{font-size:21px;margin:0}header p{margin:5px 0;color:#89919f}button{border:1px solid #dce0e7;background:white;color:#354052;border-radius:6px;padding:8px 14px}button:hover{background:#f1f3f7}.primary{background:var(--primary);color:white;border-color:var(--primary)}.primary:hover{background:#4338ca}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}.stat{background:white;border:1px solid #e7eaf0;border-radius:9px;padding:20px 24px}.stat strong{display:block;font-size:30px;margin-top:8px}.stat span{color:#7a8494}.panel{background:white;border:1px solid #e4e8ef;border-radius:10px;overflow:hidden}.filters{display:flex;gap:12px;padding:20px;border-bottom:1px solid #e9ecf1;flex-wrap:wrap}input,select,textarea{border:1px solid #dce1e9;border-radius:6px;padding:9px 12px;background:white;color:#273345}input[type=search]{width:330px;max-width:100%}.scroll{overflow-x:auto}table{min-width:820px;width:100%;border-collapse:collapse}th{text-align:left;background:#fafbfc;color:#8490a1;font-size:12px;font-weight:500}td,th{padding:17px 20px;border-bottom:1px solid #eef0f4}tbody tr{cursor:pointer}tbody tr:hover{background:#fafbff}.subject{max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{font-size:12px;color:#9099a8}.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:5px;background:#fff2d7;color:#aa7623}.badge[data-s=已回复]{background:#e6f2ff;color:#3673b4}.badge[data-s=已解决]{background:#e3f5eb;color:#348465}.badge[data-s=已关闭]{background:#edf0f4;color:#85909e}.table-footer{padding:14px 20px;color:#8a94a3;display:flex;justify-content:space-between;align-items:center}.overlay{position:fixed;inset:0;background:#11182770;z-index:500;display:flex;justify-content:flex-end}.drawer{width:780px;max-width:96vw;background:#f8f9fb;height:100%;overflow:auto;display:flex;flex-direction:column}.drawer-head{background:white;border-bottom:1px solid #e3e7ee;padding:22px 28px;display:flex;justify-content:space-between;align-items:center}.drawer-head h2{margin:0;font-size:20px}.detail{padding:24px 28px;flex:1;overflow:auto}.msg{padding:18px 20px;background:white;border:1px solid #e2e7ef;border-radius:8px;margin:14px 0}.msg.support{border-color:#c8dcf8;background:#eef5ff}.msg header{margin:0;color:#768499;font-size:12px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.files{display:block;color:#7d8ba1;font-size:12px;margin-top:12px}.reply{padding:20px 28px;background:white;border-top:1px solid #e1e6ee}.reply textarea{width:100%;min-height:110px;resize:vertical}.reply footer{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#243347;color:white;border-radius:7px;padding:12px 24px;z-index:600}.empty{text-align:center;padding:60px;color:#8d97a5}.actions{display:flex;align-items:center;gap:10px}button:focus-visible,a:focus-visible{outline:2px solid #8ca9d4;outline-offset:2px}@media(max-width:1000px){.stats{gap:10px;grid-template-columns:repeat(2,1fr)}.stat{padding:15px}td,th{padding:12px}} </style><header><div><h1>玩家反馈</h1><p>集中处理玩家问题，跟进每一次反馈</p></div></header><div class="stats" id="stats"></div><section class="panel"><div class="filters"><input id="search" type="search" placeholder="搜索工单号、玩家、问题描述"><select id="status" aria-label="工单状态"><option value="">全部状态</option><option>处理中</option><option>已回复</option><option>已解决</option><option>已关闭</option></select><select id="category" aria-label="问题分类"><option value="">全部分类</option><option>BUG反馈</option><option>功能建议</option><option>其他问题</option></select><button class="primary" id="export" style="margin-left:auto">导出数据</button></div><div class="scroll"><table><thead><tr><th>工单 / 问题描述</th><th>玩家</th><th>分类</th><th>状态</th><th>提交时间</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty" id="empty" hidden>没有符合条件的反馈</div><div class="table-footer"><span id="count"></span><div class="actions"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></div></section></template></section>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal ============ -->
+<div class="overlay" id="overlay"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   数据层 - localStorage 持久化
+   ============================================================ */
+const KEY = 'zuhao_admin_db_v15';
+const uid = () => Math.random().toString(36).slice(2,9).toUpperCase();
+const nowStr = () => {const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());};
+const fmtDate = (d) => d ? d.replace('T',' ').slice(0,16) : '-';
+// 相对当前日期生成时间字符串，用于示例数据（daysAgo=0 为今天）
+const relTime = (daysAgo,hhmm) => {const d=new Date();d.setDate(d.getDate()-daysAgo);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${hhmm}`;};
+const dateOnly = (s) => s ? s.slice(0,10) : '';
+
+const VERSIONS = ['标准版','豪华版'];
+const RENT_CARDS=[
+  {name:'时租',tiers:['2小时','4小时','8小时','1天','2天','3天','7天'],color:'purple'},
+  {name:'共享畅玩',tiers:['永久有效'],color:'amber'}
+];
+const RENT_TIERS=RENT_CARDS.flatMap(c=>c.tiers);
+const mkPrices=(gamePrice,factor=1)=>{
+  const forever=Math.round(gamePrice*0.4*factor),at=r=>Math.max(1,Math.round(forever*r/30));
+  return {'2小时':at(.15),'4小时':at(.3),'7天':at(3.5),'永久有效':forever};
+};
+
+function rejectedExample(day){
+  return {demoRefund:true,status:'done',refund:'rejected',refundType:'manual',time:relTime(day,'09:00'),payTime:relTime(day,'09:01'),refundApplyTime:relTime(day,'11:20'),reviewTime:relTime(day,'11:40'),reviewer:'管理员'};
+}
+function autoExample(day,time){
+  const t=relTime(day,time);
+  return {demoRefund:true,status:'refunded',refund:'approved',refundType:'auto',time:t,payTime:t,refundApplyTime:t,refundTime:t};
+}
+const SEED = {
+  games: [
+    {id:'G001',name:'反恐精英2',category:'射击',icon:'🔫',color:'#fef3c7',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G002',name:'绝地求生',category:'射击',icon:'🎯',color:'#dcfce7',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G003',name:'DOTA2',category:'MOBA',icon:'⚔️',color:'#e0f2fe',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G004',name:'艾尔登法环',category:'角色扮演',icon:'🗡️',color:'#f3e8ff',member:false},
+    {id:'G005',name:'赛博朋克2077',category:'角色扮演',icon:'🌆',color:'#fee2e2',member:false},
+    {id:'G006',name:'Apex英雄',category:'射击',icon:'🎯',color:'#fef3c7',member:false},
+    {id:'G007',name:'永劫无间',category:'动作竞技',icon:'🌀',color:'#e0e7ff',member:true,operator:'管理员',opTime:'2026-12-20 10:12'},
+    {id:'G008',name:'荒野大镖客2',category:'角色扮演',icon:'🤠',color:'#f1f5f9',member:false},
+    {id:'G009',name:'彩虹六号：围攻',category:'射击',icon:'💣',color:'#e0e7ff',member:false},
+    {id:'G010',name:'GTA5',category:'动作冒险',icon:'🚗',color:'#fef3c7',member:false},
+  ],
+  products: [
+    {id:'P001',game:'荒野大镖客2',platform:'Steam',gamePrice:128,platforms:['Windows','App'],tip:'高荣誉存档，含全部武器与马匹',versions:[
+      {name:'标准版',prices:mkPrices(128)},{name:'豪华版',prices:mkPrices(128,1.6)}],sales:342,status:'on',icon:'🤠',color:'#f1f5f9'},
+    {id:'P002',game:'绝地求生',platform:'Steam',gamePrice:98,platforms:['Windows'],tip:'',versions:[
+      {name:'标准版',prices:mkPrices(98)},{name:'豪华版',prices:mkPrices(98,1.6)}],sales:891,status:'on',icon:'🎯',color:'#dcfce7'},
+    {id:'P003',game:'GTA5',platform:'Steam',gamePrice:148,platforms:['Windows','Mac','App'],tip:'在线模式全资产，支持剧情模式',versions:[
+      {name:'标准版',prices:{...mkPrices(148),'永久有效':0}},{name:'豪华版',prices:{...mkPrices(148,1.6),'永久有效':0}}],sales:210,status:'on',icon:'🚗',color:'#fef3c7'},
+    {id:'P004',game:'艾尔登法环',platform:'Steam',gamePrice:298,platforms:['Windows'],tip:'满级账号，全DLC已解锁',versions:[
+      {name:'标准版',prices:mkPrices(298)},{name:'豪华版',prices:mkPrices(298,1.6)}],sales:76,status:'on',icon:'🗡️',color:'#f3e8ff'},
+    {id:'P005',game:'赛博朋克2077',platform:'Steam',gamePrice:298,platforms:['Windows'],tip:'',versions:[
+      {name:'标准版',prices:mkPrices(298)},{name:'豪华版',prices:mkPrices(298,1.6)}],sales:520,status:'off',icon:'🌆',color:'#fee2e2'},
+    {id:'P006',game:'彩虹六号：围攻',platform:'Steam',gamePrice:168,platforms:['Windows','App'],tip:'钻石段位，全干员已解锁',versions:[
+      {name:'标准版',prices:mkPrices(168)},{name:'豪华版',prices:mkPrices(168,1.6)}],sales:158,status:'on',icon:'💣',color:'#e0e7ff'},
+  ],
+  packages: [
+    {id:'M001',name:'月度会员',price:30,validity:30,desc:'适合短期体验的玩家',benefits:['会员游戏库免费畅玩','专属折扣 9 折','每日 rent 优惠券'],status:'on',tag:'尝鲜'},
+    {id:'M002',name:'季度会员',price:78,validity:90,desc:'超值季卡，省 12 元',benefits:['会员游戏库免费畅玩','专属折扣 8.5 折','优先客服通道','每月 3 张优惠券'],status:'on',tag:'热门推荐'},
+    {id:'M003',name:'年度会员',price:268,validity:365,desc:'全年畅玩，省 92 元',benefits:['会员游戏库免费畅玩','专属折扣 8 折','专属客服 1v1','新游戏抢先体验','每月 5 张优惠券'],status:'on',tag:'超值推荐'},
+  ],
+  orders: [
+    {id:'O001',no:'RH20261220001',client:'Windows',user:'张*明',login:'zhangming01',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'1天',amount:28,pickupMinutes:26,playMinutes:19,status:'done',refund:'none',time:relTime(0,'14:32'),payTime:relTime(0,'14:33')},
+    {id:'O002',no:'RH20261220002',client:'App',user:'李*华',login:'lihua2026',game:'绝地求生',account:'无敌战神',version:'豪华版',method:'8小时',amount:8,pickupMinutes:5,playMinutes:0,status:'done',refund:'none',time:relTime(0,'15:10'),payTime:relTime(0,'15:11')},
+    {id:'O003',no:'RH20261220003',client:'Mac',user:'王*杰',login:'wangjie_88',game:'艾尔登法环',account:'满级号·全DLC',version:'豪华版',method:'7天',amount:98,status:'refunding',refund:'pending',pickupMinutes:13,playMinutes:12,reason:'账号与描述不符',time:relTime(0,'16:45'),payTime:relTime(0,'16:46'),refundApplyTime:relTime(0,'17:01')},
+    {id:'O004',no:'RH20261219001',client:'Windows',user:'赵*强',login:'zhaoqiang7',game:'GTA5',account:'在线模式·全资产',version:'标准版',method:'1天',amount:15,pickupMinutes:72,playMinutes:61,status:'done',refund:'none',time:relTime(2,'09:22'),payTime:relTime(2,'09:23')},
+    {id:'O005',no:'RH20261219002',client:'App',user:'陈*宇',login:'chenyu0512',game:'赛博朋克2077',account:'满级·全任务',version:'标准版',method:'4小时',amount:6,status:'refunded',refund:'approved',reason:'不想租了',time:relTime(4,'11:03'),payTime:relTime(4,'11:04'),refundApplyTime:relTime(4,'11:08'),reviewer:'管理员',refundType:'manual',refundRate:70,refundAmount:4.2,reviewTime:relTime(4,'11:30')},
+    {id:'O006',no:'RH20261218001',client:'Mac',user:'刘*磊',login:'liulei_9',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'标准版',method:'1天',amount:22,status:'pending',refund:'none',time:relTime(9,'20:17'),payTime:''},
+    {id:'O007',no:'RH20261218002',client:'Windows',user:'周*婷',login:'zhouting66',game:'荒野大镖客2',account:'高荣誉·全武器',version:'豪华版',method:'永久有效',amount:35,status:'refunding',refund:'pending',pickupMinutes:2,playMinutes:0,reason:'账号被封无法登录',time:relTime(15,'21:40'),payTime:relTime(15,'21:41'),refundApplyTime:relTime(15,'21:45')},
+    {id:'O008',no:'RH20261217001',client:'App',user:'吴*锋',login:'wufeng2020',game:'绝地求生',account:'无敌战神',version:'标准版',method:'8小时',amount:8,status:'cancelled',refund:'none',time:relTime(33,'13:55'),payTime:''},
+    {id:'O009',no:'RH20261221001',client:'Mac',user:'孙*浩',login:'sunhao_03',game:'GTA5',account:'在线模式·全资产',version:'豪华版',method:'30天',amount:88,pickupMinutes:90,playMinutes:80,status:'done',refund:'none',time:relTime(1,'10:15'),payTime:relTime(1,'10:16')},
+    {id:'O010',no:'RH20261221002',client:'Windows',user:'马*丽',login:'mali_77',game:'彩虹六号：围攻',account:'钻石段位·全干员',version:'豪华版',method:'7天',amount:58,pickupMinutes:45,playMinutes:35,status:'done',refund:'none',time:relTime(3,'18:42'),payTime:relTime(3,'18:43')},
+    {id:'O011',no:'RH20261221003',client:'App',user:'朱*军',login:'zhujun_5',game:'绝地求生',account:'无敌战神',version:'标准版',method:'1天',amount:12,status:'refunded',refund:'approved',reason:'账号无法登录',time:relTime(5,'20:05'),payTime:relTime(5,'20:06'),refundApplyTime:relTime(5,'20:20'),refundType:'auto',refundTime:relTime(5,'20:20')},
+    {id:'O012',no:'RH20261221004',client:'Mac',user:'胡*敏',login:'humin_12',game:'荒野大镖客2',account:'高荣誉·全武器',version:'标准版',method:'8小时',amount:12,pickupMinutes:12,playMinutes:8,status:'done',refund:'none',time:relTime(20,'12:30'),payTime:relTime(20,'12:31')},
+    {id:'O013',no:'RH20261222013',client:'Windows',user:'陆*文',login:'luwen13',game:'GTA5',version:'标准版',method:'4小时',amount:8,reason:'未能分配账号',...autoExample(1,'15:10')},
+    {id:'O014',no:'RH20261222014',client:'Windows',game:'绝地求生',version:'标准版',method:'4小时',user:'徐*浩',login:'xuhao14',amount:8,reason:'无法登录',rejectReason:'核查取号记录后确认已成功登录并游玩。',pickupMinutes:90,playMinutes:85,...rejectedExample(1)},
+    ...[
+      [15,'Windows','林*晨','linchen15','GTA5','8小时',16,21,18,'游戏运行中频繁闪退','19','19:26'],
+      [16,'Mac','赵*悦','zhaoyue16','艾尔登法环','2天',36,6,0,'登录验证超时，无法进入游戏','17','17:10'],
+      [17,'App','吴*涛','wutao17','绝地求生','4小时',8,67,65,'游戏中途掉线，无法重新连接','14','15:15'],
+      [18,'Windows','陈*星','chenxing18','赛博朋克2077','1天',22,10,9,'账号缺少商品说明中的扩展内容','12','12:15'],
+      [19,'Mac','杨*宁','yangning19','荒野大镖客2','3天',42,36,32,'云存档无法同步','09','09:42']
+    ].map(([n,client,user,login,game,method,amount,pickupMinutes,playMinutes,reason,h,end])=>({
+      id:'O0'+n,no:'RH202612270'+n,demoRefund:true,status:'refunding',refund:'pending',version:'标准版',
+      client,user,login,game,method,amount,pickupMinutes,playMinutes,reason,time:relTime(1,h+':00'),payTime:relTime(1,h+':01'),refundApplyTime:relTime(1,end)
+    })),
+  ],
+  memberOrders: [
+    {id:'MO01',no:'HY20261221001',client:'Windows',user:'张*明',login:'zhangming01',pkg:'季卡会员',amount:78,pickupMinutes:0,playMinutes:0,status:'done',refund:'none',time:relTime(0,'09:12'),payTime:relTime(0,'09:13')},
+    {id:'MO02',no:'HY20261220002',client:'App',user:'林*欣',login:'linxin_22',pkg:'周卡会员',amount:9.9,pickupMinutes:15,playMinutes:12,status:'done',refund:'none',time:relTime(1,'11:40'),payTime:relTime(1,'11:41')},
+    {id:'MO03',no:'HY20261220003',client:'Mac',user:'何*平',login:'heping_8',pkg:'月卡会员',amount:30,status:'refunding',refund:'pending',pickupMinutes:0,playMinutes:0,reason:'重复购买',time:relTime(2,'14:22'),payTime:relTime(2,'14:23'),refundApplyTime:relTime(2,'15:00')},
+    {id:'MO04',no:'HY20261219004',client:'Windows',user:'高*峰',login:'gaofeng_16',pkg:'季卡会员',amount:78,pickupMinutes:0,playMinutes:0,status:'done',refund:'none',time:relTime(4,'10:05'),payTime:relTime(4,'10:06')},
+    {id:'MO05',no:'HY20261218005',client:'App',user:'罗*静',login:'luojing_31',pkg:'周卡会员',amount:9.9,status:'refunded',refund:'approved',reason:'不需要了',time:relTime(8,'16:33'),payTime:relTime(8,'16:34'),refundApplyTime:relTime(8,'17:00'),reviewer:'管理员',refundType:'manual',refundRate:30,refundAmount:2.97,reviewTime:relTime(8,'17:20')},
+    {id:'MO06',no:'HY20261217006',client:'Mac',user:'谢*斌',login:'xiebin_09',pkg:'月卡会员',amount:30,pickupMinutes:40,playMinutes:31,status:'done',refund:'none',time:relTime(12,'20:18'),payTime:relTime(12,'20:19')},
+    {id:'MO07',no:'HY20261212007',client:'Windows',user:'唐*雪',login:'tangxue_2',pkg:'季卡会员',amount:78,pickupMinutes:82,playMinutes:73,status:'done',refund:'none',time:relTime(18,'09:50'),payTime:relTime(18,'09:51')},
+    {id:'MO08',no:'HY20261128008',client:'App',user:'冯*刚',login:'fenggang_6',pkg:'月卡会员',amount:30,pickupMinutes:2,playMinutes:0,status:'done',refund:'none',time:relTime(36,'13:07'),payTime:relTime(36,'13:08')},
+    {id:'MO09',no:'HY20261222009',client:'Mac',user:'姚*洁',login:'yaojie09',pkg:'月卡会员',amount:30,reason:'重复扣款',...autoExample(2,'12:10')},
+    {id:'MO10',no:'HY20261222010',client:'Windows',user:'刘*宇',login:'liuyu10',pkg:'季卡会员',amount:78,reason:'会员权益未到账',...autoExample(3,'10:20')},
+    {id:'MO11',no:'HY20261222011',client:'App',user:'方*宁',login:'fangning11',pkg:'月卡会员',amount:30,reason:'重复购买',rejectReason:'核对支付流水后仅查到一笔扣款。',...rejectedExample(2)},
+  ]
+};
+
+function loadDB(){
+  try{const raw=localStorage.getItem(KEY);if(raw){
+    const db=JSON.parse(raw);
+    for(const key of ['orders','memberOrders']){
+      const orders=db[key]||[];
+      if(orders.some(o=>o.id===SEED[key][0].id&&o.no===SEED[key][0].no)){
+        for(const sample of SEED[key])if(sample.demoRefund&&!orders.some(o=>o.id===sample.id||o.no===sample.no))orders.push({...sample});
+      }
+      for(const o of orders){
+        const sample=SEED[key].find(x=>x.no===o.no&&x.id===o.id);
+        if(!sample)continue;
+        if(!o.client)o.client=sample.client;
+        if(sample.pickupMinutes!=null){
+          o.playMinutes??=sample.playMinutes;
+          if(o.pickupMinutes==null||o.pickupMinutes<o.playMinutes)o.pickupMinutes=Math.max(sample.pickupMinutes,o.playMinutes);
+        }
+      }
+    }
+    for(const o of db.memberOrders||[]){
+      if(o.pkg==='月度会员')o.pkg='月卡会员';
+      if(o.pkg==='季度会员')o.pkg='季卡会员';
+    }
+    for(const p of db.packages||[]){
+      if(p.hot&&!p.tag)p.tag='热门推荐';
+      delete p.hot;
+    }
+    return db;
+  }}catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+let DB = loadDB();
+function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch{return false}}
+
+/* ============================================================
+   通用工具
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '¥'+Number(n).toLocaleString('zh-CN');
+
+function toast(msg,type='ok'){
+  const icon = type==='ok'?'<path d="M20 6 9 17l-5-5"/>':type==='err'?'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
+  const el=document.createElement('div');el.className='toast '+type;
+  el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),250)},2600);
+}
+
+let _modalOnConfirm=null;
+function openModal(title,bodyHTML,footHTML,wide=false,drawer=false,badge=""){
+  const ov=$('#overlay');
+  ov.innerHTML=`<div class="modal ${wide?'wide':''} ${drawer?'drawer':''}">
+    <div class="modal-head"><h3>${esc(title)}${badge}</h3><button class="x" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="modal-body">${bodyHTML}</div>
+    ${footHTML?`<div class="modal-foot">${footHTML}</div>`:''}</div>`;
+  ov.classList.toggle('drawer',drawer);
+  ov.classList.add('show');
+}
+function closeModal(){$('#overlay').classList.remove('show','drawer');$('#overlay').innerHTML='';_modalOnConfirm=null;}
+$('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function confirmBox(title,msg,onConfirm){
+  const body=`<div class="confirm-box"><div class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><h4>${esc(title)}</h4><p>${esc(msg)}</p></div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-danger" id="confirmYes">确认</button>`;
+  openModal('',body,foot);
+  // hide empty title head
+  $('#overlay .modal-head h3').style.display='none';
+  _modalOnConfirm=onConfirm;
+  $('#confirmYes').onclick=()=>{const fn=_modalOnConfirm;closeModal();if(fn)fn();};
+}
+
+/* pagination helper */
+function paginate(arr,page,size){
+  const total=Math.max(1,Math.ceil(arr.length/size));page=Math.min(page,total);
+  return {rows:arr.slice((page-1)*size,page*size),page,total};
+}
+function renderPager(elId,state,renderFn){
+  const el=$(elId);if(!el)return;
+  if(state.total<=1){el.innerHTML='';return;}
+  let h=`<button ${state.page===1?'disabled':''} onclick="${renderFn}(${state.page-1})">‹</button>`;
+  for(let i=1;i<=state.total;i++)h+=`<button class="${i===state.page?'active':''}" onclick="${renderFn}(${i})">${i}</button>`;
+  h+=`<button ${state.page===state.total?'disabled':''} onclick="${renderFn}(${state.page+1})">›</button>`;
+  el.innerHTML=h;
+}
+const emptyRow=(cols,msg='暂无数据')=>`<tr><td colspan="${cols}"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg><p>${esc(msg)}</p></div></td></tr>`;
+
+/* ============================================================
+   导航
+   ============================================================ */
+const pageTitles={dashboard:'数据概览',products:'租号商品管理',games:'会员游戏库',packages:'会员套餐管理',orders:'订单管理',refunds:'退款管理',sessions:'取号记录',reviews:'租号评价',feedback:'玩家反馈',settings:'平台配置'};
+const sessionKey='gamesir.rental-sessions.v1';
+function playStamp(time,m){return fmtDate(new Date(Date.parse(time.replace(' ','T'))+m*60000).toLocaleString('sv-SE'))}
+function renderSessions(p=1){
+  const q=$('#sessionSearch').value.trim().toLowerCase(),filter=$('#sessionType');
+  const sessionTypes=['体验卡','短租卡','共享畅玩'];let records=[],demo=false;
+  try{
+    const raw=localStorage.getItem(sessionKey);
+    demo=raw===null;
+    if(demo){
+      records=[[8,'gs_gta09',1,0,20],[1,'gs_pubg02',0,96],[0,'gs_rdr21',0,25],[2,'gs_ring03',1,12],[3,'gs_gta04',2,138],[9,'gs_r6_09',1,83],[11,'gs_rdr12',0,75]].map(([i,account,k,playMinutes,sessionMinutes=playMinutes])=>{
+        const {game,login,payTime}=SEED.orders[i];
+        return {game,login,account,rentalType:sessionTypes[k],startTime:playStamp(payTime,1),endTime:playStamp(payTime,sessionMinutes+1),playMinutes};
+      });
+      const member=SEED.memberOrders[0];
+      records.push({game:'反恐精英2',login:member.login,account:'gs_cs08',rentalType:'会员',startTime:playStamp(member.payTime,3),endTime:playStamp(member.payTime,48),playMinutes:45});
+    }else{
+      const data=JSON.parse(raw);
+      if(!Array.isArray(data))throw Error();
+      records=data.filter(r=>r&&typeof r==='object');
+      for(const r of records){
+        if(r.rentalType==='畅玩卡')r.rentalType='短租卡';
+        if(r.rentalType==='永久版')r.rentalType='共享畅玩';
+      }
+    }
+  }catch{toast('无法读取取号记录','error')}
+  const types=new Set([...sessionTypes,'会员',...records.map(r=>r.rentalType).filter(Boolean)]);
+  const current=filter.value;
+  filter.options.length=1;
+  for(const t of types)filter.add(new Option(t));
+  filter.value=types.has(current)?current:'';
+  const list=records.filter(r=>(!filter.value||r.rentalType===filter.value)&&[r.game,r.login,r.account].some(v=>String(v||'').toLowerCase().includes(q)))
+    .sort((a,b)=>String(b.startTime||'').localeCompare(String(a.startTime||'')));
+  const {rows,page,total}=paginate(list,p,8);
+  bindExport('sessions','取号记录',list,r=>[r.game,r.login,r.account,r.rentalType,...playTimes(r),sessionDuration(r)],demo);
+  $('#sessionCount').textContent=(demo?'示例数据 · ':'')+'共 '+list.length+' 条';
+  $('#sessionBody').innerHTML=rows.map(r=>{
+    return `<tr><td><b>${esc(r.game||'—')}</b></td>
+      <td class="mono">${esc(r.login||'—')}</td><td class="mono">${esc(r.account||'—')}</td>
+      <td><span class="tag t-blue">${esc(r.rentalType||'—')}</span></td>
+      ${playTimes(r).map(t=>`<td class="date">${esc(t)}</td>`).join('')}
+      <td class="date">${sessionDuration(r)}</td></tr>`;
+  }).join('')||emptyRow(8,'暂无符合条件的取号记录');
+  $('#sessionFoot').textContent='第 '+page+' / '+total+' 页';
+  renderPager('#sessionPager',{page,total},'renderSessions');
+}
+const reviewKey='gamesir.rental-reviews.v1';
+const reviewReasons=['登录失败','中途掉线','版本不符','存档异常','运行卡顿'];
+for(const reason of reviewReasons)$('#reviewReason').add(new Option(reason));
+function demoReviews(){
+  return [[1,'gs_pubg02',[],96],[0,'gs_rdr21',[1,4],25],[2,'gs_ring03',[2,3],12],[3,'gs_gta04',[],138],[10,'gs_pubg07',[0],0],[11,'gs_rdr12',[],75]].map(([i,account,tags,playMinutes])=>{
+    const {game,login,payTime}=SEED.orders[i];
+    return {game,login,account,startTime:playStamp(payTime,1),endTime:playStamp(payTime,playMinutes+1),playMinutes,rating:tags.length?'差评':'好评',reasons:tags.map(n=>reviewReasons[n]),time:playStamp(payTime,playMinutes+2)};
+  });
+}
+function playTimes(r){
+  const times=[r.startTime,r.endTime].map(t=>fmtDate(String(t||'—')));
+  const [start,end]=times.map(t=>Date.parse(t.replace(' ','T')));
+  return [...times,playDuration(Math.floor((end-start)/60000))];
+}
+function playDuration(m){
+  if(!Number.isSafeInteger(m)||m<0)return '—';
+  return (m>=60?Math.floor(m/60)+'小时':'')+(m%60||!m?m%60+'分钟':'');
+}
+function reviewTags(r){
+  return r.rating==='差评'&&Array.isArray(r.reasons)?reviewReasons.filter(t=>r.reasons.includes(t)):[];
+}
+function bindExport(page,title,list,row,demo=false){
+  const button=$('#'+page+'Export');
+  button.disabled=!list.length;
+  button.onclick=()=>{
+    const headers=Array.from(document.querySelectorAll('#page-'+page+' th'),el=>el.textContent).filter(t=>t!=='操作');
+    const rows=list.map(row);
+    const quote=v=>'"'+String(v??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"';
+    const csv=[headers,...rows].map(row=>row.map(v=>quote(v)).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  a.download=title+'-'+(demo?'示例-':'')+nowStr().slice(0,10)+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+}
+function sessionDuration(r){
+  return playDuration(r.status==='downloading'?0:r.playMinutes??Math.floor((Date.parse(r.endTime)-Date.parse(r.gameStartTime))/60000));
+}
+function filteredReviews(){
+  const q=$('#reviewSearch').value.trim().toLowerCase(),rating=$('#reviewRating').value,reason=$('#reviewReason').value;
+  let records,demo=false;
+  try{
+    const raw=localStorage.getItem(reviewKey);
+    demo=raw===null;
+    records=demo?demoReviews():JSON.parse(raw);
+    if(!Array.isArray(records))throw Error();
+  }catch{records=[];toast('无法读取租号评价','error')}
+  const list=records.filter(r=>r&&['好评','差评'].includes(r.rating)&&(!rating||rating===r.rating)
+    &&(!reason||r.rating==='差评'&&Array.isArray(r.reasons)&&r.reasons.includes(reason))
+    &&(!q||[r.game,r.login,r.account].some(v=>String(v).toLowerCase().includes(q))))
+    .sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+  return {list,demo};
+}
+function renderReviews(p=1){
+  const {list,demo}=filteredReviews();
+  bindExport('reviews','租号评价',list,r=>[r.game,r.login,r.account,...playTimes(r),playDuration(r.playMinutes),r.rating,reviewTags(r).join('、'),fmtDate(String(r.time||''))],demo);
+  const {rows,page,total}=paginate(list,p,8);
+  $('#reviewCount').textContent=(demo?'示例数据 · ':'')+'共 '+list.length+' 条';
+  $('#reviewBody').innerHTML=rows.map(r=>{
+    const bad=r.rating==='差评',g=DB.games.find(x=>x.name===r.game);
+    const tags=reviewTags(r);
+    return `<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${g?.color||'#eef2ff'}">${g?.icon||'🎮'}</div><b>${esc(r.game||'—')}</b></div></td>
+      <td class="mono">${esc(r.login||'—')}</td><td class="mono">${esc(r.account||'—')}</td>
+      ${playTimes(r).map(t=>`<td class="date">${esc(t)}</td>`).join('')}
+      <td class="date">${playDuration(r.playMinutes)}</td>
+      <td><span class="tag ${bad?'t-red':'t-green'}">${r.rating}</span></td>
+      <td><div style="display:flex;flex-wrap:wrap;gap:5px;min-width:145px">${tags.map(t=>`<span class="tag t-gray">${t}</span>`).join('')||'—'}</div></td>
+      <td><span class="date">${esc(fmtDate(String(r.time||'—')))}</span></td></tr>`;
+  }).join('')||emptyRow(10,'暂无符合条件的评价');
+  $('#reviewFoot').textContent='第 '+page+' / '+total+' 页';
+  renderPager('#reviewPager',{page,total},'renderReviews');
+}
+window.addEventListener('storage',e=>{
+  if(e.key===sessionKey&&$('#page-sessions').classList.contains('active'))renderSessions();
+  if(e.key===reviewKey&&$('#page-reviews').classList.contains('active'))renderReviews();
+});
+function showFeedback(){
+  const host=document.getElementById('page-feedback');
+  if(host.shadowRoot)return;
+  const root=host.attachShadow({mode:'open'});
+  root.append(host.querySelector('template').content);
+  const seed=[{"type": "游戏启动", "message": "点击开始游戏后出现黑屏，稍等后返回桌面。已尝试重新启动应用，希望协助排查。", "status": "已回复", "reply": "请先验证游戏文件完整性，并暂时停用模组后重试。若仍然黑屏，请补充系统版本和启动日志，方便进一步定位。", "attachment": "黑屏截图.png", "date": "2026-11-23 14:20", "number": "GS-FB-5"}, {"type": "账号与平台", "message": "Epic 账号绑定成功后，部分已领取游戏没有出现在游戏库中，手动同步仍未恢复。", "status": "已回复", "reply": "请确认当前授权的是领取游戏时使用的 Epic 账号，然后退出授权并重新绑定。若仍有缺失，请提供缺失游戏名称和同步时间。", "attachment": "游戏库截图.png", "date": "2026-11-23 11:05", "number": "GS-FB-6"}, {"type": "游戏启动", "message": "游戏启动后停留在加载界面。已尝试重新启动应用，仍未进入主菜单。", "status": "处理中", "reply": "", "attachment": "启动异常截图.png", "date": "2026-11-22 15:30", "number": "GS-FB-1"}, {"type": "下载与存储", "message": "希望切换默认下载目录，原磁盘空间不足。已收到路径设置的操作说明。", "status": "已回复", "reply": "", "attachment": "", "date": "2026-11-21 10:15", "number": "GS-FB-2"}, {"type": "账号与平台", "message": "绑定 Steam 后部分游戏未显示，调整游戏库访问权限并重新同步后恢复正常。", "status": "已解决", "reply": "", "attachment": "同步结果.png", "date": "2026-11-20 18:40", "number": "GS-FB-3"}, {"type": "模组", "message": "安装外观模组后角色显示异常，已补充游戏版本及模组名称，等待排查。", "status": "已关闭", "reply": "", "attachment": "模组日志.txt", "date": "2026-11-19 09:20", "number": "GS-FB-4"}];const key='gamesir.support-admin.v1';let tickets=[],page=1;const $=s=>root.querySelector(s),notice=toast;
+
+function save(){try{localStorage.setItem(key,JSON.stringify(tickets));return true}catch{notice('无法保存回复，请检查浏览器存储空间','error');return false}}
+function normalizeCategory(value){return ['BUG反馈','功能建议','其他问题'].includes(value)?value:({'游戏启动':'BUG反馈','账号与平台':'BUG反馈','下载与存储':'功能建议','模组':'BUG反馈'}[value]||'其他问题')}
+function normalize(t,i){const status=['处理中','已回复','已解决','已关闭'].includes(t.status)?t.status:'处理中';return {...t,number:String(t.number||t.id||'FB-'+Date.now()+'-'+i),type:normalizeCategory(t.type||t.category),message:String(t.message||t.description||''),status,date:String(t.date||new Date().toLocaleString('sv-SE')),nickname:String(t.nickname||t.player||'玩家'+String(i+1).padStart(3,'0')),attachment:t.attachment||(t.attachments||[]).join('、'),replies:Array.isArray(t.replies)?t.replies:[],followups:Array.isArray(t.followups)?t.followups:[]}}try{const data=JSON.parse(localStorage.getItem(key));tickets=(Array.isArray(data)?data:seed).map(normalize)}catch{tickets=seed.map(normalize)}
+function pendingFollowup(t){const last=(t.followups||[]).at(-1);if(!last)return false;const replies=t.replies||[];return !replies.some(r=>Date.parse(r.date)>=Date.parse(last.date))}const followupDemo=tickets.find(t=>t.number==='GS-FB-5');if(followupDemo&&!followupDemo.followups.length&&!followupDemo.followupDemoAdded){followupDemo.followups.push({text:'我已经验证了游戏文件，也停用了全部模组，启动后还是黑屏。接下来需要提供哪些日志？',date:'2026-11-23 16:10'});followupDemo.followupDemoAdded=true}tickets.forEach(t=>{if(pendingFollowup(t)&&!['已解决','已关闭'].includes(t.status))t.status='处理中'});const demoReplies={'GS-FB-3':'已确认游戏库同步恢复正常，Steam 游戏现已正常显示。本次问题已解决，感谢你的反馈。','GS-FB-4':'经排查，该外观模组与当前游戏版本不兼容。建议卸载该模组，并等待模组作者更新兼容版本。本次工单已关闭，如有其他问题可重新提交反馈。'};tickets.forEach(t=>{if(demoReplies[t.number]&&['已解决','已关闭'].includes(t.status)&&!t.reply&&!t.replies.length){t.replies.push({text:demoReplies[t.number],date:t.date,author:'客服'})}});
+function render(){const counts={};tickets.forEach(t=>counts[t.status]=(counts[t.status]||0)+1);$('#stats').innerHTML=[['工单总数',tickets.length],['待处理',counts['处理中']||0],['已回复',counts['已回复']||0],['已解决',counts['已解决']||0]].map(([t,n])=>'<div class="stat"><span>'+t+'</span><strong>'+n+'</strong></div>').join('');let q=$('#search').value.trim().toLowerCase(),status=$('#status').value,cat=$('#category').value;let shown=tickets.filter(t=>(!status||t.status===status)&&(!cat||t.type===cat)&&(!q||(t.number+' '+t.nickname+' '+t.message).toLowerCase().includes(q))).sort((a,b)=>(-1)*(Date.parse(a.date.replace(' ','T'))-Date.parse(b.date.replace(' ','T'))||a.number.localeCompare(b.number)));let pages=Math.max(1,Math.ceil(shown.length/8));page=Math.min(page,pages);$('#rows').innerHTML=shown.slice((page-1)*8,page*8).map(t=>'<tr tabindex="0" data-ticket="'+esc(t.number)+'"><td><strong>'+esc(t.number)+'</strong><div class="subject muted">'+esc(t.followups.at(-1)?.text||t.message)+'</div>'+(pendingFollowup(t)?'<span class="badge" style="margin-top:6px">玩家追问 · 待回复</span>':'')+'</td><td>'+esc(t.nickname)+'</td><td>'+esc(t.type)+'</td><td><span class="badge" data-s="'+t.status+'">'+t.status+'</span></td><td class="muted">'+esc(t.date)+'</td><td>查看 ›</td></tr>').join('');$('#empty').hidden=!!shown.length;$('#count').textContent='共 '+shown.length+' 条反馈';$('#page').textContent=page+' / '+pages;$('#prev').disabled=page<=1;$('#next').disabled=page>=pages;root.querySelectorAll('[data-ticket]').forEach(r=>{r.onclick=()=>open(r.dataset.ticket);r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();r.click()}}})}
+function syncClient(t){try{const data=JSON.parse(localStorage.getItem('gamesir.epic-demo.v1'));if(!data)return;const i=(data.feedback||[]).findIndex(x=>x.number===t.number);if(i>=0){data.feedback[i]={...data.feedback[i],status:t.status,reply:t.replies.at(-1)?.text||t.reply,replies:t.replies};localStorage.setItem('gamesir.epic-demo.v1',JSON.stringify(data))}}catch{}}
+function open(id){const t=tickets.find(t=>t.number===id);if(!t)return;$('.overlay')?.remove();const o=document.createElement('div');o.className='overlay';o.innerHTML='<section class="drawer" role="dialog" aria-modal="true" aria-label="反馈工单详情"><div class="drawer-head"><div><h2>'+esc(t.type)+'</h2><span class="muted">'+esc(t.number)+'</span><span class="badge" style="margin-left:12px" data-s="'+t.status+'">'+t.status+'</span></div><button id="close" aria-label="关闭详情">×</button></div><div class="detail"><div id="conversation"></div></div><form class="reply"><label for="reply-text">回复玩家</label><textarea id="reply-text" placeholder="输入回复内容，清晰说明处理建议与下一步操作" required></textarea><footer><div class="actions"><button type="submit" class="primary">发送回复</button></div></footer></form></section>';root.append(o);const replyBlocked=['已关闭','已解决'].includes(t.status);if(replyBlocked){const form=$('.reply');form.hidden=true;form.querySelectorAll('textarea,button').forEach(control=>control.disabled=true)}const messages=[{who:t.nickname,text:t.message,date:t.date,attachment:t.attachment}];if(t.reply)messages.push({who:'客服',text:t.reply,date:t.date,support:true});(t.followups||[]).forEach(x=>messages.push({who:t.nickname+' · 追问',text:x.text,date:x.date}));t.replies.forEach(x=>messages.push({who:x.author||'客服',text:x.text,date:x.date,support:true}));messages.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));$('#conversation').innerHTML=messages.map(x=>'<article class="msg '+(x.support?'support':'')+'"><header><strong>'+esc(x.who)+'</strong><span>'+esc(x.date)+'</span></header><p>'+esc(x.text)+'</p>'+(x.attachment?'<span class="files">附件：'+esc(x.attachment)+'</span>':'')+'</article>').join('');$('#close').onclick=close; o.onclick=e=>{if(e.target===o)close()};$('.reply').onsubmit=e=>{e.preventDefault();if(['已关闭','已解决'].includes(t.status)){notice('该工单'+t.status+'，无法继续回复');return}const text=$('#reply-text').value.trim();if(!text){$('#reply-text').setCustomValidity('请输入回复内容');$('#reply-text').reportValidity();return}t.replies.push({text,date:new Date().toLocaleString('sv-SE'),author:'客服'});const previous=t.status;t.status='已回复';if(!save()){t.replies.pop();t.status=previous;return}syncClient(t);render();open(id);notice('回复已保存')};$('#reply-text').oninput=e=>{e.target.setCustomValidity('')};$('#close').focus()}
+function close(){$('.overlay')?.remove()}root.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'&&$('.overlay')){const ns=[...$('.overlay').querySelectorAll('button,input,select,textarea')].filter(n=>!n.disabled);if(e.shiftKey&&root.activeElement===ns[0]){e.preventDefault();ns.at(-1).focus()}else if(!e.shiftKey&&root.activeElement===ns.at(-1)){e.preventDefault();ns[0].focus()}}});['search','status','category'].forEach(id=>$('#'+id).addEventListener(id==='search'?'input':'change',()=>{page=1;render()}));$('#prev').onclick=()=>{page--;render()};$('#next').onclick=()=>{page++;render()};$('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),feedback:tickets},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='盖世游戏-反馈工单.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};render();
+}
+function goPage(name){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  $('#crumbCurrent').textContent=pageTitles[name]||'';
+  $('#sidebar').classList.remove('open');$('#overlayBlack').classList.remove('show');
+  if(name==='dashboard')renderDashboard();
+  if(name==='products')renderProducts();
+  if(name==='games')renderGames();
+  if(name==='packages')renderPackages();
+  if(name==='orders')renderOrders();
+  if(name==='refunds'){opsQueueActive=false;switchRefundTab(true)}
+  if(name==='sessions')renderSessions();
+  if(name==='reviews')renderReviews();
+  if(name==='feedback')showFeedback();
+  if(name==='settings')renderSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>goPage(n.dataset.page)));
+$('#menuToggle').onclick=()=>{$('#sidebar').classList.add('open');$('#overlayBlack').classList.add('show');};
+$('#overlayBlack').onclick=()=>{$('#sidebar').classList.remove('open');$('#overlayBlack').classList.remove('show');};
+
+/* ============================================================
+   数据概览
+   ============================================================ */
+const dashState={range:'7d',from:'',to:''};
+function setDashRange(r){
+  dashState.range=r;
+  document.querySelectorAll('#dashRange .seg-btn').forEach(b=>b.classList.toggle('selected',b.dataset.r===r));
+  $('#dashCustom').style.display=r==='custom'?'flex':'none';
+  if(r==='custom'){
+    const t=new Date(),p=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+    const end=new Date(t),start=new Date(t);start.setDate(start.getDate()-6);
+    $('#dashFrom').value=dashState.from||iso(start);
+    $('#dashTo').value=dashState.to||iso(end);
+  }
+  renderDashboard();
+}
+function applyDashCustom(){
+  dashState.from=$('#dashFrom').value;dashState.to=$('#dashTo').value;
+  renderDashboard();toast('已应用自定义时间范围');
+}
+// 判断订单日期是否落在当前筛选范围内
+function inDashRange(o){
+  const d=dateOnly(o.time);if(!d)return false;
+  if(dashState.range==='today')return d===dateOnly(nowStr());
+  if(dashState.range==='custom')return (!dashState.from||d>=dashState.from)&&(!dashState.to||d<=dashState.to);
+  const days=dashState.range==='7d'?7:30;
+  const t=new Date();t.setHours(0,0,0,0);
+  const s=new Date(t);s.setDate(s.getDate()-(days-1));
+  const sp=n=>String(n).padStart(2,'0'),iso=x=>`${x.getFullYear()}-${sp(x.getMonth()+1)}-${sp(x.getDate())}`;
+  return d>=iso(s)&&d<=iso(t);
+}
+// 计算一组订单的核心指标
+function netPaid(o){
+  if(['cancelled','pending'].includes(o.status))return 0;
+  return o.status==='refunded'?Math.max(0,Math.round(o.amount*100)-Math.round((o.refundAmount??o.amount)*100))/100:o.amount;
+}
+function calcStats(list){
+  const total=list.length;
+  const paid=list.filter(o=>netPaid(o)>0);
+  const income=paid.reduce((s,o)=>s+Math.round(netPaid(o)*100),0)/100;
+  const users=new Set(paid.map(o=>o.login||o.user)).size;
+  const refundOrders=list.filter(o=>o.refund==='approved'||o.refund==='pending').length;
+  const rate=total?Math.round(refundOrders/total*1000)/10:0;
+  return {total,income,users,refundOrders,rate};
+}
+const statIcons={
+  income:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  orders:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  refund:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  rate:'<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M21 3v6h-6"/>'
+};
+function statCards(m){
+  return [
+    {label:'总收入',val:money(m.income),foot:'已扣除实际退款金额',ico:statIcons.income,c:'ic-green'},
+    {label:'总订单数',val:m.total,foot:'当前时间范围内订单',ico:statIcons.orders,c:'ic-blue'},
+    {label:'付费用户数',val:m.users,foot:'去重后的付费账号',ico:statIcons.users,c:'ic-indigo'},
+    {label:'退款订单',val:m.refundOrders,foot:'已退款订单',ico:statIcons.refund,c:'ic-red'},
+    {label:'退款率',val:m.rate+'%',foot:'退款订单 / 总订单数',ico:statIcons.rate,c:'ic-amber'},
+  ].map(s=>`<div class="stat"><div class="stat-top"><span class="stat-label">${s.label}</span><div class="stat-ico ${s.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg></div></div><div class="stat-val">${s.val}</div><div class="stat-foot">${s.foot}</div></div>`).join('');
+}
+function renderDashboard(){
+  const rentList=(DB.orders||[]).filter(inDashRange);
+  const memberList=(DB.memberOrders||[]).filter(inDashRange);
+  $('#dashStats').innerHTML=statCards(calcStats(rentList));
+  $('#dashMemberStats').innerHTML=statCards(calcStats(memberList));
+
+  // 按游戏汇总租号订单
+  const byGame={};
+  rentList.forEach(o=>{
+    const g=o.game||'未知游戏';
+    if(!byGame[g])byGame[g]={name:g,count:0,amount:0,refund:0};
+    const b=byGame[g];b.count++;
+    b.amount+=netPaid(o);
+    if(o.refund==='approved'||o.refund==='pending')b.refund++;
+  });
+  const gameRows=Object.values(byGame).sort((a,b)=>b.amount-a.amount);
+  $('#dashGameBody').innerHTML=gameRows.length?gameRows.map(g=>{
+    const rate=g.count?Math.round(g.refund/g.count*1000)/10:0;
+    const gi=DB.games.find(x=>x.name===g.name)||{icon:'🎮',color:'#eef2ff'};
+    return `<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${gi.color}">${gi.icon}</div><div><b>${esc(g.name)}</b></div></div></td>
+      <td>${g.count}</td>
+      <td><b style="color:var(--primary)">${money(g.amount)}</b></td>
+      <td>${g.refund>0?`<span class="tag t-red">${g.refund}</span>`:0}</td>
+      <td>${rate>0?`<span style="color:var(--danger);font-weight:600">${rate}%</span>`:'0%'}</td>
+    </tr>`;
+  }).join(''):emptyRow(5,'当前时间范围内暂无租号订单');
+}
+
+/* ============================================================
+   租号商品管理
+   ============================================================ */
+const prodState={page:1,size:6};
+const clients=['Windows','Mac','App'];
+function productTips(x){
+  return typeof x?.tip==='string'?{App:x.tip}:x?.tip||{};
+}
+function tipSummary(x){
+  const tips=productTips(x),used=clients.filter(c=>tips[c]);
+  if(!used.length)return '—';
+  const line=c=>`<div><b>${c}</b> ${esc(tips[c])}</div>`;
+  return used.length===1?line(used[0]):`<details><summary style="cursor:pointer;color:var(--primary)">查看 ${used.length} 端提示语</summary>${used.map(line).join('')}</details>`;
+}
+function identityLabel(on){
+  return `<span class="tag ${on?'t-green':'t-gray'}">${on?'已开启':'已关闭'}</span>`;
+}
+const settingsDrafts={},noticeTypes={
+  expiring:'会员通知 · 即将到期',expired:'会员通知 · 已到期',
+  trial:'游戏通知 · 试玩即将结束',refunded:'售后通知 · 退款完成',
+  rejected:'售后通知 · 退款已拒绝',reply:'问题反馈 · 已收到回复'
+};
+function initNotices(saved){
+  $('#noticeFields').innerHTML=Object.entries(noticeTypes).map(([key,label])=>{
+    const [group,event]=label.split(' · ');
+    return `<div class="notice-row" role="group" aria-label="${label}">
+      <div><small>${group}</small><b>${event}</b></div>
+      <input id="title_${key}" aria-label="${label} 标题">
+      <textarea id="body_${key}" aria-label="${label} 模板" rows="2"></textarea>
+    </div>`;
+  }).join('');
+  for(const key in noticeTypes){
+    $('#title_'+key).value=saved?.[key]?.title??'';
+    $('#body_'+key).value=saved?.[key]?.template??'';
+  }
+}
+function readNotices(){
+  const entries={};
+  for(const key in noticeTypes){
+    const a=$('#title_'+key),b=$('#body_'+key);
+    const title=a.value.trim(),template=b.value.trim();
+    if(!title&&!template)continue;
+    if(!title||!template){
+      (title?b:a).focus();
+      toast(noticeTypes[key]+'请同时填写标题和模板','error');
+      return null;
+    }
+    entries[key]={title,template};
+  }
+  return entries;
+}
+let supportClient='',supportStore;
+function supportDB(){
+  if(!supportStore)supportStore=new Promise((resolve,reject)=>{
+    const req=indexedDB.open('gamesir.customer-service',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('clients');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return supportStore;
+}
+function supportForm(){
+  return {qr:$('#supportQR').getAttribute('src')||'',note:$('#supportNote').value};
+}
+function selectSupport(c){
+  if(supportClient)settingsDrafts[supportClient]=supportForm();
+  supportClient=c;
+  $('#supportTabs').innerHTML=clients.map(p=>`<button class="seg-btn ${p===c?'selected':''}" aria-pressed="${p===c}" onclick="selectSupport('${p}')">${p}</button>`).join('');
+  const config=settingsDrafts[c];
+  showSupportQR(config.qr||'');
+  $('#supportNote').value=config.note||'';
+}
+async function renderSettings(){
+  if(supportClient)return;
+  const form=$('#supportForm');
+  form.hidden=true;
+  try{
+    const db=await supportDB();
+    if(supportClient)return;
+    const previous=JSON.parse(localStorage.getItem('gamesir.customer-service.v1'))||{};
+    const store=db.transaction('clients').objectStore('clients');
+    await Promise.all([...clients,'settings'].map(c=>new Promise((resolve,reject)=>{
+      const r=store.get(c);
+      r.onsuccess=()=>{settingsDrafts[c]=r.result||(c==='settings'?DB:{...previous});resolve()};
+      r.onerror=reject;
+    })));
+    if(supportClient)return;
+    const config=settingsDrafts.settings;
+    $('#refundDays').value=config.refundDays??3;
+    $('#restoreTrial').checked=config.restoreTrial===true;
+    $('#identityRows').innerHTML=clients.map(c=>{
+      const on=config.identityRequired?.[c]===true;
+      return `<tr><td><b>${c}</b></td><td id="state_${c}">${identityLabel(on)}</td>
+        <td style="text-align:right"><input type="checkbox" role="switch" id="identity_${c}" class="id-toggle" aria-label="${c} 实名认证" ${on?'checked':''} onchange="$('#state_${c}').innerHTML=identityLabel(this.checked)"></td></tr>`;
+    }).join('');
+    initNotices(config.notifications);
+    selectSupport(clients[0]);
+    $('#settingsSave').disabled=false;
+    form.hidden=false;
+  }catch{supportStore=null;toast('无法读取平台配置，请检查浏览器存储权限','error')}
+}
+function showSupportQR(data){
+  const img=$('#supportQR');
+  if(data)img.src=data;else img.removeAttribute('src');
+  img.hidden=!data;
+  $('#supportRemove').style.display=data?'':'none';
+  $('#supportUpload').textContent=data?'更换二维码':'上传二维码';
+}
+async function previewSupport(input){
+  const client=supportClient,file=input.files[0];if(!file)return;
+  input.value='';
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2097152)return toast('请选择 2 MB 以内的 PNG、JPG 或 WebP 图片','error');
+  const controls=['#settingsSave','#supportUpload','#supportRemove'].map(id=>$(id));
+  controls.forEach(b=>b.disabled=true);
+  try{
+    const data=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
+    });
+    const image=new Image();image.src=data;await image.decode();
+    if(client===supportClient)showSupportQR(data);else settingsDrafts[client].qr=data;
+  }catch{toast('无法读取图片，请重新选择','error')}
+  finally{controls.forEach(b=>b.disabled=false)}
+}
+async function saveSettings(){
+  const field=$('#refundDays'),btn=$('#settingsSave');
+  if(btn.disabled||!field.reportValidity())return;
+  const notices=readNotices();if(!notices)return;
+  const settings={
+    notifications:notices,refundDays:field.valueAsNumber,restoreTrial:$('#restoreTrial').checked,
+    identityRequired:Object.fromEntries(clients.map(c=>[c,$('#identity_'+c).checked]))
+  };
+  settingsDrafts[supportClient]=supportForm();
+  btn.disabled=true;
+  let tx;
+  try{
+    const db=await supportDB();
+    tx=db.transaction('clients','readwrite');
+    const store=tx.objectStore('clients');
+    store.put(settings,'settings');
+    for(const c of clients)store.put(settingsDrafts[c],c);
+    await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject});
+    toast('平台配置已保存到本机');
+  }catch{
+    try{tx?.abort()}catch{}
+    toast('保存失败，请检查浏览器存储空间','error');
+  }finally{btn.disabled=false}
+}
+for(const c of clients)$('#productPlatform').add(new Option(c));
+for(const c of RENT_CARDS)$('#productMethod').add(new Option(c.name));
+const tierOn=(v,t)=>v.prices?.[t]>0&&!v.off?.includes(t);
+function activePrices(versions){
+  return RENT_TIERS.filter(t=>versions.some(v=>tierOn(v,t)));
+}
+function renderProducts(p){
+  if(p)prodState.page=p;
+  const kw=$('#productSearch').value.trim().toLowerCase();
+  const st=$('#productStatusFilter').value;
+  const platform=$('#productPlatform').value,method=RENT_CARDS.find(c=>c.name===$('#productMethod').value);
+  const list=DB.products.filter(x=>(!st||x.status===st)&&(!kw||x.game.toLowerCase().includes(kw))
+    &&(!platform||x.platforms?.includes(platform))
+    &&(!method||activePrices(x.versions||[]).some(t=>method.tiers.includes(t))));
+  const {rows,page,total}=paginate(list,prodState.page,prodState.size);prodState.page=page;
+  $('#productCount').textContent=`共 ${list.length} 件商品`;
+  $('#productBody').innerHTML=rows.length?rows.map(x=>{
+    const statusTag=x.status==='on'?'<span class="tag t-green"><span class="tdot"></span>上架中</span>':'<span class="tag t-gray"><span class="tdot"></span>已下架</span>';
+    const vers=x.versions||[];
+    const verTags=vers.map((v,i)=>`<span class="tag ${i===0?'t-blue':'t-gray'}" style="margin:1px 3px 1px 0">${esc(v.name)}</span>`).join('');
+    const prices=vers.flatMap(v=>RENT_TIERS.filter(t=>tierOn(v,t)).map(t=>+v.prices[t]));
+    const min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;
+    const priceTxt=!prices.length?'—':min===max?money(min):`${money(min)} ~ ${money(max)}`;
+    const activeTiers=activePrices(vers);
+    const methodTags=RENT_CARDS.filter(c=>c.tiers.some(t=>activeTiers.includes(t))).map(c=>`<span class="tag t-${c.color}">${c.name}</span>`).join(' ');
+
+    return `<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${x.color}">${x.icon}</div><div><b>${esc(x.game)}</b></div></div></td>
+      <td style="white-space:nowrap">${platformTags(x.platforms)}</td>
+      <td><div style="max-width:160px">${verTags||'-'}</div></td>
+      <td>${methodTags||'—'}</td>
+      <td><b style="color:var(--primary)">${priceTxt}</b><div class="cell-sub">${activeTiers.length} 档 · 按版本定价</div></td>
+      <td><div style="min-width:128px;max-width:220px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5">${tipSummary(x)}</div></td>
+      <td>${statusTag}</td>
+      <td><div class="row-actions">
+        <button class="icon-act" title="配置版本与价格" onclick="openProductModal('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="icon-act del" title="删除" onclick="delProduct('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+      </div></td></tr>`;
+  }).join(''):emptyRow(8,'没有匹配的商品');
+  $('#productFoot').textContent=`显示 ${list.length?(page-1)*prodState.size+1:0}-${Math.min(page*prodState.size,list.length)} 条，共 ${list.length} 条`;
+  renderPager('#productPager',{page,total},'renderProducts');
+}
+
+let _editVersions=[];
+function renderVersionBlocks(){
+  const wrap=$('#f_versions');if(!wrap)return;
+  wrap.innerHTML=_editVersions.map((v,i)=>`<div class="pv-block">
+    <div class="pv-head">
+      <span class="tag t-blue">版本 ${i+1}</span>
+      <select class="pv-name" data-vi="${i}">${VERSIONS.map(n=>`<option value="${n}" ${v.name===n?'selected':''}>${n}</option>`).join('')}</select>
+      <button class="btn btn-sm btn-danger" onclick="removeVersion(${i})">移除版本</button>
+    </div>
+    ${RENT_CARDS.map(({name,tiers})=>`<div class="pv-sub">${name}</div>
+    <div class="pv-grid">
+      ${tiers.map(t=>`<div class="pv-cell${t==='永久有效'?' perm':''}"><label>${t}（元）<input type="number" min="0" step="0.01" value="${v.prices[t]??''}" data-vi="${i}" data-tier="${t}" placeholder="—" oninput="updateTier(this)"></label>
+        <input class="id-toggle" type="checkbox" role="switch" aria-label="版本${i+1} ${t}上架" ${tierOn(v,t)?'checked':''} ${v.prices[t]>0?'':'disabled'}><span></span></div>`).join('')}
+    </div>`).join('')}
+  </div>`).join('');
+}
+function addVersion(){syncVersions();const used=_editVersions.map(v=>v.name);const name=VERSIONS.find(n=>!used.includes(n))||'标准版';_editVersions.push({name,prices:{},off:[]});renderVersionBlocks();}
+function removeVersion(i){syncVersions();_editVersions.splice(i,1);renderVersionBlocks();}
+function updateTier(el){
+  const toggle=el.parentElement.nextElementSibling;
+  toggle.disabled=!(el.value>0);
+  if(toggle.disabled)toggle.checked=false;
+}
+function syncVersions(){
+  document.querySelectorAll('.pv-name[data-vi]').forEach(el=>{const i=+el.dataset.vi;if(_editVersions[i])_editVersions[i].name=el.value.trim();});
+  document.querySelectorAll('.pv-cell input[data-vi]').forEach(el=>{
+    const {vi,tier:key}=el.dataset,v=_editVersions[vi],target=v.prices;
+    v.off=v.off.filter(t=>t!==key);
+    if(el.value>0&&!el.parentElement.nextElementSibling.checked)v.off.push(key);
+    if(el.value==='')delete target[key];else target[key]=Number(el.value);
+  });
+}
+function openProductModal(id){
+  const x=DB.products.find(p=>p.id===id);if(!x)return;
+  _editVersions=(x.versions||[]).map(({name,prices,off=[]})=>({name,prices:{...prices},off:[...off]}));
+  const body=`<div class="form-grid">
+    <div class="field"><label>游戏名称 <span class="req">*</span></label><select id="f_game"><option value="">请选择游戏</option>${DB.games.map(g=>`<option value="${esc(g.name)}" ${x&&x.game===g.name?'selected':''}>${esc(g.name)}</option>`).join('')}</select><span class="field-error">请选择游戏</span></div>
+    <div class="field"><label>平台 <span class="req">*</span></label><select id="f_platform"><option value="Steam" selected>Steam</option></select></div>
+    <div class="field"><label for="f_steamAppId">steam appid</label><input id="f_steamAppId" inputmode="numeric" pattern="[0-9]+" title="请填写数字" placeholder="请输入 Steam AppID" value="${esc(x.steamAppId??'')}"></div>
+    <div class="field"><label>游戏价格（元）</label><input id="f_gamePrice" type="number" min="0" step="0.01" value="${x&&x.gamePrice!=null?x.gamePrice:''}" placeholder="如：298"><span class="hint">游戏本体售价，免费游戏填 0</span></div>
+    ${platformField(x?.platforms)}
+    <div class="field full"><b>游戏提示语</b>
+      ${clients.map(c=>`<label for="tip_${c}">${c}</label><textarea id="tip_${c}" rows="2" placeholder="输入 ${c} 端游戏提示语">${esc(productTips(x)[c]||'')}</textarea>`).join('')}
+    </div>
+    <div class="field"><label>状态</label><select id="f_status"><option value="on" ${!x||x.status==='on'?'selected':''}>上架中</option><option value="off" ${x&&x.status==='off'?'selected':''}>已下架</option></select></div>
+    <div class="field full"><label>版本与租号价格 <span class="req">*</span></label>
+      <div class="hint" style="margin-bottom:8px">填写正数价格后可上架。关闭开关保留价格，清空价格自动下架。</div>
+      <div id="f_versions"></div>
+      <button class="link-add" onclick="addVersion()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加版本</button>
+      <span class="field-error" id="verErr">请至少配置一个版本及其价格</span>
+    </div>
+  </div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveProduct('${id||''}')">保存</button>`;
+  openModal('编辑商品',body,foot,false,true);
+  renderVersionBlocks();
+}
+function saveProduct(id){
+  syncVersions();
+  const game=$('#f_game').value.trim();
+  let ok=true;
+  if(!game){$('#f_game').parentElement.classList.add('invalid');ok=false;}
+  const versions=_editVersions.filter(v=>v.name);
+  const err=$('#verErr');
+  err.style.display='none';
+  for(const el of document.querySelectorAll('.pv-cell input[data-vi]'))if(!el.reportValidity())return;
+  if(!versions.some(v=>RENT_TIERS.some(t=>v.prices[t]>0))){
+    err.textContent='请至少配置一个版本及其价格';err.style.display='block';ok=false;
+  }
+  const appId=$('#f_steamAppId');
+  if(!ok||!appId.reportValidity())return;
+  const gi=DB.games.find(g=>g.name===game)||{icon:'🎮',color:'#eef2ff'};
+  const gpRaw=$('#f_gamePrice').value.trim();
+  const gamePrice=gpRaw===''?null:Math.max(0,parseFloat(gpRaw)||0);
+  const platforms=selectedPlatforms();
+  const tip=Object.fromEntries(clients.map(c=>[c,$('#tip_'+c).value.trim()]).filter(([,v])=>v));
+  const data={game,steamAppId:appId.value,platform:$('#f_platform').value,gamePrice,platforms,tip,versions,status:$('#f_status').value,icon:gi.icon,color:gi.color};
+  const x=DB.products.find(p=>p.id===id);if(!x)return;
+  Object.assign(x,data);toast('商品已更新');
+  saveDB();closeModal();renderProducts();renderDashboard();refreshBadges();
+}
+function delProduct(id){
+  const p=DB.products.find(x=>x.id===id);
+  confirmBox('删除商品',`确定删除「${p.game}」商品吗？此操作不可撤销。`,()=>{
+    DB.products=DB.products.filter(x=>x.id!==id);saveDB();renderProducts();refreshBadges();toast('商品已删除');
+  });
+}
+
+/* ============================================================
+   会员游戏库
+   ============================================================ */
+function platformField(values=[],hint="可多选"){
+  return `<div class="field"><label>支持平台</label><div class="plat-checks">${clients.map(p=>`<label class="check-line"><input type="checkbox" class="f_supPlatform" value="${p}" ${values.includes(p)?'checked':''}> ${p}</label>`).join('')}</div><span class="hint">${hint}</span></div>`;
+}
+function platformTags(values=[]){return values.length?values.map(p=>`<span class="tag t-blue" style="margin:1px 3px 1px 0">${esc(p)}</span>`).join(''):'<span style="color:var(--ink-4)">-</span>';}
+function selectedPlatforms(){return [...document.querySelectorAll('.f_supPlatform:checked')].map(el=>el.value);}
+function editLibraryGame(id){
+  const g=DB.games.find(x=>x.id===id);
+  openModal('编辑会员游戏',`<p style="margin:0 0 14px"><b>${esc(g.name)}</b></p>`+platformField(g.memberPlatforms),
+    `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveLibraryGame('${id}')">保存</button>`);
+}
+$('#gameSync').append($('.supplier-sync').cloneNode(true));
+function saveLibraryGame(id,status){
+  const g=DB.games.find(x=>x.id===id&&x.member);
+  if(!g)return;
+  if(status)g.memberStatus=status;
+  else{g.memberPlatforms=selectedPlatforms();closeModal()}
+  g.operator='管理员';g.opTime=nowStr();
+  saveDB();renderGames();toast(status?'游戏已'+(status==='off'?'下架':'上架'):'支持平台已更新');
+}
+let gamePage=1;
+function renderGames(p=gamePage){
+  const kw=$('#gameSearch').value.trim().toLowerCase();
+  const games=DB.games.filter(g=>g.member),count=games.length,off=games.filter(g=>g.memberStatus==='off').length;
+  const status=$('#gameStatusFilter').value;
+  const list=games.filter(g=>(!status||(g.memberStatus||'on')===status)&&g.name.toLowerCase().includes(kw));
+  const {rows,page,total}=paginate(list,p,6);gamePage=page;
+  $('#gameStats').innerHTML=[
+    {label:'会员游戏',val:count,c:'ic-amber',ico:'<path d="m12 2 3 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.9 21l1.2-6.9-5-4.9 6.9-1z"/>'},
+    {label:'上架',val:count-off,c:'ic-indigo',ico:'<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 6v3a2 2 0 0 1-4 0"/>'},
+    {label:'下架',val:off,c:'ic-blue',ico:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'},
+  ].map(s=>`<div class="stat"><div class="stat-top"><span class="stat-label">${s.label}</span><div class="stat-ico ${s.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg></div></div><div class="stat-val">${s.val}</div></div>`).join('');
+
+  $('#gameBody').innerHTML=rows.length?rows.map(g=>`<tr>
+      <td><div class="game-cell"><div class="game-thumb" style="background:${g.color}">${g.icon}</div><div><b>${esc(g.name)}</b></div></div></td>
+      <td><span class="tag t-blue">${esc(g.category)}</span></td>
+      <td style="white-space:nowrap">${platformTags(g.memberPlatforms)}</td>
+      <td>${esc(g.memberVersion||'标准版')}</td>
+      <td><span class="tag ${g.memberStatus==='off'?'t-gray':'t-green'}">${g.memberStatus==='off'?'下架':'上架'}</span></td>
+      <td>${esc(g.operator||'管理员')}</td>
+      <td><span class="date">${esc(g.opTime||'-')}</span></td>
+      <td><div class="row-actions"><button class="btn btn-sm" onclick="editLibraryGame('${g.id}')">编辑</button><button class="btn btn-sm" onclick="saveLibraryGame('${g.id}','${g.memberStatus==='off'?'on':'off'}')">${g.memberStatus==='off'?'上架':'下架'}</button></div></td></tr>`).join(''):emptyRow(8,'暂无符合条件的会员游戏');
+  $('#gameFoot').textContent=`显示 ${list.length?(page-1)*6+1:0}-${Math.min(page*6,list.length)} 条，共 ${list.length} 条`;
+  renderPager('#gamePager',{page,total},'renderGames');
+}
+/* ============================================================
+   会员套餐管理
+   ============================================================ */
+function packageDays(v){
+  const m=String(v).trim().match(/^(\d+)\s*天?$/);
+  return m?Number(m[1]):null;
+}
+function renderPackages(){
+  $('#packageGrid').innerHTML=DB.packages.slice().sort((a,b)=>(a.sort??0)-(b.sort??0)).map((p,i)=>{
+    const colorList=['#6366f1','#8b5cf6','#0ea5e9','#10b981','#f59e0b'];
+    const c=colorList[i%colorList.length];
+    return `<div class="pkg-card" style="border:2px solid ${p.status==='on'?c:'#e5e7eb'};border-radius:14px;padding:20px;position:relative;background:${p.status==='on'?'#fff':'#fafafa'};${p.status==='off'?'opacity:.65':''}">
+      ${p.tag?`<span style="position:absolute;top:-1px;right:16px;background:${p.tag==='尝鲜'?'#10b981':p.tag==='超值推荐'?'#f59e0b':c};color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:0 0 8px 8px">${esc(p.tag)}</span>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div><h4 style="font-size:17px;font-weight:700">${esc(p.name)}</h4><span class="tag ${p.status==='on'?'t-green':'t-gray'}" style="margin-top:6px"><span class="tdot"></span>${p.status==='on'?'启用中':'已停用'}</span></div>
+        <div class="row-actions">
+          <button class="icon-act" title="编辑" onclick="openPackageModal('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+          <button class="icon-act del" title="删除" onclick="delPackage('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+        </div>
+      </div>
+      <div style="margin:16px 0"><span style="font-size:30px;font-weight:800;color:${c}">${money(p.price)}</span><span style="color:var(--ink-3);font-size:13px"> / ${packageDays(p.validity)!==null?packageDays(p.validity)+'天':esc(p.validity)}</span></div>
+      <p style="color:var(--ink-3);font-size:12.5px;min-height:19px">${esc(p.desc||'暂无简介')}</p>
+      <div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:14px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:9px">权益说明</div>
+        ${(p.benefits||[]).map(b=>`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:7px;color:var(--ink-2)"><svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" style="width:14px;height:14px;flex-shrink:0"><path d="M20 6 9 17l-5-5"/></svg>${esc(b)}</div>`).join('')||'<div style="font-size:12px;color:var(--ink-4)">暂无权益</div>'}
+      </div>
+    </div>`;
+  }).join('')||'<div class="empty" style="grid-column:1/-1"><p>暂无套餐，点击右上角新增</p></div>';
+}
+
+function openPackageModal(id){
+  const x=id?DB.packages.find(p=>p.id===id):null;
+  const benefits=x&&x.benefits.length?x.benefits:[''];
+  const body=`<div class="form-grid">
+    <div class="field"><label>套餐名称 <span class="req">*</span></label><input id="f_name" value="${x?esc(x.name):''}" placeholder="如：月度会员"><span class="field-error">请输入套餐名称</span></div>
+    <div class="field"><label for="f_validity">有效期（天）<span class="req">*</span></label><input id="f_validity" type="number" min="1" step="1" value="${packageDays(x?.validity)??''}" placeholder="如：30" ${x&&x.validity==='永久'?'disabled':''}><label class="check-line"><input type="checkbox" id="f_forever" ${x&&x.validity==='永久'?'checked':''} onchange="toggleForever()"> 永久有效</label><span class="field-error">请输入正整数天数或勾选永久有效</span></div>
+    <div class="field"><label>价格（元）<span class="req">*</span></label><input id="f_pprice" type="number" min="0" step="0.01" value="${x?x.price:''}" placeholder="0.00"><span class="field-error">请输入有效价格</span></div>
+    <div class="field"><label>套餐标签</label><select id="f_tag"><option value="">无标签</option>${['尝鲜','热门推荐','超值推荐'].map(t=>`<option value="${t}" ${x&&x.tag===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="field"><label for="f_sort">排序</label><input id="f_sort" type="number" step="1" value="${x?.sort??0}"><span class="hint">数值越小越靠前</span><span class="field-error">请输入整数</span></div>
+    <div class="field"><label>状态</label><select id="f_pstatus"><option value="on" ${x&&x.status==='on'?'selected':''}>启用中</option><option value="off" ${x&&x.status==='off'?'selected':''}>已停用</option></select></div>
+    <div class="field full"><label>简介</label><textarea id="f_desc" placeholder="套餐简短介绍">${x?esc(x.desc):''}</textarea></div>
+    <div class="field full"><label>权益说明</label><div class="benefits" id="f_benefits">${benefits.map((b,i)=>benefitRow(b,i)).join('')}</div>
+      <button class="link-add" onclick="addBenefit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加权益</button></div>
+  </div>`;
+  const foot=`<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" id="saveBtn">保存</button>`;
+  openModal(x?'编辑套餐':'新增套餐',body,foot);
+  $('#saveBtn').onclick=()=>{
+    const forever=$('#f_forever').checked;
+    const name=$('#f_name').value.trim(),validity=forever?'永久':$('#f_validity').valueAsNumber,price=parseFloat($('#f_pprice').value);
+    let ok=true;
+    if(!name){$('#f_name').parentElement.classList.add('invalid');ok=false;}
+    const badDays=!forever&&(!Number.isSafeInteger(validity)||validity<1);
+    $('#f_validity').parentElement.classList.toggle('invalid',badDays);
+    if(isNaN(price)||price<0){$('#f_pprice').parentElement.classList.add('invalid');ok=false;}
+    const field=$('#f_sort'),sort=Number(field.value),invalid=field.validity.badInput||!Number.isSafeInteger(sort);
+    field.parentElement.classList.toggle('invalid',invalid);
+    if(!ok||badDays||invalid)return;
+    const list=[...document.querySelectorAll('#f_benefits input')].map(i=>i.value.trim()).filter(Boolean);
+    const data={name,validity,price,sort,desc:$('#f_desc').value.trim(),benefits:list,status:$('#f_pstatus').value,tag:$('#f_tag').value};
+    if(x){Object.assign(x,data);toast('套餐已更新');}
+    else{DB.packages.push({id:uid(),...data});toast('套餐已添加');}
+    saveDB();closeModal();renderPackages();
+  };
+}
+function toggleForever(){
+  const chk=$('#f_forever').checked,inp=$('#f_validity');
+  inp.disabled=chk;
+  if(chk){inp.value='';inp.parentElement.classList.remove('invalid');}
+  else inp.focus();
+}
+function benefitRow(v,i){return `<div class="benefit-row"><input value="${esc(v)}" placeholder="输入权益内容"><button class="rm" onclick="this.parentElement.remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;}
+function addBenefit(){$('#f_benefits').insertAdjacentHTML('beforeend',benefitRow(''));}
+function delPackage(id){
+  const p=DB.packages.find(x=>x.id===id);
+  confirmBox('删除套餐',`确定删除「${p.name}」吗？此操作不可撤销。`,()=>{
+    DB.packages=DB.packages.filter(x=>x.id!==id);saveDB();renderPackages();toast('套餐已删除');
+  });
+}
+
+/* ============================================================
+   订单管理
+   ============================================================ */
+const orderStatusMap={
+  pending:{text:'待支付',cls:'t-gray'},done:{text:'已完成',cls:'t-green'},
+  cancelled:{text:'已取消',cls:'t-gray'}
+};
+const refundStatusMap={none:'',pending:'退款审核中',approved:'已同意退款',rejected:'退款已拒绝'};
+function orderStatus(o){return orderStatusMap[o.status]||{text:'未知',cls:'t-gray'};}
+
+function allOrders(){
+  return [
+    ...(DB.orders||[]).map(o=>({...o,_type:'rent'})),
+    ...(DB.memberOrders||[]).filter(o=>['周卡会员','月卡会员','季卡会员'].includes(o.pkg)).map(o=>({...o,_type:'member'}))];
+}
+function findOrder(id){
+  return (DB.orders||[]).find(x=>x.id===id)||(DB.memberOrders||[]).find(x=>x.id===id);
+}
+function goodsText(o){return o.pkg||[o.version||'标准版',o.method].filter(Boolean).join(' · ');}
+function orderGoods(o){return esc(goodsText(o))}
+function renderOrders(p){
+  if(p)orderState.page=p;
+  const kw=$('#orderSearch').value.trim().toLowerCase();
+  const st=$('#orderStatusFilter').value;
+  const tp=$('#orderTypeFilter').value,client=$('#orderClientFilter').value;
+  const all=allOrders().filter(o=>(!o.refund||o.refund==='none')&&!['refunding','refunded'].includes(o.status));
+  let list=all.filter(o=>(!client||o.client===client)&&(!tp||o._type===tp)&&(!st||o.status===st)&&(!kw||o.no.toLowerCase().includes(kw)||(o.login||'').toLowerCase().includes(kw)||(o.user||'').includes(kw)||(o.game||o.pkg||'').toLowerCase().includes(kw)));
+  list=[...list].sort((a,b)=>b.time.localeCompare(a.time));
+  const {rows,page,total}=paginate(list,orderState.page,orderState.size);orderState.page=page;
+
+  bindExport('orders','订单管理',list,o=>[o.no,o.game,o.client,o.login,o.pkg?'会员套餐':'租号',goodsText(o),o.amount,fmtDate(o.time),orderStatus(o).text,o.payTime?fmtDate(o.payTime):'未支付']);
+  $('#orderStats').innerHTML=[
+    {label:'全部订单',val:all.length,c:'ic-indigo',ico:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'},
+    {label:'已完成',val:all.filter(o=>o.status==='done').length,c:'ic-green',ico:'<path d="M20 6 9 17l-5-5"/>'},
+    {label:'待支付',val:all.filter(o=>o.status==='pending').length,c:'ic-blue',ico:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+    {label:'已取消',val:all.filter(o=>o.status==='cancelled').length,c:'ic-red',ico:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'},
+  ].map(s=>`<div class="stat"><div class="stat-top"><span class="stat-label">${s.label}</span><div class="stat-ico ${s.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.ico}</svg></div></div><div class="stat-val">${s.val}</div></div>`).join('');
+
+  $('#orderBody').innerHTML=rows.length?rows.map(o=>{
+    const stt=orderStatus(o);
+    const isM=o._type==='member';
+    const gi=DB.games.find(g=>g.name===o.game)||{icon:'🎮',color:'#eef2ff'};
+    const typeTag=isM?'<span class="tag t-purple">会员套餐</span>':'<span class="tag t-blue">租号</span>';
+    const gameCell=isM?'<span style="color:var(--ink-4)">—</span>':`<div class="game-cell"><div class="game-thumb" style="background:${gi.color}">${gi.icon}</div><div><b>${esc(o.game)}</b></div></div>`;
+    return `<tr>
+      <td><div class="cell-main mono">${esc(o.no)}</div></td>
+      <td>${gameCell}</td>
+      <td>${esc(o.client||'—')}</td>
+      <td><div class="cell-main mono">${esc(o.login||'-')}</div></td>
+      <td>${typeTag}</td>
+      <td>${orderGoods(o)}</td>
+      <td><b style="color:var(--primary)">${money(o.amount)}</b></td>
+      <td><span class="date">${esc(fmtDate(o.time))}</span></td>
+      <td><span class="tag ${stt.cls}"><span class="tdot"></span>${stt.text}</span></td>
+      <td><span class="date">${o.payTime?esc(fmtDate(o.payTime)):'<span style="color:var(--ink-4)">未支付</span>'}</span></td>
+    </tr>`;
+  }).join(''):emptyRow(10,'没有匹配的订单');
+  $('#orderCount').textContent=`共 ${list.length} 条订单`;
+  $('#orderFoot').textContent=`显示 ${list.length?(page-1)*orderState.size+1:0}-${Math.min(page*orderState.size,list.length)} 条，共 ${list.length} 条`;
+  renderPager('#orderPager',{page,total},'renderOrders');
+  refreshBadges();
+}
+
+function refundMethod(o){
+  return o.refundType||(o.reviewTime?'manual':'');
+}
+function refundTag(o){
+  const type=refundMethod(o);
+  return type==='direct'?'<span class="tag t-green">直接退款</span>':type==='auto'?'<span class="tag t-blue">系统自动退款</span>':type==='manual'?'<span class="tag t-purple">人工审核退款</span>':'—';
+}
+function refundAmount(o){return o.refund==='rejected'?0:o.refundAmount??o.amount}
+function refundValue(o){
+  return money(refundAmount(o))+(o.refundRate?` <span class="cell-sub">(${Number(o.refundRate)}%)</span>`:'');
+}
+function reviewerCells(o,detail=false){
+  const manual=refundMethod(o)==='manual';
+  const by=manual&&o.reviewer?esc(o.reviewer):'—',at=manual&&o.reviewTime?esc(fmtDate(o.reviewTime)):'—';
+  return detail?`<div class="audit-review">审核人：${by}　审核时间：${at}</div>`:`<td>${by}</td><td class="date">${at}</td>`;
+}
+function refundDate(o){return o.refund==='rejected'?'—':o.refundTime||o.reviewTime||''}
+function refundResult(o){return o.refund==='rejected'?'退款已拒绝':'已退款'}
+let auditMode=true,refundPage=1,opsQueueActive=false;
+function selectQueue(ops){
+  opsQueueActive=ops;
+  $('#refundSearch').value='';
+  renderRefunds(1);
+}
+function switchRefundTab(audit){
+  auditMode=audit;
+  $('#refundQueues').hidden=!audit;
+  $('#addRefund').style.display=audit?'':'none';
+  for(const [id,active] of [['#auditTab',audit],['#historyTab',!audit]]){
+    $(id).classList.toggle('selected',active);
+    $(id).setAttribute('aria-pressed',active);
+  }
+  $('#refundSearch').value='';
+  for(const el of [$('#refundMethod'),$('#refundResult')]){el.hidden=audit;el.value=''}
+  renderRefunds(1);
+}
+function renderRefunds(p=refundPage){
+  const cols=['订单号','游戏','客户端','用户账号','商品类型','商品','订单金额'];
+  const orders=allOrders(),ops=auditMode&&opsQueueActive;
+  if(auditMode){
+    for(const [id,label,flag] of [['#serviceQueue','待客服审核',false],['#opsQueue','待运营审核',true]]){
+      const el=$(id),active=flag===ops;
+      el.textContent=label+' '+orders.filter(o=>o.refund==='pending'&&!!o.transfer===flag).length;
+      el.classList.toggle('selected',active);
+      el.setAttribute('aria-pressed',active);
+    }
+    cols.push('退款原因','申请时间',...(ops?['转交人','转交原因','转交时间']:[]),'操作');
+  }
+  else cols.push('退款金额','退款原因','退款方式','退款结果','审核人','审核时间','退款时间','拒绝原因','操作');
+  $('#refundHead').innerHTML='<tr>'+cols.map(t=>t==='操作'?'<th style="text-align:right">操作</th>':'<th>'+t+'</th>').join('')+'</tr>';
+  const date=o=>auditMode?o.refundApplyTime||'':refundDate(o);
+  const sortTime=o=>ops?o.transfer.time:o.refund==='rejected'?o.reviewTime||'':date(o);
+  const q=$('#refundSearch').value.trim().toLowerCase(),type=$('#refundMethod').value;
+  const result=$('#refundResult').value;
+  const list=orders.filter(o=>(auditMode?o.refund==='pending'&&!!o.transfer===ops:
+    (o.status==='refunded'||o.refund==='rejected')&&(!type||type===refundMethod(o))&&(!result||(result==='rejected')===(o.refund==='rejected')))
+    &&[o.no,o.login,o.user,o.game,o.pkg].some(v=>String(v||'').toLowerCase().includes(q)))
+    .sort((a,b)=>sortTime(b).localeCompare(sortTime(a)));
+  const {rows,page,total}=paginate(list,p,8);
+  refundPage=page;
+  const btn=$('#refundsExport');
+  btn.style.display=auditMode?'none':'';
+  if(!auditMode)bindExport('refunds','退款记录',list,o=>{
+    const method=refundMethod(o),manual=method==='manual';
+    return [o.no,o.game||'—',o.client||'—',o.login||'—',o.pkg?'会员套餐':'租号',goodsText(o),o.amount,refundAmount(o),o.reason,method==='direct'?'直接退款':manual?'人工审核退款':method==='auto'?'系统自动退款':'—',refundResult(o),manual?o.reviewer||'—':'—',manual?fmtDate(o.reviewTime):'—',fmtDate(refundDate(o)),o.rejectReason||'—'];
+  });
+  $('#refundCount').textContent=(auditMode?'待审核 ':'共 ')+list.length+' 笔';
+  $('#refundBody').innerHTML=rows.map(o=>`<tr>
+    <td class="mono">${esc(o.no)}</td>
+    <td>${esc(o.game||'—')}</td><td>${esc(o.client||'—')}</td><td class="mono">${esc(o.login||'—')}</td>
+    <td>${o.pkg?'会员套餐':'租号'}</td><td>${orderGoods(o)}</td>
+    <td>${money(o.amount)}</td>${auditMode?'':`<td><b>${refundValue(o)}</b></td>`}
+    <td style="max-width:220px;white-space:normal;overflow-wrap:anywhere">${esc(o.reason||'—')}</td>
+    ${auditMode?'':`<td>${refundTag(o)}</td><td><span class="tag ${o.refund==='rejected'?'t-red':'t-green'}">${refundResult(o)}</span></td>`}
+    ${auditMode?'':reviewerCells(o)}
+    <td class="date">${esc(fmtDate(date(o)))}</td>
+    ${ops?`<td>${esc(o.transfer.by)}</td><td>${esc(o.transfer.reason)}</td><td class="date">${esc(o.transfer.time)}</td>`:''}
+    ${auditMode?'':`<td style="max-width:220px;white-space:normal;overflow-wrap:anywhere">${esc(o.rejectReason||'—')}</td>`}
+    <td><div class="row-actions"><button class="btn btn-sm ${auditMode?'btn-primary':''}" onclick="openRefundAudit('${o.id}')">${auditMode?'退款审核':'查看详情'}</button></div></td>
+  </tr>`).join('')||emptyRow(cols.length,auditMode?'暂无待审核的退款申请':'暂无符合条件的退款记录');
+  $('#refundFoot').textContent='第 '+page+' / '+total+' 页';
+  renderPager('#refundPager',{page,total},'renderRefunds');
+}
+const refundRates=[100,90,80,70,60,50,40,30],auditRates=refundRates.filter(n=>n!==90&&n!==50);
+const auditItem=(k,v)=>`<div class="audit-item"><div class="audit-k">${k}</div><div class="audit-v">${v}</div></div>`;
+function refundOrderInfo(o){
+  const isM=!!o.pkg;
+  return `<h4 class="audit-heading">订单信息</h4>
+    <div class="audit-grid">
+      ${auditItem('订单号',`<span class="mono">${esc(o.no)}</span>`)}
+      ${auditItem('用户账号',esc(o.login||'—'))}
+      ${auditItem('游戏',esc(o.game||'—'))}
+      ${auditItem('商品类型',isM?'<span class="tag t-purple">会员套餐</span>':'<span class="tag t-blue">租号</span>')}
+      ${auditItem('商品',orderGoods(o))}
+      ${auditItem('订单金额',`<b style="color:var(--primary)">${money(o.amount)}</b>`)}
+      ${auditItem('支付时间',o.payTime?esc(fmtDate(o.payTime)):'—')}
+      ${auditItem('取号时长',playDuration(o.pickupMinutes))}
+      ${auditItem('游戏时长',playDuration(o.playMinutes))}
+    </div>`;
+}
+function refundFields(rates=auditRates){return `<div class="field" style="margin-top:18px">
+      <label for="refundChoice">退款金额 <span class="req">*</span></label>
+      <select id="refundChoice" required><option value="">请选择</option>${rates.map(n=>`<option value="${n}">${n}%</option>`).join('')}<option value="custom">自定义金额</option></select>
+      <input id="refundCustom" type="text" inputmode="decimal" aria-label="自定义退款金额（元）" placeholder="输入退款金额（元）" hidden>
+      <span id="refundPreview" role="status"></span></div>`}
+function openAddRefund(){
+  openModal('添加退款',`<div class="field"><label for="refundNo">订单号</label>
+    <input id="refundNo" autocomplete="off" placeholder="输入或粘贴完整订单号" oninput="lookupRefund()"></div>
+    <div id="refundMatch" aria-live="polite" style="margin-top:16px"></div>
+    <div id="newReason" style="display:none;margin-top:16px" class="field">
+      ${refundFields(refundRates)}<label for="refundReason">退款原因</label><textarea id="refundReason" rows="3"></textarea></div>`,
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" id="submitRefund" disabled onclick="submitRefundRequest()">提交退款</button>',true);
+  $('#refundNo').focus();
+}
+function lookupRefund(){
+  const no=$('#refundNo').value.trim().toUpperCase();
+  const o=no&&allOrders().find(x=>x.no.toUpperCase()===no);
+  const msg=!o?(no?'未找到订单，请核对完整订单号':''):
+    o.status==='refunded'||o.refund==='approved'?'订单已退款，不能重复提交':
+    o.status==='refunding'||o.refund==='pending'?'订单正在审核中，不能重复提交':
+    o.refund&&o.refund!=='none'?'该订单已有退款记录':
+    o.status!=='done'||!o.payTime?'仅支持已支付的已完成订单':'';
+  const ok=!!o&&!msg,box=$('#refundMatch');
+  if(box.dataset.no!==no){
+    $('#refundReason').value=$('#refundChoice').value=$('#refundCustom').value='';
+    $('#refundCustom').hidden=true;
+    $('#refundPreview').textContent='';
+  }
+  if(ok)$('#refundChoice').onchange=$('#refundCustom').oninput=()=>refundSelection(o);
+  box.dataset.no=no;
+  box.innerHTML=(o?refundOrderInfo(o):'')+(msg?'<p class="audit-tip" style="margin-top:12px">'+esc(msg)+'</p>':'');
+  $('#newReason').style.display=ok?'flex':'none';
+  $('#submitRefund').disabled=!ok;
+  return ok?findOrder(o.id):null;
+}
+function submitRefundRequest(){
+  const o=lookupRefund();
+  if(!o)return;
+  const payment=refundSelection(o,true);
+  if(!payment)return;
+  const prev={...o},time=nowStr();
+  Object.assign(o,payment,{status:'refunded',refund:'approved',refundType:'direct',refundApplyTime:time,refundTime:time,operator:$('.user-info b').textContent.trim(),reason:$('#refundReason').value.trim()});
+  if(!saveDB()){
+    for(const k in o)if(!(k in prev))delete o[k];
+    Object.assign(o,prev);toast('保存失败，请检查浏览器存储空间','error');return;
+  }
+  closeModal();switchRefundTab(false);refreshBadges();renderDashboard();toast('已保存直接退款记录');
+}
+function openTransfer(id){
+  const o=findOrder(id);
+  if(o?.refund!=='pending'||o.transfer)return;
+  openModal('转交运营审核',`<div class="audit-tip">订单号　${esc(o.no)}　 ·　${esc(o.login||'—')}</div>
+    <div class="field"><label for="transferReason">转交原因 <span class="req">*</span></label>
+    <select id="transferReason" required><option value="">请选择转交原因</option>
+    ${['游戏时长存在争议','账号异常或封禁','商品与描述不符','用户投诉或特殊诉求','疑似恶意退款','其他'].map(v=>'<option>'+v+'</option>').join('')}</select></div>
+    <div class="field" style="margin-top:16px"><label for="transferNote">情况说明 <span class="req">*</span></label>
+    <textarea id="transferNote" rows="4" required placeholder="请说明已核实的情况及需要运营判断的问题"></textarea>
+    <span class="hint">仅内部可见。转交后保留原申请时间，无需选择退款金额。</span></div>`,
+    '<button class="btn" id="backToAudit">取消</button><button class="btn btn-primary" id="sendTransfer">确认转交</button>');
+  $('#backToAudit').onclick=()=>openRefundAudit(id);
+  $('#sendTransfer').onclick=()=>{
+    const reason=$('#transferReason'),note=$('#transferNote');
+    note.value=note.value.trim();
+    if(!reason.reportValidity()||!note.reportValidity())return;
+    if(o.refund!=='pending'||o.transfer)return;
+    o.transfer={reason:reason.value,note:note.value,by:$('.user-info b').textContent.trim(),time:nowStr()};
+    if(!saveDB()){delete o.transfer;toast('转交保存失败，请重试','error');return}
+    closeModal();renderRefunds();toast('已转交运营审核');
+  };
+}
+function transferInfo(t){
+  if(!t)return '';
+  return `<h4 class="audit-heading" style="margin-top:20px">转交信息</h4>
+    <div class="audit-grid">${auditItem('转交人',esc(t.by))+auditItem('转交时间',esc(t.time))+auditItem('转交原因',esc(t.reason))}</div>
+    <div class="audit-reason"><div class="audit-k">情况说明 · 仅内部可见</div><div class="audit-v" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.note)}</div></div>`;
+}
+function refundHistory(o){
+  const events=[],t=o.transfer;
+  if(o.refundType==='direct')events.push([o.refundTime,o.operator,'直接退款 '+money(refundAmount(o))]);
+  else{
+    if(o.refundApplyTime)events.push([o.refundApplyTime,o.login||'用户','提交退款申请']);
+    if(t)events.push([t.time,t.by,'转交运营审核 · '+t.reason]);
+    if(o.refund!=='pending'){
+      const action=o.refund==='rejected'?'拒绝退款':'退款完成 '+money(refundAmount(o));
+      events.push([o.reviewTime||o.refundTime,refundMethod(o)==='auto'?'系统':o.reviewer,(o.auditStage?o.auditStage+' · ':'')+action]);
+    }
+  }
+  return events.length?`<h4 class="audit-heading" style="margin-top:20px">处理记录</h4>
+    ${events.reverse().map(([at,by,action])=>`<div style="border-top:1px solid var(--line);padding:10px 0;font-size:13px;overflow-wrap:anywhere">
+    <span class="audit-k">${esc(at||'—')}</span>　<b>${esc(by||'—')}</b>　${esc(action)}</div>`).join('')}`:'';
+}
+function openRefundAudit(id){
+  const o=findOrder(id);
+  if(!o||(o.refund==='none'&&o.status!=='refunded')){toast('该订单暂无退款申请','info');return;}
+  const body=`
+    ${o.refund!=='pending'||o.transfer?'':'<div class="audit-tip">请核实申请信息后处理，转交运营时无需选择退款金额</div>'}
+    ${refundOrderInfo(o)}
+    <h4 class="audit-heading">退款信息</h4>
+    <div class="audit-review">申请时间　${o.refundApplyTime?esc(fmtDate(o.refundApplyTime)):'—'}</div>
+    ${o.status==='refunded'?`<div class="audit-grid" style="margin-top:12px">${auditItem('退款方式',refundTag(o))+auditItem('退款金额',refundValue(o))+auditItem('退款时间',esc(fmtDate(refundDate(o))))}</div>`:''}
+    <div class="audit-reason"><div class="audit-k">退款原因</div><div class="audit-v">${esc(o.reason||'未填写')}</div></div>
+    ${o.rejectReason?`<div class="audit-reason"><div class="audit-k">拒绝原因</div><div class="audit-v" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(o.rejectReason)}</div></div>`:''}
+    ${transferInfo(o.transfer)}
+    ${refundHistory(o)}
+    ${o.refund==='pending'?refundFields():''}`;
+  const foot=o.refund==='pending'
+    ? `${o.transfer?'':`<button class="btn" style="margin-right:auto" onclick="openTransfer('${o.id}')">转交运营</button>`}<button class="btn btn-danger" onclick="doRefundAudit('${o.id}',false)">拒绝退款</button><button class="btn btn-primary" onclick="doRefundAudit('${o.id}',true)">同意退款</button>`
+    : '';
+  const pending=o.refund==='pending';
+  const state=pending?(o.transfer?'待运营审核':'待客服审核'):o.refundType==='direct'?'已退款':refundStatusMap[o.refund]||refundResult(o);
+  const badge=` <span class="tag ${pending?'t-amber':o.refund==='rejected'?'t-red':'t-green'}" aria-label="审核状态">${esc(state)}</span>`;
+  openModal(pending?'退款审核':'退款详情',body,foot,!pending,pending,badge);
+  if(pending){
+    $('#refundChoice').onchange=$('#refundCustom').oninput=()=>refundSelection(o);
+  }
+}
+function refundSelection(o,validate=false){
+  const select=$('#refundChoice'),input=$('#refundCustom'),preview=$('#refundPreview');
+  const custom=select.value==='custom',rate=custom?null:Number(select.value);
+  input.hidden=!custom;
+  const limit=Math.round(o.amount*100),raw=input.value.trim();
+  const cents=custom?(/^\d+(?:\.\d{1,2})?$/.test(raw)?Math.round(Number(raw)*100):0)
+    :(o.refund==='pending'?auditRates:refundRates).includes(rate)?Math.round(limit*rate/100):0;
+  const valid=Number.isSafeInteger(cents)&&cents>0&&cents<=limit;
+  preview.style.color=valid?'var(--primary)':'var(--danger)';
+  preview.textContent=valid?'实际退款金额：'+money(cents/100):custom?'请输入 0.01 至 '+o.amount+' 元，最多两位小数':'请选择退款金额';
+  if(!valid){if(validate)(custom?input:select).focus();return null}
+  return {refundRate:rate,refundAmount:cents/100};
+}
+function doRefundAudit(id,approve){
+  const o=findOrder(id);
+  if(o?.refund!=='pending')return;
+  const apply=(payment,reason)=>{
+    if(o.refund!=='pending')return;
+    const previous={...o};
+    o.auditStage=o.transfer?'运营审核':'客服审核';
+    o.reviewer=$('.user-info b').textContent.trim();
+    o.refund=approve?'approved':'rejected';
+    o.status=approve?'refunded':'done';
+    o.reviewTime=nowStr();
+    if(approve)Object.assign(o,{refundType:'manual',refundTime:o.reviewTime},payment);
+    else o.rejectReason=reason;
+    if(!saveDB()){
+      for(const key in o)if(!(key in previous))delete o[key];
+      Object.assign(o,previous);toast('退款审核保存失败','error');return;
+    }
+    closeModal();refreshBadges();renderRefunds();
+    toast(approve?'已同意退款，款项将原路退回':'已拒绝退款申请',approve?'success':'info');
+  };
+  if(approve){
+    const payment=refundSelection(o,true);
+    if(payment)apply(payment);
+  }else{
+    openModal('拒绝退款',`<p>订单号 ${esc(o.no)}</p>
+      <div class="field"><label for="rejectReason">拒绝原因 <span class="req">*</span></label>
+      <textarea id="rejectReason" rows="4" placeholder="请输入拒绝退款的原因" required></textarea></div>`,
+      `<button class="btn" onclick="openRefundAudit('${o.id}')">取消</button><button class="btn btn-danger" id="rejectSubmit">确认拒绝</button>`);
+    const input=$('#rejectReason');
+    input.focus();
+    $('#rejectSubmit').onclick=()=>{
+      const reason=input.value.trim();
+      if(!reason){input.value='';input.reportValidity();return;}
+      apply(null,reason);
+    };
+  }
+}
+
+function refreshBadges(){
+  const pending=allOrders().filter(o=>o.refund==='pending').length;
+  $('#navRefundBadge').textContent=pending;
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+const orderState={page:1,size:6};
+// ensure package grid style
+const style=document.createElement('style');
+style.textContent=`.pkg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+@media(max-width:600px){.pkg-grid{grid-template-columns:1fr}}`;
+document.head.appendChild(style);
+
+renderDashboard();
+refreshBadges();
+</script>
+</body>
+</html>
+$
